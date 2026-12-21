@@ -113,11 +113,12 @@ S=S||{dark:matchMedia('(prefers-color-scheme: dark)').matches,clients:sample()};
 S.tasks=S.tasks||[];
 // Campos novos só são acrescentados, com padrão (premissa: nunca quebrar o que já está salvo)
 S.metas=S.metas||{};S.desde=S.desde||iso(today());S.comissao=S.comissao||0;S.modelos=S.modelos||{};S.renovar=!!S.renovar;S.ganho=S.ganho||{fixo:0,faixas:[],bonus:0};
-const APP_V=3,CMDV=3;// APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
+const APP_V=4,CMDV=3;// APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
 S.notif=S.notif||{on:false,hora:'14:00',dias:[1,2,3,4,5,6],tipos:{entrega:true,niver:true,tarefa:true,pos:true,ano:true,sumido:false}};
 const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const num=v=>{v=String(v||'').replace(/[^\d,.]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/\.\d{3}$/.test(v))v=v.replace(/\./g,'');return +v||0};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(save.t);save.t=setTimeout(agenda,800)};
+// Se não conseguir salvar (memória cheia, etc.), avisa no topo em vez de ficar em silêncio; some quando voltar a salvar
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));document.querySelector('.upd.err')?.remove()}catch(e){if(!document.querySelector('.upd.err')){const d=document.createElement('div');d.className='upd err';d.setAttribute('role','alert');d.innerHTML='<p>⚠️ Não consegui salvar a última alteração. Faça um backup agora e libere espaço no celular.</p><button data-v="conf">Backup</button>';document.body.append(d)}}clearTimeout(save.t);save.t=setTimeout(agenda,800)};
 const last=c=>c.compras.length?c.compras.reduce((a,b)=>a.data>b.data?a:b):null;
 const first=c=>c.nome.startsWith('Dona ')?c.nome.split(' ').slice(0,2).join(' '):c.nome.split(' ')[0];
 const MSG={niver:n=>`Oi, ${n}! 🎉 Hoje é o seu dia e eu não podia deixar passar. Feliz aniversário! Que seja um ano lindo, de ver só coisa boa. Um abraço, Tarciana`,
@@ -466,10 +467,10 @@ function topo(){
  return h;
 }
 async function novaVersao(){try{const t=await(await fetch('./?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/APP_V=(\d+)/);
- if(m&&+m[1]>APP_V&&!$('.upd')){const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');d.innerHTML='<p>Nova versão do Íris pronta 💙</p><button data-reload>Atualizar</button>';document.body.append(d)}}catch(e){}}
+ if(m&&+m[1]>APP_V&&!$('.upd:not(.err)')){const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');d.innerHTML='<p>Nova versão do Íris pronta 💙</p><button data-reload>Atualizar</button>';document.body.append(d)}}catch(e){}}
 // Tutorial. Cada passo: [ícone, título, texto, versão em que entrou, botões extras].
 // Função nova = passo novo com a versão TV+1 e subir TV: quem já usa o app vê só a novidade.
-const TV=4;
+const TV=5;
 const TOUR=[
 ['👋','Bem-vinda ao Íris!','Aqui você guarda quem comprou com você, e o Íris lembra a hora certa de chamar cada pessoa: aniversário, óculos prontos, pós-venda, 1 ano dos óculos e quem sumiu.<br><br>Vamos ver por onde começar? Leva 1 minuto.',1],
 ['➕','Vendeu? Toque no +','O botão amarelo no meio do menu abre os atalhos. Em <b>Nova venda</b>: nome, WhatsApp, marca, número da OS, lente, valor e previsão de entrega.<br><br>A <b>receita</b> (o grau) é opcional e só fica guardada se a pessoa autorizar.',1],
@@ -481,6 +482,7 @@ const TOUR=[
 ['🎯','Meta do mês','Toque em <b>Meta</b> no menu de baixo (ou no card do Início) e digite quanto quer vender. Tudo o que você cadastra no <b>+</b> ou importa do ChatGPT entra na conta sozinho.<br><br>No calendário, toque nos seus dias de <b>folga</b> da escala: o Íris calcula quanto vender por dia nos dias que faltam.',2],
 ['💰','Seus ganhos','Coloque a sua <b>% de comissão</b> e veja quanto já ganhou no mês, quanto vai ganhar no seu ritmo e quanto ganha se bater a meta.<br><br>Arraste a régua <b>E se eu vender…</b> para simular. Venda sem cliente cadastrada? Use <b>Lançar valor</b>.',2],
 ['⚙️','Sua comissão do seu jeito','Toque em <b>Meta</b> no menu de baixo e abra <b>Minha comissão</b>: coloque a <b>% de cada tipo de item</b> (armação, lentes, óculos de sol…), a comissão geral, o salário fixo (se quiser), as <b>faixas</b> da meta e o <b>bônus</b>.<br><br>Na venda, separe o valor de cada item em <b>Valor por item</b> (o ChatGPT já separa sozinho).<br><br>Pronto: o <b>E se eu vender…</b> mostra exatamente quanto você ganharia.',3],
+['🎆','Festa na meta','Quando você <b>bater a meta</b> do mês, o Íris solta fogos com aplausos e assobios. Na <b>super meta</b> a festa é bem maior! 🏆<br><br>A super meta é a maior faixa acima de 100% em <b>Meta → Minha comissão</b> (sem faixa, vale 120%). Deixe o volume ligado pra ouvir.',5,'<button class="big ghost" data-fogos>Ver a festa da meta 🎆</button><button class="big ghost" data-fogos="1">Ver a festa da super meta 🏆</button>'],
 ['💬','Todo dia, no Início','O Início mostra quem chamar hoje. Toque no botão ao lado do nome: o WhatsApp abre com uma mensagem pronta, você ajusta do seu jeito e envia.',1],
 ['💌','Mensagens do seu jeito','Em <b>Ajustes → Minhas mensagens</b>, salve até 3 versões para cada motivo (amiga, formal, curta). Na hora de enviar, é só tocar na versão.<br><br>Quem você já chamou hoje desce para o fim da lista, mais clarinho. Lá em Ajustes também dá para lembrar de <b>renovar o exame</b> no contato de 1 ano.',2],
 ['🔔','Um aviso por dia','O Íris pode te mandar <b>um resumo por dia, a partir das 14h</b>, de segunda a sábado, e só quando houver alguém para chamar: óculos prontos, aniversários, lembretes, pós-venda e 1 ano da compra.<br><br>Em <b>Ajustes → Avisos</b> você muda o horário, os dias e o que quer receber, ou desliga.',1,'<button class="big" data-nlig>Ligar os avisos</button><p class="demo" id="tst" role="status"></p>'],
@@ -529,7 +531,67 @@ async function testar(){
  (await navigator.serviceWorker.ready).showNotification(r.t,{body:r.b,icon:'icon-192.png',tag:'iris-teste'});return 'Aviso enviado. Olhe a barra do celular.';
 }
 function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
-function festa(antes,t){const r=conta();toast(r.m.valor&&antes<1&&r.pct>=1?'Meta batida! 🎉 Você é demais 💛':t)}
+// Festa da meta: fogos (canvas) + aplausos, estouros e assobios gerados na hora (Web Audio, sem arquivos de som).
+// Super meta = maior faixa acima de 100% em "Minha comissão"; sem faixa, 120%.
+const superMeta=()=>{const f=G().faixas.map(f=>+f.de).filter(d=>d>100);return(f.length?Math.max(...f):120)/100};
+function festa(antes,t){const r=conta(),sm=superMeta();
+ if(r.m.valor&&antes<sm&&r.pct>=sm){toast('SUPER META! 🏆 Você brilhou demais 💛');fogos(true)}
+ else if(r.m.valor&&antes<1&&r.pct>=1){toast('Meta batida! 🎉 Você é demais 💛');fogos(false)}
+ else toast(t)}
+const SOM={};
+function audio(){try{const A=SOM.ac||(SOM.ac=new(window.AudioContext||window.webkitAudioContext)());A.resume?.();
+ if(!SOM.nz){const b=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SOM.nz=b;SOM.out=A.createDynamicsCompressor();SOM.out.connect(A.destination)}return A}catch(e){return null}}
+function ruido(A,t,{f=1000,tipo='lowpass',q=1,vol=.3,dur=.5,ate}={}){const s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();
+ s.buffer=SOM.nz;s.loop=true;fl.type=tipo;fl.frequency.setValueAtTime(f,t);if(ate)fl.frequency.exponentialRampToValueAtTime(ate,t+dur);fl.Q.value=q;
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(SOM.out);s.start(t,Math.random()*1.5);s.stop(t+dur+.05)}
+function boom(A,t,big){ruido(A,t,{f:big?1800:1400,ate:120,vol:big?.9:.7,dur:big?1.6:1.1});
+ if(big)for(let i=0;i<14;i++)ruido(A,t+.25+Math.random()*.9,{f:3000+Math.random()*3000,tipo:'bandpass',q:2,vol:.12,dur:.04})}
+function subida(A,t){const o=A.createOscillator(),g=A.createGain();o.frequency.setValueAtTime(700,t);o.frequency.exponentialRampToValueAtTime(1900,t+.7);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.1);g.gain.linearRampToValueAtTime(0,t+.7);o.connect(g).connect(SOM.out);o.start(t);o.stop(t+.75)}
+function assobio(A,t){// fiu-fiu
+ const o=A.createOscillator(),g=A.createGain(),v=A.createOscillator(),vg=A.createGain(),F=o.frequency,V=g.gain;v.frequency.value=6;vg.gain.value=25;v.connect(vg).connect(F);
+ F.setValueAtTime(1100,t);F.exponentialRampToValueAtTime(2500,t+.22);F.setValueAtTime(1000,t+.4);F.exponentialRampToValueAtTime(2300,t+.6);F.exponentialRampToValueAtTime(900,t+1);
+ V.setValueAtTime(0,t);V.linearRampToValueAtTime(.12,t+.05);V.setValueAtTime(.12,t+.2);V.linearRampToValueAtTime(0,t+.26);V.setValueAtTime(0,t+.4);V.linearRampToValueAtTime(.12,t+.45);V.setValueAtTime(.12,t+.9);V.linearRampToValueAtTime(0,t+1);
+ o.connect(g).connect(SOM.out);o.start(t);v.start(t);o.stop(t+1.05);v.stop(t+1.05)}
+function aplausos(A,t,dur,dens){for(let i=0;i<dur*dens;i++){const x=Math.random()*dur,env=Math.min(1,x/.4,(dur-x)/1.2);if(Math.random()>env)continue;
+ ruido(A,t+x,{f:900+Math.random()*1800,tipo:'bandpass',q:1.2,vol:.25+Math.random()*.25,dur:.03+Math.random()*.03})}}
+function fogos(sup){
+ const A=audio();
+ if(A){const n=A.currentTime;aplausos(A,n+.3,sup?6.5:3.2,sup?110:70);for(let i=0;i<(sup?5:2);i++)assobio(A,n+.5+i*(sup?1.2:1.3)+Math.random()*.3)}
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ document.querySelector('.fogos')?.remove();
+ // duas camadas: fogos (com rastro) e confete (sem rastro, só na super meta)
+ const c=document.createElement('div');c.className='fogos';c.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;pointer-events:none;z-index:99;overflow:hidden';
+ c.innerHTML='<canvas></canvas><canvas></canvas>';document.body.append(c);if(c.showPopover){c.popover='manual';c.showPopover()}// popover: fica por cima até das janelas abertas
+ const dpr=devicePixelRatio||1,W=innerWidth,H=innerHeight,[x,y2]=[...c.children].map(v=>{v.style.cssText='position:absolute;inset:0;width:100%;height:100%';v.width=W*dpr;v.height=H*dpr;const g=v.getContext('2d');g.scale(dpr,dpr);return g});
+ const dur=sup?6500:3000,t0=performance.now(),cores=['#F2C443','#FFE08A','#5B8DEF','#FFFFFF','#FF7A9C','#7CE3B5','#C79BFF'],R=[],P=[];
+ const foguete=(at,i,tipo)=>R.push({at,x:W*(.12+Math.random()*.76),ty:H*(.12+Math.random()*.33),y:H,vy:0,on:false,cor:cores[i%cores.length],tipo});
+ const n=sup?22:7;for(let i=0;i<n;i++)foguete(i*(dur-1300)/n+Math.random()*200,i,sup?['bola','anel','chuva','bola'][i%4]:'bola');
+ if(sup)for(let i=0;i<6;i++)foguete(dur-1500+i*60,i,'bola');// final: vários juntos
+ let flash=0,ult=t0,canhao=false;const CF=[],tira=(px,py,vx,vy)=>CF.push({x:px,y:py,vx,vy,w:5+Math.random()*5,h:3+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*.3,cor:cores[Math.random()*cores.length|0],fase:Math.random()*6});
+ if(sup)for(let i=0;i<140;i++)tira(Math.random()*W,-Math.random()*H*.6,(Math.random()-.5)*1.5,1+Math.random()*1.5);// chuva de confete
+ const estourao=()=>{for(let i=0;i<90;i++){const s=6+Math.random()*5,a=-Math.PI/2+(.25+Math.random()*.35);tira(-5,H+5,Math.cos(a)*s,Math.sin(a)*s);tira(W+5,H+5,-Math.cos(a)*s,Math.sin(a)*s)}if(A)for(const d of[0,.08])ruido(A,A.currentTime+d,{f:2200,tipo:'highpass',vol:.6,dur:.18})};
+ const estoura=r=>{const anel=r.tipo==='anel',ouro=r.tipo==='chuva',k=anel?50:sup?90:70;
+  for(let i=0;i<k;i++){const a=Math.PI*2*i/k+Math.random()*.2,s=anel?4.2:(Math.random()*.8+.4)*(sup?5.5:4.8);
+   P.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,dec:ouro?.007:.012+Math.random()*.01,g:ouro?.05:.07,cor:ouro?'#F2C443':Math.random()<.2?'#fff':r.cor,sz:ouro?1.6:2.2})}
+  if(A)boom(A,A.currentTime,sup);if(sup&&Math.random()<.3)flash=.22};
+ const frame=now=>{const t=now-t0,k=Math.min((now-ult)/16.7,3);ult=now;
+  x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';
+  for(const r of R){if(r.done||t<r.at)continue;if(!r.on){r.on=true;r.vy=-Math.sqrt(2*.12*(H-r.ty));if(A)subida(A,A.currentTime)}
+   r.y+=r.vy*k;r.vy+=.12*k;x.fillStyle='#FFE08A';x.beginPath();x.arc(r.x,r.y,2.4,0,7);x.fill();if(r.vy>=0){r.done=true;estoura(r)}}
+  for(let i=P.length-1;i>=0;i--){const p=P[i],f=Math.pow(.98,k);p.vx*=f;p.vy=p.vy*f+p.g*k;p.x+=p.vx*k;p.y+=p.vy*k;p.life-=p.dec*k;
+   if(p.life<=0){P.splice(i,1);continue}x.globalAlpha=p.life;x.fillStyle=p.cor;x.beginPath();x.arc(p.x,p.y,p.sz,0,7);x.fill()}
+  x.globalAlpha=1;x.globalCompositeOperation='source-over';
+  const ta=Math.min(1,t/300,(dur+400-t)/500);
+  if(ta>0){const z=Math.min(W/7,58)*(1+.25*Math.max(0,1-t/350));x.globalAlpha=ta;x.textAlign='center';x.textBaseline='middle';
+   x.font=`${z*1.1}px sans-serif`;x.fillText(sup?'🏆':'🎉',W/2,H*.5-z*1.1);
+   x.font=`700 ${z}px 'Barlow Semi Condensed',sans-serif`;x.lineWidth=z/7;x.strokeStyle='#173F7C';x.strokeText(sup?'SUPER META!':'META BATIDA!',W/2,H*.5);x.fillStyle='#F2C443';x.fillText(sup?'SUPER META!':'META BATIDA!',W/2,H*.5);x.globalAlpha=1}
+  if(flash>0){x.fillStyle=`rgba(255,240,200,${flash})`;x.fillRect(0,0,W,H);flash-=.03*k}
+  if(sup&&!canhao&&t>dur-1700){canhao=true;estourao()}// final: canhões de confete nos cantos
+  y2.clearRect(0,0,W,H);for(let i=CF.length-1;i>=0;i--){const q=CF[i];q.vx*=Math.pow(.985,k);q.vy=Math.min(q.vy+.1*k,3);q.fase+=.08*k;q.x+=(q.vx+Math.sin(q.fase)*.7)*k;q.y+=q.vy*k;q.r+=q.vr*k;
+   if(q.y>H+20){CF.splice(i,1);continue}y2.save();y2.translate(q.x,q.y);y2.rotate(q.r);y2.scale(1,Math.cos(q.fase*1.7));y2.fillStyle=q.cor;y2.fillRect(-q.w/2,-q.h/2,q.w,q.h);y2.restore()}
+  if(t<dur+600||P.length||CF.length)requestAnimationFrame(frame);else c.remove()};
+ requestAnimationFrame(frame)}
 function quick(){open('<h2>O que vamos fazer? 💛</h2><button class="big" data-q="sale">🛍 Nova venda</button><button class="big ghost" data-q="imp">📸 Importar do ChatGPT</button><button class="big ghost" data-q="valor">💰 Lançar valor na meta</button><button class="big ghost" data-q="task">📌 Novo lembrete</button>')}
 function task(){
  open(`<h2>Novo lembrete</h2><form id="tf"><label>O que fazer<input class="field" name="texto" required></label><label>Quando<input class="field" type="date" name="data" value="${iso(today())}" required></label><button class="big">Salvar</button></form>`);
@@ -569,6 +631,7 @@ document.addEventListener('click',e=>{
  else if('cmd' in d)cmd();
  else if('inst' in d&&instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;render()})}
  else if('reload' in d)location.reload();
+ else if('fogos' in d)fogos(!!d.fogos);
  else if('tour' in d)tour(0,TOUR);
  else if('nlig' in d)ligar().then(t=>$('#tst').textContent=t);
  else if('dia' in d){const i=+d.dia,l=S.notif.dias;l.includes(i)?l.splice(l.indexOf(i),1):l.push(i);b.classList.toggle('on');save()}
