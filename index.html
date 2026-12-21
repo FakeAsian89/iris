@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Protótipo de aplicativo de celular para acompanhar clientes de ótica: aniversários, um ano de compra e pós-venda, com atalho para WhatsApp. Usa clientes fictícios, tem modo claro e escuro e cadastro rápido de venda.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@300;500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F8F9FC;--card:#fff;--ink:#101826;--soft:#5d6880;--line:#e0e6f0;--main:#173F7C;--main2:#2a5cab;--gold:#F2C443;--tint:#E8EEF8;--on:#fff}
+:root{--bg:#FAF8F4;--card:#fff;--ink:#101826;--soft:#5d6880;--line:#e7e3dc;--main:#173F7C;--main2:#2a5cab;--gold:#F2C443;--tint:#E8EEF8;--on:#fff}
 :root[data-t=dark]{--bg:#0b1220;--card:#141d2f;--ink:#EEF3FB;--soft:#9fabc2;--line:#26334b;--main:#8fb0ee;--main2:#2a5cab;--gold:#F2C443;--tint:#1b2741;--on:#101826}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.45 'DM Sans',system-ui,sans-serif;max-width:480px;margin:0 auto;padding:18px 16px 110px;transition:background .3s}
@@ -17,7 +17,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button,.btn{cursor:pointer;border:0;background:none;text-decoration:none}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.flake{position:fixed;top:-20px;pointer-events:none;opacity:.85;text-shadow:0 0 3px #5b8fd0;animation:fall linear infinite;z-index:5}
+.flake{position:fixed;top:-20px;pointer-events:none;opacity:.45;text-shadow:0 0 3px #5b8fd0;animation:fall linear infinite;z-index:5}
 @keyframes fall{to{transform:translateY(110vh) rotate(220deg)}}
 @media (prefers-reduced-motion:reduce){.flake{display:none}}
 </style>
@@ -74,6 +74,20 @@ summary{cursor:pointer;padding:6px 0;color:var(--main)}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 13px}
 .tour h2,.tic{text-align:center}.tic{font-size:46px;margin-top:6px}.tour p{line-height:1.45}
 .chip.on{background:var(--main);color:var(--on);border-color:var(--main)}.novo{display:block;text-align:center;color:var(--main);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase}
+.wa{min-height:44px;min-width:44px;margin-left:6px}.row.feito{opacity:.55}
+.mc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin:14px 0 4px}
+.mc h3{font-size:17px;display:flex;justify-content:space-between}.mc .big{margin-top:4px}
+.bar{height:12px;border-radius:99px;background:var(--tint);overflow:hidden;margin:10px 0 8px}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--main2),var(--main));transition:width .6s}
+.bar.ok i{background:linear-gradient(90deg,#F2C443,#ffda6e)}
+.pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700;color:#fff}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.kpi div{background:var(--tint);border-radius:14px;padding:10px;font-size:12px;color:var(--soft)}.kpi b{display:block;font:700 19px 'Barlow Semi Condensed',sans-serif;color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0 4px}.cal span{font-size:11px;text-align:center;color:var(--soft)}
+.cal button{aspect-ratio:1;border-radius:10px;font-size:13px;font-weight:700;line-height:1.1;background:var(--tint);color:var(--ink);position:relative}
+.cal button small{display:block;font-size:9px;font-weight:500}.cal button.folga{background:transparent;border:1px dashed var(--line);color:var(--soft);text-decoration:line-through}
+.cal button.hoje{box-shadow:0 0 0 2px var(--gold)}
+input[type=range]{width:100%;accent-color:var(--gold);margin:8px 0}
+.aviso{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:10px 12px;margin:12px 0 0;font-size:14px}.aviso p{flex:1}.aviso .wa{margin:0}
+.upd{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:min(448px,calc(100% - 24px));z-index:20;display:flex;gap:10px;align-items:center;background:var(--main);color:var(--on);border-radius:18px;padding:10px 12px;box-shadow:0 8px 24px #0004}.upd p{flex:1}.upd button{background:var(--gold);color:#101826;border-radius:99px;padding:10px 14px;font-weight:700}
 .dots{display:flex;gap:6px;justify-content:center;margin:16px 0 8px}.dots i{width:8px;height:8px;border-radius:99px;background:var(--line);transition:.25s}.dots i.on{width:22px;background:var(--gold)}
 </style>
 <nav aria-label="Menu"><button data-v="home">Início</button><button data-v="list">Clientes</button><button class="plus" id="add" aria-label="Nova venda">+</button><button data-v="conf">Ajustes</button></nav>
@@ -93,6 +107,9 @@ const sample=()=>[];
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=S||{dark:matchMedia('(prefers-color-scheme: dark)').matches,clients:sample()};
 S.tasks=S.tasks||[];
+// Campos novos só são acrescentados, com padrão (premissa: nunca quebrar o que já está salvo)
+S.metas=S.metas||{};S.desde=S.desde||iso(today());S.comissao=S.comissao||0;S.modelos=S.modelos||{};S.renovar=!!S.renovar;
+const APP_V=2,CMDV=2;// APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
 S.notif=S.notif||{on:false,hora:'14:00',dias:[1,2,3,4,5,6],tipos:{entrega:true,niver:true,tarefa:true,pos:true,ano:true,sumido:false}};
 const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const num=v=>{v=String(v||'').replace(/[^\d,.]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/\.\d{3}$/.test(v))v=v.replace(/\./g,'');return +v||0};
@@ -122,7 +139,7 @@ function groups(){
 }
 function row(c,sub,kind){
  const done=c.contato===iso(today());
- return `<div class="row"><span class="av">${esc(c.nome.replace('Dona ','')[0])}</span><button class="who" data-open="${c.id}"><b>${esc(c.nome)}</b><span>${esc(sub)}${c.nota?' · '+NOTA[c.nota]:''}</span></button>${kind?`<button class="wa${done?' done':''}" data-msg="${c.id}" data-k="${kind}">${done?'✓ Falei':'WhatsApp'}</button>`:''}</div>`;
+ return `<div class="row${kind&&done?' feito':''}"><span class="av">${esc(c.nome.replace('Dona ','')[0])}</span><button class="who" data-open="${c.id}"><b>${esc(c.nome)}</b><span>${esc(sub)}${c.nota?' · '+NOTA[c.nota]:''}</span></button>${kind?`<button class="wa${done?' done':''}" data-msg="${c.id}" data-k="${kind}">${done?'✓ Falei':'WhatsApp'}</button>`:''}</div>`;
 }
 let view='home',q='';
 const SECT=[['entrega','📦 Óculos prontos','Entregas'],['niver','🎂 Aniversário hoje','Hoje'],['amanha','🎈 Aniversário amanhã','Amanhã'],['ano','👓 Hora de reencontrar','1 ano'],['pos','💙 Pós-venda','Pós'],['sumido','🕊 Faz tempo que não falam','Sumidos'],['completar','📝 Completar cadastro','Completar']];
@@ -160,11 +177,11 @@ let shown;
 function season(){
  const id=tema(),root=document.documentElement,T=TEMAS[id];
  ['--main','--h1','--h2','--tint'].forEach(v=>root.style.removeProperty(v));
- if(T){root.style.setProperty('--main',S.dark?T[5]:T[3]);root.style.setProperty('--h1',T[3]);root.style.setProperty('--h2',T[4]);if(!S.dark)root.style.setProperty('--tint',T[6])}
+ if(T){root.style.setProperty('--h1',T[3]);root.style.setProperty('--h2',T[4])}// tema só na saudação e no logo; botões e cards ficam neutros
  root.dataset.tema=id;
  if(shown===id)return;shown=id;
  document.querySelectorAll('.flake').forEach(f=>f.remove());
- if(T)for(let i=0;i<(id==='natal'?22:14);i++){const f=document.createElement('span');f.className='flake';f.textContent=T[1][i%T[1].length];f.setAttribute('aria-hidden','true');f.style.cssText=`left:${(i*37)%96+2}%;color:${id==="natal"?"#fff":id==="anonovo"?"#d4af37":i%2?"#F2C443":T[4]};font-size:${13+i%4*4}px;animation-duration:${9+i%5*2}s;animation-delay:-${i*1.7}s`;document.body.append(f)}
+ if(T)for(let i=0;i<(id==='natal'?12:8);i++){const f=document.createElement('span');f.className='flake';f.textContent=T[1][i%T[1].length];f.setAttribute('aria-hidden','true');f.style.cssText=`left:${(i*37)%96+2}%;color:${id==="natal"?"#fff":id==="anonovo"?"#d4af37":i%2?"#F2C443":T[4]};font-size:${13+i%4*4}px;animation-duration:${9+i%5*2}s;animation-delay:-${i*1.7}s`;document.body.append(f)}
 }
 const NOTA={volte:'🌟 Volte sempre',otimo:'😊 Muito bom',ok:'👍 Ok',paciencia:'🐢 Pede paciência',azia:'🍋 Dá azia',evitar:'⛔ Melhor evitar'};
 const FAIXA={crianca:'Criança',adolescente:'Adolescente',adulto:'Adulto',idoso:'Idoso'};
@@ -182,11 +199,12 @@ function render(){
   const todo=Object.entries(g).filter(([k])=>k!=='completar').flatMap(x=>x[1]).filter(c=>c.contato!==iso(today())).length;
   const tile=[['Hoje',g.niver.length,'niver'],['Amanhã',g.amanha.length,'amanha'],['1 ano',g.ano.length,'ano'],['Pós-venda',g.pos.length,'pos']];
   v.innerHTML=`<div class="hero"><h1>${hi},<br>Tarciana ${TEMAS[tema()]?.[2]||''}</h1>${tema()?`<p>Clima de ${TEMAS[tema()][0]}</p>`:''}<p>${todo?`${todo} pessoa${todo>1?'s':''} esperando um carinho seu.`:'Tudo em dia. Que orgulho! ✨'}</p></div>
+  ${topo()}${metaCard()}
   ${S.clients.length?'':'<p class="empty" style="margin-top:14px">Para começar, toque em <b>+</b> ou traga seus clientes em <b>Clientes</b>.</p>'}
   <div class="stats">${tile.map(t=>`<button class="stat" data-go="${t[2]}"><b>${t[1]}</b>${t[0]}</button>`).join('')}</div>
   <section><h2>📌 Pendências do dia</h2>${S.tasks.filter(t=>!t.feito&&t.data<=iso(today())).map(t=>`<div class="row"><div class="who"><b>${esc(t.texto)}</b><span>${t.data<iso(today())?'Atrasada · '+br(t.data):'Hoje'}</span></div><button class="wa done" data-ok="${t.id}">Feito</button></div>`).join('')||'<p class="empty">Nada pendente para hoje.</p>'}
   <button class="big ghost" data-task>Novo lembrete</button></section>
-  ${SECT.map(([k,t])=>g[k].length?`<section id="s-${k}"><h2>${t}</h2>${g[k].map(c=>row(c,k==='entrega'?ent(c):buy(c),k==='completar'?null:k)).join('')}</section>`:'').join('')}`;
+  ${SECT.map(([k,t])=>g[k].length?`<section id="s-${k}"><h2>${t}</h2>${[...g[k]].sort((a,b)=>(a.contato===iso(today()))-(b.contato===iso(today()))).map(c=>row(c,k==='entrega'?ent(c):buy(c),k==='completar'?null:k)).join('')}</section>`:'').join('')}`;
  }else if(view==='list'){
   v.innerHTML=`<h2>Minha gente</h2><input class="field" id="q" type="search" placeholder="Buscar por nome ou telefone" value="${esc(q)}"><button class="big" data-book>Trazer da agenda</button><button class="big ghost" data-import>Importar da caderneta ou da OS</button><label for="fl">Filtrar</label><select class="field" id="fl"><option value="">Todos</option>${Object.entries({...FAIXA,...NOTA}).map(([k,t])=>`<option value="${k}" ${filt===k?'selected':''}>${t}</option>`).join('')}</select><div id="rows">${listRows()}</div>`;
   $('#fl').onchange=e=>{filt=e.target.value;$('#rows').innerHTML=listRows()};
@@ -198,11 +216,17 @@ function render(){
   <label for="nh">A partir de que horas</label><input class="field" type="time" id="nh" value="${S.notif.hora}">
   <label>Em quais dias</label><div class="chips">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((x,i)=>`<button type="button" class="chip${S.notif.dias.includes(i)?' on':''}" data-dia="${i}">${x}</button>`).join('')}</div>
   <label>O que avisar</label>${Object.entries(NTIPO).map(([k,t])=>`<label class="row"><input type="checkbox" data-nt="${k}" ${S.notif.tipos[k]?'checked':''}><span class="who">${t}</span></label>`).join('')}
-  <button class="big ghost" id="nte">Testar aviso agora</button><p id="nst" class="demo" role="status">O aviso chega a partir do horário escolhido, quando o celular acordar o app (até as 21h).</p>`;
+  <button class="big ghost" id="nte">Testar aviso agora</button><p id="nst" class="demo" role="status">O aviso chega a partir do horário escolhido, quando o celular acordar o app (até as 21h).</p>
+  <h2>💌 Minhas mensagens</h2><p class="demo" style="text-align:left">Até 3 versões por motivo. Escreva {nome} onde entra o nome da pessoa. Vazio = mensagem padrão.</p><label for="mm">Motivo</label><select class="field" id="mm">${Object.entries(MOT).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select><div id="mmx"></div>
+  <label class="row"><input type="checkbox" id="rnv" ${S.renovar?'checked':''}><span class="who"><b>Lembrar de renovar o exame</b><span>No contato de 1 ano, sugerir renovar a receita</span></span></label>`;
   $('#non').onchange=async e=>{if(e.target.checked){const r=await ligar();$('#nst').textContent=r;e.target.checked=S.notif.on}else{S.notif.on=false;save();sinc();$('#nst').textContent='Avisos desligados.'}};
   $('#nh').onchange=e=>{if(e.target.value){S.notif.hora=e.target.value;save()}};
   document.querySelectorAll('[data-nt]').forEach(x=>x.onchange=()=>{S.notif.tipos[x.dataset.nt]=x.checked;save()});
   $('#nte').onclick=async()=>$('#nst').textContent=await testar();
+  const mm=()=>{const k=$('#mm').value,l=S.modelos[k]||[];$('#mmx').innerHTML=ESTILO.map((n,i)=>`<label>${n}<textarea class="field" rows="3" data-mi="${i}" placeholder="${esc(MSG[k]('{nome}'))}">${esc(l[i]||'')}</textarea></label>`).join('');
+   $('#mmx').querySelectorAll('textarea').forEach(x=>x.oninput=()=>{const a=S.modelos[k]=S.modelos[k]||[];a[+x.dataset.mi]=x.value;for(let i=0;i<3;i++)a[i]=a[i]||'';save()})};
+  $('#mm').onchange=mm;mm();
+  $('#rnv').onchange=e=>{S.renovar=e.target.checked;save()};
   if(S.tema==='nenhum')$('#tm').value='nenhum';
   $('#tm').onchange=e=>{S.tema=e.target.value;save();season()};
   $('#sp').onclick=()=>{S.pin=$('#pin').value;save();$('#st').textContent=S.pin?'Trava ligada.':'Trava desligada.'};
@@ -212,9 +236,9 @@ function render(){
    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();$('#st').textContent='Arquivo baixado. Envie para o Drive.'};
   $('#exp').onclick=async()=>{const pw=$('#pw').value;if(pw.length<6){$('#st').textContent='Use uma senha com 6 caracteres ou mais.';return}
    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
-   const x=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(pw,salt),new TextEncoder().encode(JSON.stringify({clients:S.clients,tasks:S.tasks})));
-   const t=[salt,iv,new Uint8Array(x)].map(b64).join('.');$('#bk').value=t;navigator.clipboard.writeText(t).then(()=>$('#st').textContent='Backup copiado.').catch(()=>{$('#bk').select();$('#st').textContent='Selecione o texto e copie.'})};
-  $('#imp').onclick=async()=>{try{const [salt,iv,x]=$('#bk').value.trim().split('.').map(un);const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await key($('#pw').value,salt),x)));S.clients=d.clients;S.tasks=d.tasks;save();$('#st').textContent='Backup restaurado.'}catch(e){$('#st').textContent='Senha errada ou backup incompleto.'}};
+   const x=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(pw,salt),new TextEncoder().encode(JSON.stringify({clients:S.clients,tasks:S.tasks,metas:S.metas,comissao:S.comissao,modelos:S.modelos,renovar:S.renovar,notif:S.notif})));
+   const t=[salt,iv,new Uint8Array(x)].map(b64).join('.');S.backupEm=iso(today());save();$('#bk').value=t;navigator.clipboard.writeText(t).then(()=>$('#st').textContent='Backup copiado.').catch(()=>{$('#bk').select();$('#st').textContent='Selecione o texto e copie.'})};
+  $('#imp').onclick=async()=>{try{const [salt,iv,x]=$('#bk').value.trim().split('.').map(un);const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await key($('#pw').value,salt),x)));S.clients=d.clients;S.tasks=d.tasks||[];['metas','comissao','modelos','renovar','notif'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});save();$('#st').textContent='Backup restaurado.'}catch(e){$('#st').textContent='Senha errada ou backup incompleto.'}};
 
  }
 }
@@ -224,8 +248,12 @@ function kid(c,k){const o=c.resp?'Oi, '+c.resp.split(' ')[0]+'!':'Oi!',n=first(c
  return o+' '+({niver:`Hoje é o dia de ${n} e eu não podia deixar passar. Parabéns e muitas alegrias!`,amanha:`Passando um dia antes pra desejar um feliz aniversário para ${n}!`,ano:`Já faz um ano dos óculos de ${n}. Quer passar aqui para conferir o ajuste?`,pos:`Como está a adaptação de ${n} aos óculos novos?`,entrega:`Os óculos de ${n} estão prontos! Podem passar para buscar quando quiserem.`,promo:`Estamos com uma condição especial em [descreva a promoção] até [data]. Se preferir não receber esses avisos, é só me falar.`}[k]||`Tudo bem com você e com ${n}?`)+' Um abraço, Tarciana'}
 function msg(id,k){
  const c=get(id);
- open(`<h2>Mensagem para ${esc(minor(c)?(c.resp||'o responsável'):first(c))}</h2><label for="tx">Confira e edite do seu jeito</label><textarea class="field" id="tx" rows="6">${esc(minor(c)?kid(c,k):MSG[k](first(c)))}</textarea><a class="big btn" id="go" target="_blank" rel="noopener">Abrir no WhatsApp</a>`);
+ const rn=k==='ano'&&S.renovar?' Aproveita também para renovar o exame de vista: já faz um ano da última receita.':'';
+ const add=t=>!rn?t:/Tarciana\s*$/.test(t)?t.replace(/\s*(Um abraço, )?Tarciana\s*$/,m=>' '+rn.trim()+m):t+rn;
+ const base=add(minor(c)?kid(c,k):MSG[k](first(c))),alt=minor(c)?[]:(S.modelos[k]||[]).map((t,i)=>[ESTILO[i],t]).filter(x=>x[1]&&x[1].trim());
+ open(`<h2>Mensagem para ${esc(minor(c)?(c.resp||'o responsável'):first(c))}</h2>${alt.length?`<div class="chips"><button type="button" class="chip on" data-alt="-1">Padrão</button>${alt.map((x,i)=>`<button type="button" class="chip" data-alt="${i}">${x[0]}</button>`).join('')}</div>`:''}<label for="tx">Confira e edite do seu jeito</label><textarea class="field" id="tx" rows="6">${esc(base)}</textarea><a class="big btn" id="go" target="_blank" rel="noopener">Abrir no WhatsApp</a>`);
  const link=()=>$('#go').href=`https://wa.me/${c.tel}?text=${encodeURIComponent($('#tx').value)}`;link();$('#tx').oninput=link;
+ sh.querySelectorAll('[data-alt]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.alt;$('#tx').value=i<0?base:add(alt[i][1].replace(/\{nome\}/gi,first(c)));link();sh.querySelectorAll('[data-alt]').forEach(x=>x.classList.toggle('on',x===b))});
  $('#go').onclick=()=>{c.contato=iso(today());save();setTimeout(()=>{sh.close();render()},300)};
 }
 function card(id){
@@ -264,53 +292,148 @@ function sale(id){
    if(ex){ex.compras.push(p)}else S.clients.push({id:Date.now(),nome:d.nome.trim(),tel:t,niver:d.niver,compras:[p],contato:null,obs:'',ok:true})}
   save();sh.close();render()};
 }
-const PROMPT=`Leia a foto e responda SÓ neste formato, um bloco por venda, separando blocos com ---. Deixe vazio o que não aparecer e não invente nada. Ignore CPF e endereço.
+// Comando do ChatGPT. Mudou campo ou formato? Atualize aqui e em K/read, e suba CMDV (regra do CLAUDE.md).
+const PROMPT=`Você vai me ajudar no Íris, o app de clientes de uma vendedora de ótica. A partir de agora, em TODA foto que eu mandar neste chat (OS, receita, caderneta, nota ou print), leia tudo e responda SOMENTE com um bloco de código, sem nenhum texto antes ou depois, exatamente neste formato:
+
+ÍRIS v${CMDV}
 Nome:
-Telefone:
+Telefone: (com DDD)
 Aniversário: (dd/mm/aaaa)
-Data: (dd/mm/aaaa)
+Data: (dd/mm/aaaa, data da venda; se for só receita, data do exame)
 OS:
 Marca:
 Modelo:
-Lente:
-Valor:
-Grau: (tudo em uma linha)`;
-const K={nome:'nome',telefone:'tel','aniversario':'niver',data:'data',os:'os',marca:'marca',modelo:'modelo',lente:'lente',valor:'valor',grau:'grau'};
+Lente: (tipo e tratamento)
+Valor: (valor total da venda, só números, ex.: 1250,00)
+Entrega: (dd/mm/aaaa, previsão de entrega)
+Grau: (tudo em uma linha, ex.: OD -1,25 -0,50 x180 | OE -1,00 -0,25 x10 | Adição +2,00 | DNP 31/32)
+
+Regras:
+- Mais de uma venda ou cliente na foto: repita os campos para cada um, separando com uma linha só com ---.
+- Deixe vazio o que não aparecer ou não der para ler. Não invente nada.
+- Ignore CPF, RG e endereço.
+- Datas sempre dd/mm/aaaa. Se o ano não aparecer, use o ano atual.
+Agora responda só: "Pronto! Pode mandar as fotos 📸"`;
+const K={nome:'nome',telefone:'tel',whatsapp:'tel',celular:'tel',aniversario:'niver',data:'data',os:'os',marca:'marca',modelo:'modelo',lente:'lente',valor:'valor',entrega:'entrega','previsao de entrega':'entrega',grau:'grau',receita:'grau'};
 const date=v=>{const m=String(v||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(!m)return'';const x=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`,d=parse(x);return !isNaN(d)&&iso(d)===x?x:''};
-const read=t=>t.split(/^\s*-{3,}\s*$/m).map(b=>{const o={};b.split('\n').forEach(l=>{const m=l.replace(/\*/g,'').match(/^[\s-]*([^:]+):(.*)$/);if(!m)return;const k=K[m[1].trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')];if(k)o[k]=m[2].trim()});return o}).filter(o=>Object.values(o).some(Boolean));
-function imp(){
- open(`<h2>Importar por foto</h2><p>1. Copie o comando. 2. Envie a foto e o comando à IA, com nome, CPF e telefone tapados se houver grau. 3. Cole a resposta aqui.</p><button class="big ghost" id="cp">Copiar comando</button><textarea class="field" id="pm" rows="3" readonly>${PROMPT}</textarea>
+const nk=s=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const csv=t=>{const L=t.trim().split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(/;|\t/).map(x=>x.trim()));let h=['data','nome','telefone','os','marca','valor','entrega'];if(L[0]&&L[0].some(x=>K[nk(x)]))h=L.shift().map(nk);
+ return L.map(r=>{const o={};h.forEach((k,i)=>{if(K[k]&&r[i])o[K[k]]=r[i]});return o}).filter(o=>Object.values(o).some(Boolean))};
+const read=t=>{t=t.replace(/```\w*/g,'');if(!/^[\s*-]*[A-Za-zÀ-ú ]+:/m.test(t)&&/;|\t/.test(t))return csv(t);
+ return t.split(/^\s*-{3,}\s*$/m).map(b=>{const o={};b.split('\n').forEach(l=>{const m=l.replace(/\*/g,'').match(/^[\s-]*([^:]+):(.*)$/);if(!m)return;const k=K[nk(m[1])];if(k)o[k]=m[2].trim()});return o}).filter(o=>Object.values(o).some(Boolean))};
+const cmdVer=t=>{const m=nk(t).match(/iris v(\d+)/);return m?+m[1]:0};
+async function cmd(){try{await navigator.clipboard.writeText(PROMPT)}catch(e){}S.cmdV=CMDV;save();window.open('https://chatgpt.com/','_blank','noopener')}
+const CMDBTN='<button class="big" data-cmd>Copiar comando e abrir o ChatGPT</button>';
+function imp(pre){
+ const novo=S.cmdV!==CMDV;
+ open(`<h2>Importar com o ChatGPT</h2>${novo?`<div class="mc"><h3>⚙️ Configure uma vez</h3><p>1. Toque no botão: ele copia o comando e abre o ChatGPT.<br>2. Comece um <b>chat novo</b>, cole e envie.<br>3. Dê o nome <b>Íris</b> ao chat e fixe.<br>Depois é só mandar as fotos nesse chat.</p>${CMDBTN}</div>`
+ :'<p>No seu chat <b>Íris</b> do ChatGPT, mande a foto da OS, receita ou caderneta. Na resposta, toque em <b>Compartilhar → Íris</b>, ou copie e toque em <b>Colar resposta</b>.</p>'}
+ <p class="demo" style="text-align:left">Se tiver grau, tape nome, CPF e telefone antes da foto. O Íris não guarda fotos.</p>
+ <button class="big" id="pg">📋 Colar resposta</button>
  <label for="cl">De quem é? (se o nome ficou tapado)</label><select class="field" id="cl"><option value="">Usar o nome do texto</option>${S.clients.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select>
- <label for="tx">Resposta da IA</label><textarea class="field" id="tx" rows="7"></textarea><button class="big" id="rv">Conferir</button><div id="pv" role="status"></div>`);
- $('#cp').onclick=e=>navigator.clipboard.writeText(PROMPT).then(()=>e.target.textContent='Copiado ✓').catch(()=>$('#pm').select());
+ <label for="tx">Resposta do ChatGPT (ou lista: data;nome;telefone;OS;marca;valor;entrega)</label><textarea class="field" id="tx" rows="6"></textarea><button class="big ghost" id="rv">Conferir</button><div id="pv" role="status"></div>
+ ${novo?'':`<details><summary>Configurar o chat de novo</summary>${CMDBTN}</details>`}`);
  $('#tx').oninput=$('#cl').onchange=()=>$('#pv').innerHTML='';
  $('#rv').onclick=()=>{
-  const sel=get($('#cl').value),all=read($('#tx').value),out=$('#pv');
+  const raw=$('#tx').value,sel=get($('#cl').value),all=read(raw),out=$('#pv');
   const find=o=>{if(sel)return sel;let t=String(o.tel||'').replace(/\D/g,'');if(t.length===10||t.length===11)t='55'+t;o.t=t;return S.clients.find(c=>t&&c.tel===t)||S.clients.find(c=>o.nome&&c.nome.toLowerCase()===o.nome.toLowerCase())};
+  const velho=all.length&&/:/.test(raw)&&cmdVer(raw)<CMDV?`<div class="aviso"><p>⚠️ Seu chat do ChatGPT está com o comando antigo.</p><button class="wa" data-cmd>Atualizar</button></div>`:'';
   const bad=all.filter(o=>!date(o.data)||(!find(o)&&(!o.nome||(o.t||'').length<12)));
-  if(!all.length||bad.length){out.innerHTML=`<p>${all.length?bad.length+' bloco(s) sem data válida, ou cliente novo sem nome e telefone. Complete no texto.':'Não encontrei dados no texto.'}</p>`;return}
-  out.innerHTML=all.map(o=>`<p class="row"><span class="who"><b>${esc(find(o)?.nome||o.nome)}</b><span>${['data','os','marca','modelo','lente','valor','grau'].filter(k=>o[k]).map(k=>esc(k+': '+o[k])).join(' · ')}</span></span></p>`).join('')+`<label><input type="checkbox" id="c1"> Autorizaram meu contato</label><br>${all.some(o=>o.grau)?'<label><input type="checkbox" id="c2"> Autorizaram guardar o grau</label>':''}<button class="big" id="sv">Salvar</button><p id="er"></p>`;
+  if(!all.length||bad.length){out.innerHTML=velho+`<p>${all.length?bad.length+' bloco(s) sem data válida, ou cliente novo sem nome e telefone. Complete no texto.':'Não encontrei dados no texto.'}</p>`;return}
+  out.innerHTML=velho+all.map(o=>`<p class="row"><span class="who"><b>${esc(find(o)?.nome||o.nome)}</b><span>${['data','os','marca','modelo','lente','valor','entrega','grau'].filter(k=>o[k]).map(k=>esc(k+': '+o[k])).join(' · ')}</span></span></p>`).join('')+`<label><input type="checkbox" id="c1"> Autorizaram meu contato</label><br>${all.some(o=>o.grau)?'<label><input type="checkbox" id="c2"> Autorizaram guardar o grau</label>':''}<button class="big" id="sv">Salvar</button><p id="er"></p>`;
   $('#sv').onclick=()=>{
    if(!$('#c1').checked||($('#c2')&&!$('#c2').checked)){$('#er').textContent='Marque as autorizações para salvar.';return}
-   all.forEach((o,i)=>{const p={data:date(o.data),marca:o.marca||'Óculos',modelo:o.modelo||'',os:o.os||'',lente:o.lente||'',valor:num(o.valor),grau:o.grau||''};
+   all.forEach((o,i)=>{const p={data:date(o.data),marca:o.marca||(o.grau&&!o.os&&!o.valor?'Receita':'Óculos'),modelo:o.modelo||'',os:o.os||'',lente:o.lente||'',valor:num(o.valor),grau:o.grau||'',entrega:date(o.entrega)};
     const c=find(o);if(c){c.compras.push(p);c.ok=true}else S.clients.push({id:Date.now()+i,nome:o.nome,tel:o.t,niver:date(o.niver),compras:[p],contato:null,obs:'',ok:true})});
    save();sh.close();render()};
  };
+ $('#pg').onclick=async()=>{try{$('#tx').value=await navigator.clipboard.readText();$('#rv').onclick()}catch(e){$('#pv').innerHTML='<p>Não consegui colar sozinho. Segure o dedo na caixa acima e cole.</p>'}};
+ if(pre){$('#tx').value=pre;$('#rv').onclick()}
 }
+// Meta do mês. Vendido = compras do mês (+, ficha, importação) + lançamentos manuais. Nada é salvo duas vezes.
+const ESTILO=['Amiga','Formal','Curta'];
+const MOT={niver:'🎂 Aniversário hoje',amanha:'🎈 Aniversário amanhã',entrega:'📦 Óculos prontos',pos:'💙 Pós-venda',ano:'👓 1 ano da compra',sumido:'🕊 Faz tempo que não falam',promo:'📣 Promoção',oi:'👋 Conversa'};
+const mesK=()=>iso(today()).slice(0,7);
+const M=k=>Object.assign({valor:0,folgas:[],extra:[]},S.metas[k]);
+const setM=(k,f)=>{const m=S.metas[k]=M(k);f(m);save()};
+const cor=p=>p>=1?'#2e9d62':p>=.85?'#c98f00':'#e2654f';
+const kf=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1).replace('.',',')+'k':String(Math.round(n));
+function vendas(k){const v={};S.clients.forEach(c=>c.compras.forEach(p=>{if(p.valor&&p.data&&p.data.startsWith(k))v[p.data]=(v[p.data]||0)+p.valor}));M(k).extra.forEach(x=>{if(x.data.startsWith(k))v[x.data]=(v[x.data]||0)+x.valor});return v}
+function conta(k=mesK()){
+ const m=M(k),v=vendas(k),[y,mo]=k.split('-').map(Number),n=new Date(y,mo,0).getDate(),h=iso(today());
+ const dias=Array.from({length:n},(_,i)=>`${k}-${String(i+1).padStart(2,'0')}`),trab=dias.filter(d=>!m.folgas.includes(d));
+ const vendido=Object.values(v).reduce((a,b)=>a+b,0),falta=Math.max(m.valor-vendido,0);
+ const rest=trab.filter(d=>d>=h).length,feitos=trab.filter(d=>d<h).length+(v[h]?1:0),ritmo=feitos?vendido/feitos:0;
+ const proj=k<h.slice(0,7)?vendido:vendido+ritmo*(trab.filter(d=>d>h).length+(!v[h]&&trab.includes(h)?1:0)),pc=S.comissao/100;
+ return {m,v,dias,trab,vendido,falta,rest,porDia:rest?falta/rest:falta,ritmo,proj,pct:m.valor?vendido/m.valor:0,pc,ganho:vendido*pc,ganhoProj:proj*pc,ganhoMeta:Math.max(m.valor,vendido)*pc,hoje:(v[h]||0)*pc};
+}
+function metaCard(){
+ const r=conta(),mes=today().toLocaleDateString('pt-BR',{month:'long'});
+ if(!r.m.valor)return `<button class="mc" data-meta><h3>🎯 Meta de ${mes}<span>›</span></h3><p>Defina sua meta e veja quanto falta, quanto vender por dia e quanto vai ganhar.</p>${r.vendido?`<p>Vendido até agora: <b>${money(r.vendido)}</b></p>`:''}</button>`;
+ const ok=r.pct>=1;
+ return `<button class="mc" data-meta><h3>🎯 Meta de ${mes}<span>${Math.round(r.pct*100)}%</span></h3><div class="bar${ok?' ok':''}"><i style="width:${Math.min(r.pct*100,100)}%"></i></div>
+ <p><b>${money(r.vendido)}</b> de ${money(r.m.valor)}</p>
+ <p>${ok?`<b>Meta batida! 🎉</b> ${r.vendido>r.m.valor?'Passou '+money(r.vendido-r.m.valor):''}`:`Faltam <b>${money(r.falta)}</b> · ${r.rest?`<b>${money(r.porDia)}</b> por dia (${pl(r.rest,'dia','dias')})`:'o mês acabou'}`}</p>
+ ${r.pc?`<p>💰 Você já ganhou <b>${money(r.ganho)}</b></p>`:''}${!ok&&r.ritmo?`<p>No seu ritmo: <span class="pill" style="background:${cor(r.proj/r.m.valor)}">${money(r.proj)}</span></p>`:''}</button>`;
+}
+function metaView(){
+ const y=sh.open?sh.scrollTop:0,k=mesK(),r=conta(k),h=iso(today()),mx=Math.max(1,...Object.values(r.v)),w0=parse(k+'-01').getDay();
+ const sMax=Math.max(1000,Math.ceil(Math.max(r.porDia,r.ritmo)*2/100)*100),sIni=Math.min(sMax,Math.round((r.porDia||r.ritmo||sMax/4)/50)*50);
+ const hist=Object.keys(S.metas).filter(x=>x<k).sort().reverse().slice(0,12),nomeMes=x=>parse(x+'-15').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ open(`<h2>🎯 Meta de ${nomeMes(k)}</h2>
+ <div class="kpi"><label>Meta do mês (R$)<input class="field" id="mv" inputmode="decimal" value="${r.m.valor?String(r.m.valor).replace('.',','):''}" placeholder="Ex.: 30000"></label><label>Sua comissão (%)<input class="field" id="mp" inputmode="decimal" value="${S.comissao?String(S.comissao).replace('.',','):''}" placeholder="Ex.: 2,5"></label></div>
+ ${r.m.valor?`<div class="bar${r.pct>=1?' ok':''}"><i style="width:${Math.min(r.pct*100,100)}%"></i></div>`:''}
+ <div class="kpi"><div>Vendido no mês<b>${money(r.vendido)}</b></div><div>${r.m.valor&&r.pct>=1?'Passou da meta 🎉':'Falta para a meta'}<b>${r.m.valor?money(r.pct>=1?r.vendido-r.m.valor:r.falta):'defina a meta'}</b></div>
+ <div>Por dia, nos ${pl(r.rest,'dia','dias')} que faltam<b>${money(r.porDia)}</b></div><div>Seu ritmo por dia<b>${money(r.ritmo)}</b></div>
+ ${r.pc?`<div>💰 Ganhou hoje<b>${money(r.hoje)}</b></div><div>💰 Ganhou no mês<b>${money(r.ganho)}</b></div><div>💰 No seu ritmo<b>${money(r.ganhoProj)}</b></div><div>💰 Batendo a meta<b>${money(r.ganhoMeta)}</b></div>`:'<div style="grid-column:1/-1">💰 Coloque sua comissão para ver quanto vai ganhar.</div>'}</div>
+ ${r.ritmo&&r.m.valor?`<p>No seu ritmo, você fecha o mês em <span class="pill" style="background:${cor(r.proj/r.m.valor)}">${money(r.proj)}</span> (${Math.round(r.proj/r.m.valor*100)}% da meta)${r.pc?`, ganhando <b>${money(r.ganhoProj)}</b>`:''}.</p>`:''}
+ <h2>🗓 Sua escala</h2><p class="demo" style="text-align:left">Toque nos dias de folga. A cor mostra quanto você vendeu no dia.</p>
+ <div class="cal">${['D','S','T','Q','Q','S','S'].map(x=>`<span>${x}</span>`).join('')}${'<span></span>'.repeat(w0)}${r.dias.map(d=>{const f=r.m.folgas.includes(d),val=r.v[d]||0;return `<button type="button" data-fd="${d}" aria-label="Dia ${+d.slice(8)}${f?', folga':''}" class="${f?'folga':''}${d===h?' hoje':''}" style="${val&&!f?`background:color-mix(in srgb,var(--gold) ${Math.round(25+75*val/mx)}%,var(--tint))`:''}">${+d.slice(8)}${val?`<small>${kf(val)}</small>`:''}</button>`}).join('')}</div>
+ <p class="demo">${pl(r.trab.length,'dia de trabalho','dias de trabalho')} · ${pl(r.dias.length-r.trab.length,'folga','folgas')}</p>
+ <h2>🔮 E se eu vender…</h2><input type="range" id="sr" min="0" max="${sMax}" step="50" value="${sIni}" aria-label="Quanto vender por dia"><div id="so"></div>
+ <h2>➕ Lançar valor</h2><p class="demo" style="text-align:left">Para venda sem cliente cadastrada. O que você cadastra no + ou importa do ChatGPT já entra sozinho.</p>
+ <form id="xf" class="kpi"><input class="field" type="date" name="data" value="${h}" required aria-label="Data"><input class="field" name="valor" inputmode="decimal" placeholder="Valor R$" required aria-label="Valor"><input class="field" name="obs" placeholder="OS ou anotação (opcional)" style="grid-column:1/-1" aria-label="Anotação"><button class="big" style="grid-column:1/-1;margin:0">Lançar</button></form>
+ ${r.m.extra.map((x,i)=>`<div class="row"><div class="who"><b>${money(x.valor)}</b><span>${br(x.data)}${x.obs?' · '+esc(x.obs):''}</span></div><button class="wa done" data-xd="${i}">Apagar</button></div>`).join('')}
+ ${hist.length?`<h2>📚 Meses anteriores</h2>${hist.map(x=>{const c=conta(x);return `<div class="row"><div class="who"><b>${nomeMes(x)}</b><span>${money(c.vendido)}${c.m.valor?` de ${money(c.m.valor)} (${Math.round(c.pct*100)}%)`:''}${c.pc?' · ganhou '+money(c.ganho):''}</span></div></div>`}).join('')}`:''}`);
+ const sim=()=>{const d=+$('#sr').value,t=r.vendido+d*r.rest,p=r.m.valor?t/r.m.valor:0;
+  $('#so').innerHTML=`<p>Vendendo <b>${money(d)}</b> por dia nos ${pl(r.rest,'dia','dias')} que faltam, você fecha o mês com <span class="pill" style="background:${r.m.valor?cor(p):'var(--main2)'}">${money(t)}</span>${r.m.valor?` (${Math.round(p*100)}% da meta)`:''}${r.pc?` e ganha <b>${money(t*r.pc)}</b>`:''}.</p>`};
+ $('#sr').oninput=sim;sim();
+ $('#mv').onchange=e=>{setM(k,m=>m.valor=num(e.target.value));metaView();render()};
+ $('#mp').onchange=e=>{S.comissao=num(e.target.value);save();metaView();render()};
+ $('#xf').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),v=num(d.valor);if(!v||!d.data)return;setM(d.data.slice(0,7),m=>m.extra.push({data:d.data,valor:v,obs:d.obs.trim()}));metaView();render()};
+ sh.scrollTop=y;
+}
+// Faixas do topo do Início: instalar o app (só se não estiver instalado) e backup atrasado (mais de 20 dias).
+let instEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(view==='home')render()});
+addEventListener('appinstalled',()=>{S.instalado=1;save();render()});
+const inst=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function topo(){
+ let h='';
+ if(!S.instalado&&!inst())h+=`<div class="aviso"><p>📲 <b>Instale o Íris</b> para abrir como app e receber os avisos.${instEv?'':' No Chrome: ⋮ → Instalar app.'}</p>${instEv?'<button class="wa" data-inst>Instalar</button>':''}</div>`;
+ const b=days(S.backupEm||S.desde);
+ if(S.clients.length&&b>20)h+=`<div class="aviso"><p>🛟 ${S.backupEm?`Faz ${b} dias do último backup.`:'Você ainda não fez nenhum backup.'}</p><button class="wa" data-v="conf">Fazer agora</button></div>`;
+ return h;
+}
+async function novaVersao(){try{const t=await(await fetch('./?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/APP_V=(\d+)/);
+ if(m&&+m[1]>APP_V&&!$('.upd')){const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');d.innerHTML='<p>Nova versão do Íris pronta 💙</p><button data-reload>Atualizar</button>';document.body.append(d)}}catch(e){}}
 // Tutorial. Cada passo: [ícone, título, texto, versão em que entrou, botões extras].
 // Função nova = passo novo com a versão TV+1 e subir TV: quem já usa o app vê só a novidade.
-const TV=1;
+const TV=2;
 const TOUR=[
 ['👋','Bem-vinda ao Íris!','Aqui você guarda quem comprou com você, e o Íris lembra a hora certa de chamar cada pessoa: aniversário, óculos prontos, pós-venda, 1 ano dos óculos e quem sumiu.<br><br>Vamos ver por onde começar? Leva 1 minuto.',1],
 ['➕','Vendeu? Toque no +','O botão amarelo no meio do menu cadastra uma venda: nome, WhatsApp, marca, número da OS, lente, valor e previsão de entrega.<br><br>A <b>receita</b> (o grau) é opcional e só fica guardada se a pessoa autorizar.',1],
 ['📦','Óculos prontos','Preencha a <b>previsão de entrega</b> na venda. No dia, a pessoa aparece no Início em <b>Óculos prontos</b>, com o WhatsApp avisando que pode buscar.<br><br>Quando ela buscar, abra a ficha e toque em <b>Entregue</b>.',1],
 ['📒','Traga quem você já atende','Em <b>Clientes</b>, toque em <b>Trazer da agenda</b> e marque só quem é cliente. As compras você completa depois, na ficha de cada pessoa.',1],
-['🤖','OS e receitas antigas com o ChatGPT','Tem caderneta ou OS em papel? Em <b>Clientes</b>, toque em <b>Importar da caderneta ou da OS</b>:<br>1. Toque em <b>Copiar comando</b>.<br>2. No ChatGPT, mande a foto e cole o comando.<br>3. Copie a resposta, cole no Íris e toque em <b>Conferir</b>.<br><br>Se tiver grau, tape nome, CPF e telefone antes da foto. O Íris não guarda fotos.',1],
+['🤖','Seu chat do ChatGPT','Configure uma vez: toque no botão abaixo, comece um <b>chat novo</b> no ChatGPT, cole e envie. Dê o nome <b>Íris</b> ao chat e fixe.<br><br>Depois é só mandar a <b>foto</b> da OS, receita ou caderneta nesse chat. Na resposta, toque em <b>Compartilhar → Íris</b> (ou copie e toque em <b>Colar resposta</b> em Clientes → Importar).<br><br>Se tiver grau, tape nome, CPF e telefone. O Íris não guarda fotos.',2,CMDBTN],
 ['✍️','Prefere digitar?','Dá para fazer tudo à mão: toque no nome da cliente para abrir a ficha e use <b>Registrar nova compra</b> para cada OS antiga, com a data em que ela comprou.',1],
+['🎯','Meta do mês','No Início, toque no card <b>Meta do mês</b> e digite quanto quer vender. Tudo o que você cadastra no <b>+</b> ou importa do ChatGPT entra na conta sozinho.<br><br>No calendário, toque nos seus dias de <b>folga</b> da escala: o Íris calcula quanto vender por dia nos dias que faltam.',2],
+['💰','Seus ganhos','Coloque a sua <b>% de comissão</b> e veja quanto já ganhou no mês, quanto vai ganhar no seu ritmo e quanto ganha se bater a meta.<br><br>Arraste a régua <b>E se eu vender…</b> para simular. Venda sem cliente cadastrada? Use <b>Lançar valor</b>.',2],
 ['💬','Todo dia, no Início','O Início mostra quem chamar hoje. Toque no botão ao lado do nome: o WhatsApp abre com uma mensagem pronta, você ajusta do seu jeito e envia.',1],
+['💌','Mensagens do seu jeito','Em <b>Ajustes → Minhas mensagens</b>, salve até 3 versões para cada motivo (amiga, formal, curta). Na hora de enviar, é só tocar na versão.<br><br>Quem você já chamou hoje desce para o fim da lista, mais clarinho. Lá em Ajustes também dá para lembrar de <b>renovar o exame</b> no contato de 1 ano.',2],
 ['🔔','Um aviso por dia','O Íris pode te mandar <b>um resumo por dia, a partir das 14h</b>, de segunda a sábado, e só quando houver alguém para chamar: óculos prontos, aniversários, lembretes, pós-venda e 1 ano da compra.<br><br>Em <b>Ajustes → Avisos</b> você muda o horário, os dias e o que quer receber, ou desliga.',1,'<button class="big" data-nlig>Ligar os avisos</button><p class="demo" id="tst" role="status"></p>'],
 ['🔒','Guarde uma cópia','Os clientes ficam só neste celular. Em <b>Ajustes</b>, faça o backup com senha e toque em <b>Salvar no Drive</b> de vez em quando. Lá também dá para pôr senha no app.<br><br>Para rever este tutorial, toque no <b>?</b> lá em cima.',1]];
-let TL=TOUR;
+let TL=TOUR;const CHAT=TOUR.find(s=>s[0]==='🤖'),CMDNOVO=['🤖','O comando do ChatGPT mudou','Para o Íris entender tudo certinho, comece um <b>chat novo</b> no ChatGPT, cole o comando novo e fixe esse chat no lugar do antigo.',0,CMDBTN];
 function tour(i=0,lista){
  if(lista)TL=lista;S.tour=TV;save();
  const [ic,t,x,,extra]=TL[i],full=TL===TOUR,end=i===TL.length-1;
@@ -385,6 +508,12 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.v){view=d.v;render();scrollTo(0,0)}
  else if(d.step)tour(+d.step);
+ else if('meta' in d)metaView();
+ else if(d.fd){setM(mesK(),m=>{const i=m.folgas.indexOf(d.fd);i<0?m.folgas.push(d.fd):m.folgas.splice(i,1)});metaView();render()}
+ else if(d.xd){setM(mesK(),m=>m.extra.splice(+d.xd,1));metaView();render()}
+ else if('cmd' in d)cmd();
+ else if('inst' in d&&instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;render()})}
+ else if('reload' in d)location.reload();
  else if('tour' in d)tour(0,TOUR);
  else if('nlig' in d)ligar().then(t=>$('#tst').textContent=t);
  else if('dia' in d){const i=+d.dia,l=S.notif.dias;l.includes(i)?l.splice(l.indexOf(i),1):l.push(i);b.classList.toggle('on');save()}
@@ -404,13 +533,16 @@ document.addEventListener('click',e=>{
  else if(d.go){const s=$('#s-'+d.go);document.querySelectorAll('.stat').forEach(x=>x.classList.toggle('on',x===b));s&&s.scrollIntoView({behavior:'smooth'})}
 });
 render();lock();
-if(!S.pin){if(!S.tour)tour(0,TOUR);else if(S.tour<TV){const n=TOUR.filter(s=>s[3]>S.tour);n.length&&tour(0,n)}}
+if(inst()&&!S.instalado){S.instalado=1;save()}
+const QS=new URLSearchParams(location.search),shared=['title','text','url'].map(k=>QS.get(k)).filter(Boolean).join('\n');
+if(shared){history.replaceState(null,'',location.pathname);view='list';render();imp(shared)}
+else if(!S.pin){if(!S.tour)tour(0,TOUR);else{const n=TOUR.filter(s=>s[3]>S.tour);if(S.cmdV&&S.cmdV<CMDV&&!n.includes(CHAT))n.push(CMDNOVO);n.length&&tour(0,n)}}
 agenda();sinc();
 // abriu o app depois do horário do aviso: não precisa avisar de novo hoje
 if(window.caches&&new Date().toTimeString().slice(0,5)>=S.notif.hora)caches.open('iris-notif').then(c=>c.put('ultimo.txt',new Response(iso(today())))).catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 navigator.storage?.persist?.();
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.pin&&!document.querySelector('html>dialog'))lock()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)novaVersao();if(document.hidden&&S.pin&&!document.querySelector('html>dialog'))lock()});
 </script>
 </body>
 </html>
