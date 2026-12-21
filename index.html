@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Íris da Tarciana</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#173F7C">
+<meta name="claude:search" content="Protótipo de aplicativo de celular para acompanhar clientes de ótica: aniversários, um ano de compra e pós-venda, com atalho para WhatsApp. Usa clientes fictícios, tem modo claro e escuro e cadastro rápido de venda.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@300;500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F8F9FC;--card:#fff;--ink:#101826;--soft:#5d6880;--line:#e0e6f0;--main:#173F7C;--main2:#2a5cab;--gold:#F2C443;--tint:#E8EEF8;--on:#fff}
+:root[data-t=dark]{--bg:#0b1220;--card:#141d2f;--ink:#EEF3FB;--soft:#9fabc2;--line:#26334b;--main:#8fb0ee;--main2:#2a5cab;--gold:#F2C443;--tint:#1b2741;--on:#101826}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.45 'DM Sans',system-ui,sans-serif;max-width:480px;margin:0 auto;padding:18px 16px 110px;transition:background .3s}
+h1,h2,h3{font-family:'Barlow Semi Condensed','Arial Narrow',sans-serif;font-weight:700;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:0;background:none;text-decoration:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.flake{position:fixed;top:-20px;pointer-events:none;opacity:.85;text-shadow:0 0 3px #5b8fd0;animation:fall linear infinite;z-index:5}
+@keyframes fall{to{transform:translateY(110vh) rotate(220deg)}}
+@media (prefers-reduced-motion:reduce){.flake{display:none}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.logo{display:flex;gap:10px;align-items:center;font:500 26px 'Barlow Semi Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.iris{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#101826 0 24%,var(--gold) 26% 40%,var(--main2) 44% 68%,var(--gold) 72% 76%,transparent 78%);position:relative;animation:breathe 5s ease-in-out infinite}
+.iris:after{content:'';position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;top:9px;left:19px}
+@keyframes breathe{50%{box-shadow:0 0 18px var(--gold)}}
+.ic{width:40px;height:40px;border-radius:50%;background:var(--tint);font-size:18px}
+.demo{font-size:12px;color:var(--soft);text-align:center;margin-bottom:12px}
+</style>
+<header><div class="logo"><span class="iris"></span>Íris</div><button class="ic" id="theme" aria-label="Trocar modo claro ou escuro">◐</button></header>
+<style>
+.hero{border-radius:26px;padding:22px;background:linear-gradient(135deg,var(--h1,#173F7C),var(--h2,#2a5cab));color:#fff;position:relative;overflow:hidden}
+.hero:before,.hero:after{content:'';position:absolute;border:1.5px solid #F2C44388;border-radius:50%;width:170px;height:170px;right:-60px;top:-60px}
+.hero:after{width:110px;height:110px;right:-30px;top:-30px}
+.hero h1{font-size:28px;margin-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 4px;text-align:center;font-size:11px;color:var(--soft);transition:.25s}
+.stat b{display:block;font:700 22px 'Barlow Semi Condensed',sans-serif;color:var(--main)}
+.stat.on{border-color:var(--gold);box-shadow:0 0 0 3px #F2C44333,0 0 20px #F2C44366}
+h2{font-size:19px;margin:20px 0 10px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:9px;animation:up .4s both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.av{width:44px;height:44px;flex:none;border-radius:50%;background:var(--tint);color:var(--main);display:grid;place-items:center;font:700 17px 'Barlow Semi Condensed',sans-serif;box-shadow:inset 0 0 0 1.5px var(--gold)}
+.who{flex:1;text-align:left;min-width:0}
+.who b{display:block}.who span{font-size:13px;color:var(--soft)}
+.wa{background:var(--main);color:var(--on);border-radius:99px;padding:9px 13px;font-weight:700;font-size:13px;white-space:nowrap}
+.wa.done{background:var(--tint);color:var(--main)}
+.empty{color:var(--soft);border:1px dashed var(--line);border-radius:18px;padding:14px;text-align:center}
+.field{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin:5px 0 10px}
+.field:focus{box-shadow:0 0 0 3px #F2C44344;border-color:var(--gold);outline:0}
+.big{display:block;width:100%;text-align:center;background:var(--main);color:var(--on);font-weight:700;border-radius:16px;padding:14px;margin-top:8px}
+.ghost{background:var(--tint);color:var(--main)}
+label{font-size:13px;color:var(--soft)}
+</style>
+<main id="view"></main>
+<style>
+nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(448px,calc(100% - 24px));display:grid;grid-template-columns:1fr 1fr 70px 1fr;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:8px;box-shadow:0 10px 30px #0002}
+nav button{font-size:12px;color:var(--soft);padding:8px 0;border-radius:16px}
+nav button.on{color:var(--main);font-weight:700;background:var(--tint);box-shadow:0 0 14px #F2C44366}
+nav .plus{width:58px;height:58px;margin:-26px auto 0;border-radius:50%;background:linear-gradient(135deg,#F2C443,#ffda6e);color:#101826;font-size:30px;box-shadow:0 6px 18px #F2C44388}
+dialog{margin:auto auto 0;width:100%;max-width:480px;max-height:90vh;border:0;border-radius:28px 28px 0 0;background:var(--bg);color:var(--ink);padding:22px 18px 28px}
+dialog[open]{animation:sheet .3s ease-out}
+@keyframes sheet{from{transform:translateY(60px);opacity:0}}
+dialog::backdrop{background:#0008}
+.x{float:right}
+summary{cursor:pointer;padding:6px 0;color:var(--main)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 13px}
+</style>
+<nav aria-label="Menu"><button data-v="home">Início</button><button data-v="list">Clientes</button><button class="plus" id="add" aria-label="Nova venda">+</button><button data-v="conf">Ajustes</button></nav>
+<dialog id="sheet"></dialog>
+<script>
+const $=s=>document.querySelector(s),DAY=864e5,KEY='iris-v1';
+const today=()=>{const d=new Date();d.setHours(12,0,0,0);return d};
+const iso=d=>d.toLocaleDateString('sv');
+const ago=n=>iso(new Date(today()-n*DAY));
+const parse=s=>new Date(s+'T12:00');
+const days=s=>Math.round((today()-parse(s))/DAY);
+const br=s=>parse(s).toLocaleDateString('pt-BR');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const bday=n=>{const d=new Date(today().getTime()+n*DAY);return '1990'+iso(d).slice(4)};
+const sample=()=>[];
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S||{dark:matchMedia('(prefers-color-scheme: dark)').matches,clients:sample()};
+S.tasks=S.tasks||[];
+const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=v=>{v=String(v||'').replace(/[^\d,.]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/\.\d{3}$/.test(v))v=v.replace(/\./g,'');return +v||0};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const last=c=>c.compras.length?c.compras.reduce((a,b)=>a.data>b.data?a:b):null;
+const first=c=>c.nome.startsWith('Dona ')?c.nome.split(' ').slice(0,2).join(' '):c.nome.split(' ')[0];
+const MSG={niver:n=>`Oi, ${n}! 🎉 Hoje é o seu dia e eu não podia deixar passar. Feliz aniversário! Que seja um ano lindo, de ver só coisa boa. Um abraço, Tarciana`,
+amanha:n=>`Oi, ${n}! Passando um dia antes pra ser a primeira: feliz aniversário adiantado! 🎂 Um abraço, Tarciana`,
+ano:n=>`Oi, ${n}! Tudo bem? Já faz um aninho dos seus óculos 👓 Como eles estão? Se quiser ajustar, limpar ou ver as novidades, vou adorar te receber. Tarciana`,
+pos:n=>`Oi, ${n}! Tudo bem? Passando pra saber como você está se adaptando aos óculos novos. Qualquer incômodo ou ajuste, é só me chamar 💙 Tarciana`,
+sumido:n=>`Oi, ${n}! Que saudade! Lembrei de você e quis saber como está. Quando quiser dar uma passadinha, estou por aqui 💙 Tarciana`,
+oi:n=>`Oi, ${n}! Tudo bem? `,
+promo:n=>`Oi, ${n}! Lembrei de você: estamos com uma condição especial em [descreva a promoção] até [data]. Quer que eu te mostre? Se preferir não receber esses avisos, é só me falar 💙 Tarciana`};
+function groups(){
+ const used=new Set(),take=f=>S.clients.filter(c=>c.nota!=='evitar'&&f(c)&&(used.add(c.id),true));
+ const md=n=>iso(new Date(today().getTime()+n*DAY)).slice(5);
+ const g={};
+ g.niver=take(c=>c.niver&&c.niver.slice(5)===md(0));
+ g.amanha=take(c=>c.niver&&c.niver.slice(5)===md(1));
+ g.completar=take(c=>!c.compras.length&&!used.has(c.id));
+ g.pos=take(c=>{if(!c.compras.length)return false;const d=days(last(c).data);return d>=7&&d<=15&&(!c.contato||c.contato<=last(c).data||c.contato===iso(today()))});
+ g.ano=take(c=>{if(!c.compras.length)return false;const d=days(last(c).data);return d>=335&&d<=395});
+ g.sumido=take(c=>c.compras.length&&!used.has(c.id)&&days(c.contato||last(c).data)>180);
+ return g;
+}
+function row(c,sub,kind){
+ const done=c.contato===iso(today());
+ return `<div class="row"><span class="av">${esc(c.nome.replace('Dona ','')[0])}</span><button class="who" data-open="${c.id}"><b>${esc(c.nome)}</b><span>${esc(sub)}${c.nota?' · '+NOTA[c.nota]:''}</span></button>${kind?`<button class="wa${done?' done':''}" data-msg="${c.id}" data-k="${kind}">${done?'✓ Falei':'WhatsApp'}</button>`:''}</div>`;
+}
+let view='home',q='';
+const SECT=[['niver','🎂 Aniversário hoje','Hoje'],['amanha','🎈 Aniversário amanhã','Amanhã'],['ano','👓 Hora de reencontrar','1 ano'],['pos','💙 Pós-venda','Pós'],['sumido','🕊 Faz tempo que não falam','Sumidos'],['completar','📝 Completar cadastro','Completar']];
+const buy=c=>!c.compras.length?'Falta registrar a compra':`${last(c).marca} · há ${days(last(c).data)} dias`;
+function listRows(){
+ const l=S.clients.filter(c=>(c.nome+c.tel).toLowerCase().includes(q.toLowerCase())&&(!filt||c.nota===filt||faixa(c)===filt)).sort((a,b)=>a.nome.localeCompare(b.nome));
+ return l.map(c=>row(c,buy(c),'oi')).join('')||'<p class="empty">Ninguém com esse nome. Toque no + para cadastrar.</p>';
+}
+// id: nome, enfeites, saudação, cor1, cor2, cor no escuro, fundo suave
+const TEMAS={
+natal:['Natal',['❄'],'🎄','#8e1626','#1f6b45','#ff9a9a','#f7e9e6'],
+anonovo:['Ano Novo',['✨','✦','★'],'🥂','#0c0c0c','#8a6a17','#f2d27a','#f6f0df'],
+carnaval:['Carnaval',['●','▲','■'],'🎭','#7b1fa2','#d8580a','#e0a3f5','#f4e8f8'],
+mulher:['Dia da Mulher',['✿'],'🌷','#6a2c70','#b83b5e','#f0a6c0','#f7e8f0'],
+pascoa:['Páscoa',['🥚','✿'],'🐰','#6d4c8d','#2f8f83','#c9b3ee','#efeaf8'],
+maes:['Dia das Mães',['♥','✿'],'🌹','#a8325e','#d9738f','#ffadc6','#fbe9ef'],
+namorados:['Dia dos Namorados',['♥'],'💘','#96122f','#d6336c','#ff9ab5','#fbe7ec'],
+sjoao:['São João',['★','▲'],'🔥','#a63d12','#1d5c96','#ffb37a','#fcecdf'],
+pais:['Dia dos Pais',['★','●'],'👔','#1c3144','#3d6a80','#9fc6dc','#e8eff4'],
+cliente:['Dia do Cliente',['★','✦'],'🤝','#0f5e5a','#173F7C','#7fd6cc','#e3f3f1'],
+criancas:['Dia das Crianças',['●','★','♥'],'🎈','#1565c0','#e0602a','#9cc8ff','#e7f1fc']};
+function calendar(y){
+ const D=(m,d)=>new Date(y,m-1,d,12),add=(d,n)=>new Date(y,d.getMonth(),d.getDate()+n,12);
+ const sunday2=m=>D(m,1+(7-D(m,1).getDay())%7+7);
+ const g=y%19,c=Math.floor(y/100),k=y%100,h=(19*g+c-Math.floor(c/4)-Math.floor((c-Math.floor((c+8)/25)+1)/3)+15)%30,l=(32+2*(c%4)+2*Math.floor(k/4)-h-k%4)%7,m=Math.floor((g+11*h+22*l)/451),n=h+l-7*m+114;
+ const P=D(Math.floor(n/31),n%31+1),C=add(P,-47),M=sunday2(5),F=sunday2(8);
+ return[['anonovo',D(1,1),D(1,6)],['carnaval',add(C,-14),C],['mulher',D(3,1),D(3,8)],['pascoa',add(P,-10),P],['maes',add(M,-14),M],['namorados',D(5,29),D(6,12)],['sjoao',D(6,13),D(6,30)],['pais',add(F,-14),F],['cliente',D(9,8),D(9,15)],['criancas',D(10,1),D(10,12)],['natal',D(12,1),D(12,25)],['anonovo',D(12,26),D(12,31)]];
+}
+function tema(){
+ const p=S.tema||'auto';if(p!=='auto')return TEMAS[p]?p:'';
+ const t=today();return calendar(t.getFullYear()).find(x=>t>=x[1]&&t<=x[2])?.[0]||'';
+}
+let shown;
+function season(){
+ const id=tema(),root=document.documentElement,T=TEMAS[id];
+ ['--main','--h1','--h2','--tint'].forEach(v=>root.style.removeProperty(v));
+ if(T){root.style.setProperty('--main',S.dark?T[5]:T[3]);root.style.setProperty('--h1',T[3]);root.style.setProperty('--h2',T[4]);if(!S.dark)root.style.setProperty('--tint',T[6])}
+ if(shown===id)return;shown=id;
+ document.querySelectorAll('.flake').forEach(f=>f.remove());
+ if(T)for(let i=0;i<(id==='natal'?22:14);i++){const f=document.createElement('span');f.className='flake';f.textContent=T[1][i%T[1].length];f.setAttribute('aria-hidden','true');f.style.cssText=`left:${(i*37)%96+2}%;color:${id==="natal"?"#fff":id==="anonovo"?"#d4af37":i%2?"#F2C443":T[4]};font-size:${13+i%4*4}px;animation-duration:${9+i%5*2}s;animation-delay:-${i*1.7}s`;document.body.append(f)}
+}
+const NOTA={volte:'🌟 Volte sempre',otimo:'😊 Muito bom',ok:'👍 Ok',paciencia:'🐢 Pede paciência',azia:'🍋 Dá azia',evitar:'⛔ Melhor evitar'};
+const FAIXA={crianca:'Criança',adolescente:'Adolescente',adulto:'Adulto',idoso:'Idoso'};
+const age=c=>{if(!c.niver)return null;const t=iso(today()),a=+t.slice(0,4)-+c.niver.slice(0,4)-(t.slice(5)<c.niver.slice(5)?1:0);return a>0&&a<115?a:null};
+const faixa=c=>{if(c.faixa)return c.faixa;const a=age(c);return a===null?'':a<12?'crianca':a<18?'adolescente':a>=60?'idoso':'adulto'};
+const minor=c=>['crianca','adolescente'].includes(faixa(c));
+let filt='';
+function render(){
+ season();
+ document.documentElement.dataset.t=S.dark?'dark':'light';
+ document.querySelectorAll('nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+ const v=$('#view');
+ if(view==='home'){
+  const g=groups(),h=new Date().getHours(),hi=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+  const todo=Object.entries(g).filter(([k])=>k!=='completar').flatMap(x=>x[1]).filter(c=>c.contato!==iso(today())).length;
+  const tile=[['Hoje',g.niver.length,'niver'],['Amanhã',g.amanha.length,'amanha'],['1 ano',g.ano.length,'ano'],['Pós-venda',g.pos.length,'pos']];
+  v.innerHTML=`<div class="hero"><h1>${hi},<br>Tarciana ${TEMAS[tema()]?.[2]||''}</h1>${tema()?`<p>Clima de ${TEMAS[tema()][0]}</p>`:''}<p>${todo?`${todo} pessoa${todo>1?'s':''} esperando um carinho seu.`:'Tudo em dia. Que orgulho! ✨'}</p></div>
+  ${S.clients.length?'':'<p class="empty" style="margin-top:14px">Para começar, toque em <b>+</b> ou traga seus clientes em <b>Clientes</b>.</p>'}
+  <div class="stats">${tile.map(t=>`<button class="stat" data-go="${t[2]}"><b>${t[1]}</b>${t[0]}</button>`).join('')}</div>
+  <section><h2>📌 Pendências do dia</h2>${S.tasks.filter(t=>!t.feito&&t.data<=iso(today())).map(t=>`<div class="row"><div class="who"><b>${esc(t.texto)}</b><span>${t.data<iso(today())?'Atrasada · '+br(t.data):'Hoje'}</span></div><button class="wa done" data-ok="${t.id}">Feito</button></div>`).join('')||'<p class="empty">Nada pendente para hoje.</p>'}
+  <button class="big ghost" data-task>Novo lembrete</button></section>
+  ${SECT.map(([k,t])=>g[k].length?`<section id="s-${k}"><h2>${t}</h2>${g[k].map(c=>row(c,buy(c),k==='completar'?null:k)).join('')}</section>`:'').join('')}`;
+ }else if(view==='list'){
+  v.innerHTML=`<h2>Minha gente</h2><input class="field" id="q" type="search" placeholder="Buscar por nome ou telefone" value="${esc(q)}"><button class="big" data-book>Trazer da agenda</button><button class="big ghost" data-import>Importar da caderneta ou da OS</button><label for="fl">Filtrar</label><select class="field" id="fl"><option value="">Todos</option>${Object.entries({...FAIXA,...NOTA}).map(([k,t])=>`<option value="${k}" ${filt===k?'selected':''}>${t}</option>`).join('')}</select><div id="rows">${listRows()}</div>`;
+  $('#fl').onchange=e=>{filt=e.target.value;$('#rows').innerHTML=listRows()};
+  $('#q').oninput=e=>{q=e.target.value;$('#rows').innerHTML=listRows()};
+ }else{
+  v.innerHTML=`<h2>Backup</h2><p>Guarde uma cópia dos seus clientes, por exemplo numa conversa só sua no WhatsApp.</p>
+  <input class="field" id="pw" type="password" placeholder="Senha do backup (não esqueça)"><button class="big" id="exp">Copiar backup protegido</button><button class="big ghost" id="drv">Salvar no Drive</button><label for="bf">Restaurar de um arquivo</label><input class="field" id="bf" type="file" accept=".txt,text/plain"><textarea class="field" id="bk" rows="5" placeholder="Para restaurar, cole o backup aqui"></textarea>
+  <button class="big ghost" id="imp">Restaurar o que colei</button><p id="st" class="demo" role="status"></p><h2>Enfeites</h2><label for="tm">Tema da época (toque para espiar os outros)</label><select class="field" id="tm"><option value="auto">Automático pelo calendário</option><option value="nenhum">Sem tema</option>${Object.entries(TEMAS).map(([k,t])=>`<option value="${k}" ${S.tema===k?'selected':''}>${t[0]}</option>`).join('')}</select><h2>Trava do app</h2><input class="field" id="pin" type="password" inputmode="numeric" placeholder="Senha numérica (vazio desliga)"><button class="big ghost" id="sp">Salvar trava</button>`;
+  if(S.tema==='nenhum')$('#tm').value='nenhum';
+  $('#tm').onchange=e=>{S.tema=e.target.value;save();season()};
+  $('#sp').onclick=()=>{S.pin=$('#pin').value;save();$('#st').textContent=S.pin?'Trava ligada.':'Trava desligada.'};
+  $('#bf').onchange=async e=>{const f=e.target.files[0];if(f){$('#bk').value=await f.text();$('#st').textContent='Arquivo carregado. Digite a senha e toque em Restaurar.'}};
+  $('#drv').onclick=async()=>{await $('#exp').onclick();const t=$('#bk').value;if($('#pw').value.length<6||!t)return;const f=new File([t],'iris-backup-'+iso(today())+'.txt',{type:'text/plain'});
+   if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();$('#st').textContent='Arquivo baixado. Envie para o Drive.'};
+  $('#exp').onclick=async()=>{const pw=$('#pw').value;if(pw.length<6){$('#st').textContent='Use uma senha com 6 caracteres ou mais.';return}
+   const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+   const x=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(pw,salt),new TextEncoder().encode(JSON.stringify({clients:S.clients,tasks:S.tasks})));
+   const t=[salt,iv,new Uint8Array(x)].map(b64).join('.');$('#bk').value=t;navigator.clipboard.writeText(t).then(()=>$('#st').textContent='Backup copiado.').catch(()=>{$('#bk').select();$('#st').textContent='Selecione o texto e copie.'})};
+  $('#imp').onclick=async()=>{try{const [salt,iv,x]=$('#bk').value.trim().split('.').map(un);const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await key($('#pw').value,salt),x)));S.clients=d.clients;S.tasks=d.tasks;save();$('#st').textContent='Backup restaurado.'}catch(e){$('#st').textContent='Senha errada ou backup incompleto.'}};
+
+ }
+}
+const sh=$('#sheet'),open=h=>{sh.innerHTML='<button class="ic x" data-close aria-label="Fechar">✕</button>'+h;if(!sh.open)sh.showModal();sh.scrollTop=0};
+const get=id=>S.clients.find(c=>c.id===+id);
+function kid(c,k){const o=c.resp?'Oi, '+c.resp.split(' ')[0]+'!':'Oi!',n=first(c);
+ return o+' '+({niver:`Hoje é o dia de ${n} e eu não podia deixar passar. Parabéns e muitas alegrias!`,amanha:`Passando um dia antes pra desejar um feliz aniversário para ${n}!`,ano:`Já faz um ano dos óculos de ${n}. Quer passar aqui para conferir o ajuste?`,pos:`Como está a adaptação de ${n} aos óculos novos?`,promo:`Estamos com uma condição especial em [descreva a promoção] até [data]. Se preferir não receber esses avisos, é só me falar.`}[k]||`Tudo bem com você e com ${n}?`)+' Um abraço, Tarciana'}
+function msg(id,k){
+ const c=get(id);
+ open(`<h2>Mensagem para ${esc(minor(c)?(c.resp||'o responsável'):first(c))}</h2><label for="tx">Confira e edite do seu jeito</label><textarea class="field" id="tx" rows="6">${esc(minor(c)?kid(c,k):MSG[k](first(c)))}</textarea><a class="big btn" id="go" target="_blank" rel="noopener">Abrir no WhatsApp</a>`);
+ const link=()=>$('#go').href=`https://wa.me/${c.tel}?text=${encodeURIComponent($('#tx').value)}`;link();$('#tx').oninput=link;
+ $('#go').onclick=()=>{c.contato=iso(today());save();setTimeout(()=>{sh.close();render()},300)};
+}
+function card(id){
+ const c=get(id);
+ open(`<h2>${esc(c.nome)}</h2><p>📱 +${esc(c.tel)}<br>🎂 ${c.niver?br(c.niver).slice(0,5):'não informado'}<br></p><label><input type="checkbox" id="okc" ${c.ok?'checked':''}> Autorizou meu contato e promoções</label>
+ ${(()=>{const v=c.compras.map(p=>p.valor).filter(Boolean),t=v.reduce((a,b)=>a+b,0);return v.length?`<p>💰 Ticket médio <b>${money(t/v.length)}</b> · total ${money(t)}</p>`:''})()}
+ ${age(c)!==null?`<p>🎈 ${age(c)} anos</p>`:''}
+ <label>Como é atender (só você vê)<select class="field" id="nt"><option value="">Sem avaliação</option>${Object.entries(NOTA).map(([k,t])=>`<option value="${k}" ${c.nota===k?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label>Faixa de idade<select class="field" id="fx"><option value="">Pelo aniversário</option>${Object.entries(FAIXA).map(([k,t])=>`<option value="${k}" ${c.faixa===k?'selected':''}>${t}</option>`).join('')}</select></label>
+ ${minor(c)?`<label>Responsável (o WhatsApp deve ser dele)<input class="field" id="rp" value="${esc(c.resp||'')}"></label>`:''}
+ <label>Aniversário<input class="field" type="date" id="nv" value="${esc(c.niver||'')}"></label>
+ <h2>Compras</h2>${[...c.compras].sort((a,b)=>b.data.localeCompare(a.data)).map(p=>`<div class="row"><span class="av">👓</span><div class="who"><b>${esc(p.marca)}</b><span>${[p.modelo,p.lente,p.os&&'OS '+p.os,br(p.data),p.valor&&money(p.valor)].filter(Boolean).map(esc).join(' · ')}</span>${p.grau?`<details><summary>Mostrar grau</summary><span style="white-space:pre-wrap">${esc(p.grau)}</span></details>`:''}</div></div>`).join('')}
+ <label for="ob">Anotações (sem grau nem receita)</label><textarea class="field" id="ob" rows="3">${esc(c.obs)}</textarea>
+ <button class="big" data-msg="${c.id}" data-k="oi">Chamar no WhatsApp</button>${c.ok?`<button class="big ghost" data-msg="${c.id}" data-k="promo">Enviar promoção</button>`:''}<button class="big ghost" data-sale="${c.id}">Registrar nova compra</button>`);
+ $('#okc').onchange=e=>{c.ok=e.target.checked;save();card(c.id)};
+ $('#nv').onchange=e=>{c.niver=e.target.value;save()};
+ $('#nt').onchange=e=>{c.nota=e.target.value;save();render()};
+ $('#fx').onchange=e=>{c.faixa=e.target.value;save();card(c.id)};
+ if($('#rp'))$('#rp').oninput=e=>{c.resp=e.target.value;save()};
+ $('#ob').oninput=e=>{c.obs=e.target.value;save()};
+}
+function sale(id){
+ const c=id?get(id):null;
+ open(`<h2>${c?'Nova compra de '+esc(first(c)):'Nova venda'}</h2><form id="f">
+ ${c?'':`<label>Nome<input class="field" name="nome" required autocomplete="off"></label><label>WhatsApp com DDD<input class="field" name="tel" inputmode="numeric" required placeholder="85 9 9999-9999"></label><label>Aniversário (opcional)<input class="field" name="niver" type="date"></label>`}
+ <label>Marca<input class="field" name="marca" id="marca" required></label><div class="chips">${['Ray-Ban','Vogue','Oakley','Ana Hickmann','Grazi'].map(m=>`<button type="button" class="chip" data-brand="${m}">${m}</button>`).join('')}</div>
+ <label>Modelo<input class="field" name="modelo"></label><label>Número da OS<input class="field" name="os" inputmode="numeric"></label><label>Lente (tipo e tratamento)<input class="field" name="lente" placeholder="Ex.: multifocal antirreflexo"></label><label>Valor da compra (R$)<input class="field" name="valor" inputmode="decimal"></label>
+ <details><summary>Grau (opcional)</summary><textarea class="field" name="grau" rows="3" placeholder="OD / OE / adição"></textarea><label><input type="checkbox" name="okg"> A pessoa autorizou que eu guarde o grau</label></details><label>Data<input class="field" name="data" type="date" value="${iso(today())}" required></label>
+ ${c?'':'<label><input type="checkbox" name="ok" required> A pessoa autorizou que eu entre em contato</label>'}
+ <button class="big">Salvar</button><p id="err" role="alert"></p></form>`);
+ $('#f').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const p={data:d.data,marca:d.marca.trim(),modelo:d.modelo.trim(),os:d.os.trim(),lente:d.lente.trim(),valor:num(d.valor),grau:d.grau.trim()};
+  if(p.grau&&!d.okg){$('#err').textContent='Para guardar o grau, marque a autorização.';return}
+  if(c)c.compras.push(p);else{let t=d.tel.replace(/\D/g,'');if(t.length===10||t.length===11)t='55'+t;
+   if(t.length<12){$('#err').textContent='Confira o telefone: faltam números.';return}
+   const ex=S.clients.find(x=>x.tel===t);
+   if(ex){ex.compras.push(p)}else S.clients.push({id:Date.now(),nome:d.nome.trim(),tel:t,niver:d.niver,compras:[p],contato:null,obs:'',ok:true})}
+  save();sh.close();render()};
+}
+const PROMPT=`Leia a foto e responda SÓ neste formato, um bloco por venda, separando blocos com ---. Deixe vazio o que não aparecer e não invente nada. Ignore CPF e endereço.
+Nome:
+Telefone:
+Aniversário: (dd/mm/aaaa)
+Data: (dd/mm/aaaa)
+OS:
+Marca:
+Modelo:
+Lente:
+Valor:
+Grau: (tudo em uma linha)`;
+const K={nome:'nome',telefone:'tel','aniversario':'niver',data:'data',os:'os',marca:'marca',modelo:'modelo',lente:'lente',valor:'valor',grau:'grau'};
+const date=v=>{const m=String(v||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(!m)return'';const x=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`,d=parse(x);return !isNaN(d)&&iso(d)===x?x:''};
+const read=t=>t.split(/^\s*-{3,}\s*$/m).map(b=>{const o={};b.split('\n').forEach(l=>{const m=l.replace(/\*/g,'').match(/^[\s-]*([^:]+):(.*)$/);if(!m)return;const k=K[m[1].trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')];if(k)o[k]=m[2].trim()});return o}).filter(o=>Object.values(o).some(Boolean));
+function imp(){
+ open(`<h2>Importar por foto</h2><p>1. Copie o comando. 2. Envie a foto e o comando à IA, com nome, CPF e telefone tapados se houver grau. 3. Cole a resposta aqui.</p><button class="big ghost" id="cp">Copiar comando</button><textarea class="field" id="pm" rows="3" readonly>${PROMPT}</textarea>
+ <label for="cl">De quem é? (se o nome ficou tapado)</label><select class="field" id="cl"><option value="">Usar o nome do texto</option>${S.clients.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select>
+ <label for="tx">Resposta da IA</label><textarea class="field" id="tx" rows="7"></textarea><button class="big" id="rv">Conferir</button><div id="pv" role="status"></div>`);
+ $('#cp').onclick=e=>navigator.clipboard.writeText(PROMPT).then(()=>e.target.textContent='Copiado ✓').catch(()=>$('#pm').select());
+ $('#tx').oninput=$('#cl').onchange=()=>$('#pv').innerHTML='';
+ $('#rv').onclick=()=>{
+  const sel=get($('#cl').value),all=read($('#tx').value),out=$('#pv');
+  const find=o=>{if(sel)return sel;let t=String(o.tel||'').replace(/\D/g,'');if(t.length===10||t.length===11)t='55'+t;o.t=t;return S.clients.find(c=>t&&c.tel===t)||S.clients.find(c=>o.nome&&c.nome.toLowerCase()===o.nome.toLowerCase())};
+  const bad=all.filter(o=>!date(o.data)||(!find(o)&&(!o.nome||(o.t||'').length<12)));
+  if(!all.length||bad.length){out.innerHTML=`<p>${all.length?bad.length+' bloco(s) sem data válida, ou cliente novo sem nome e telefone. Complete no texto.':'Não encontrei dados no texto.'}</p>`;return}
+  out.innerHTML=all.map(o=>`<p class="row"><span class="who"><b>${esc(find(o)?.nome||o.nome)}</b><span>${['data','os','marca','modelo','lente','valor','grau'].filter(k=>o[k]).map(k=>esc(k+': '+o[k])).join(' · ')}</span></span></p>`).join('')+`<label><input type="checkbox" id="c1"> Autorizaram meu contato</label><br>${all.some(o=>o.grau)?'<label><input type="checkbox" id="c2"> Autorizaram guardar o grau</label>':''}<button class="big" id="sv">Salvar</button><p id="er"></p>`;
+  $('#sv').onclick=()=>{
+   if(!$('#c1').checked||($('#c2')&&!$('#c2').checked)){$('#er').textContent='Marque as autorizações para salvar.';return}
+   all.forEach((o,i)=>{const p={data:date(o.data),marca:o.marca||'Óculos',modelo:o.modelo||'',os:o.os||'',lente:o.lente||'',valor:num(o.valor),grau:o.grau||''};
+    const c=find(o);if(c){c.compras.push(p);c.ok=true}else S.clients.push({id:Date.now()+i,nome:o.nome,tel:o.t,niver:date(o.niver),compras:[p],contato:null,obs:'',ok:true})});
+   save();sh.close();render()};
+ };
+}
+function task(){
+ open(`<h2>Novo lembrete</h2><form id="tf"><label>O que fazer<input class="field" name="texto" required></label><label>Quando<input class="field" type="date" name="data" value="${iso(today())}" required></label><button class="big">Salvar</button></form>`);
+ $('#tf').onsubmit=e=>{e.preventDefault();S.tasks.push({id:Date.now(),...Object.fromEntries(new FormData(e.target)),feito:false});save();sh.close();render()};
+}
+const b64=u=>{let s='';u.forEach(x=>s+=String.fromCharCode(x));return btoa(s)},un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function key(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+function lock(){
+ if(!S.pin)return;document.body.style.visibility='hidden';
+ const d=document.createElement('dialog');d.style.visibility='visible';d.style.margin='auto';d.innerHTML='<h2>Íris trancada</h2><input class="field" type="password" inputmode="numeric" aria-label="Senha"><button class="big">Entrar</button>';
+ document.documentElement.append(d);d.showModal();d.oncancel=e=>e.preventDefault();
+ const go=()=>{if(d.querySelector('input').value===S.pin){d.remove();document.body.style.visibility=''}else d.querySelector('input').value=''};
+ d.querySelector('button').onclick=e=>{e.stopPropagation();go()};d.onclose=()=>{if(d.isConnected)d.showModal()};
+}
+const phone=v=>{let t=String(v||'').replace(/\D/g,'').replace(/^0+/,'');if(t.length===10||t.length===11)t='55'+t;return /^55\d{10,11}$/.test(t)?t:''};
+const qp=v=>{try{return decodeURIComponent(v.replace(/%/g,'%25').replace(/=([0-9A-F]{2})/gi,'%$1'))}catch(e){return v}};
+const vcf=t=>t.replace(/\r/g,'').replace(/=\n/g,'').replace(/\n[ \t]/g,'').split(/END:VCARD/i).map(b=>{const o={tel:[]};b.split('\n').forEach(l=>{const i=l.indexOf(':');if(i<0)return;const h=l.slice(0,i).toUpperCase(),k=h.split(';')[0].replace(/^.*\./,'');let v=l.slice(i+1).trim();if(h.includes('QUOTED-PRINTABLE'))v=qp(v);
+ if(k==='FN')o.name=v;if(k==='TEL')o.tel.push(v);if(k==='BDAY'){const m=v.match(/^(\d{4})-?(\d\d)-?(\d\d)/);if(m)o.niver=`${m[1]}-${m[2]}-${m[3]}`}});return o}).filter(o=>o.name);
+function book(){
+ const pick=navigator.contacts&&window.ContactsManager&&window===top;
+ open(`<h2>Trazer da agenda</h2><p>Escolha só quem é cliente.</p>${pick?'<button class="big" id="pk">Abrir minha agenda</button>':''}<label for="vf">${pick?'Ou envie':'Envie'} um arquivo de contatos (.vcf)</label><input class="field" id="vf" type="file" accept=".vcf,text/vcard,text/x-vcard"><div id="pv" role="status"></div>`);
+ const show=(list,all)=>{const seen=new Set(S.clients.map(c=>c.tel));const n=list.map(o=>({nome:o.name,tel:o.tel.map(phone).find(Boolean),niver:o.niver||''})).filter(o=>o.nome&&o.tel&&!seen.has(o.tel)&&seen.add(o.tel)),out=$('#pv');
+  if(!n.length){out.innerHTML='<p>Nenhum contato novo com DDD para trazer.</p>';return}
+  out.innerHTML=`<p>${n.length} contato(s) novo(s). Sem DDD ou repetidos ficam de fora.</p>${n.map((o,i)=>`<label class="row"><input type="checkbox" data-i="${i}" ${all?'checked':''}><span class="who"><b>${esc(o.nome)}</b><span>+${o.tel}</span></span></label>`).join('')}<label><input type="checkbox" id="c1"> São clientes e autorizaram meu contato</label><button class="big" id="sv">Salvar marcados</button><p id="er"></p>`;
+  $('#sv').onclick=()=>{const m=[...out.querySelectorAll('[data-i]:checked')].map(x=>n[x.dataset.i]);if(!m.length||!$('#c1').checked){$('#er').textContent='Marque os contatos e a autorização.';return}
+   m.forEach((o,i)=>S.clients.push({id:Date.now()+i,...o,compras:[],contato:null,obs:'',ok:true}));save();sh.close();render()};};
+ if(pick)$('#pk').onclick=async()=>{try{const l=await navigator.contacts.select(['name','tel'],{multiple:true});show(l.map(c=>({name:c.name?.[0],tel:c.tel||[]})),true)}catch(e){$('#pv').innerHTML='<p>Não consegui abrir a agenda. Use o arquivo.</p>'}};
+ $('#vf').onchange=async e=>{const f=e.target.files[0];if(f)show(vcf(await f.text()),false)};
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.v){view=d.v;render();scrollTo(0,0)}
+ else if(b.id==='add')sale();
+ else if(b.id==='theme'){S.dark=!S.dark;save();render()}
+ else if('close' in d){sh.close();render()}
+ else if(d.msg)msg(d.msg,d.k);
+ else if(d.open)card(d.open);
+ else if('import' in d)imp();
+ else if('task' in d)task();
+ else if('book' in d)book();
+ else if(d.ok){S.tasks.find(t=>t.id===+d.ok).feito=true;save();render()}
+ else if(d.sale)sale(d.sale);
+ else if(d.brand)$('#marca').value=d.brand;
+ else if(d.go){const s=$('#s-'+d.go);document.querySelectorAll('.stat').forEach(x=>x.classList.toggle('on',x===b));s&&s.scrollIntoView({behavior:'smooth'})}
+});
+render();lock();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+navigator.storage?.persist?.();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.pin&&!document.querySelector('html>dialog'))lock()});
+</script>
+</body>
+</html>
