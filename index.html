@@ -28,6 +28,7 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 .logo{display:flex;gap:10px;align-items:center;font:500 26px 'Barlow Semi Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .iris{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#101826 0 24%,var(--gold) 26% 40%,var(--main2) 44% 68%,var(--gold) 72% 76%,transparent 78%);position:relative;animation:breathe 5s ease-in-out infinite}
 .iris:after{content:'';position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;top:9px;left:19px}
+html[data-tema=natal] .iris:before{content:'';position:absolute;width:30px;height:24px;left:3px;top:-17px;transform:rotate(-14deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M5 26Q10 6 26 5Q36 5 36 18Q31 11 27 12Q30 20 33 26Z' fill='%23d62839'/%3E%3Crect x='2' y='23' width='34' height='8' rx='4' fill='%23fff'/%3E%3Ccircle cx='36' cy='19' r='4' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain}
 @keyframes breathe{50%{box-shadow:0 0 18px var(--gold)}}
 .ic{width:40px;height:40px;border-radius:50%;background:var(--tint);font-size:18px}
 .demo{font-size:12px;color:var(--soft);text-align:center;margin-bottom:12px}
@@ -152,6 +153,7 @@ function season(){
  const id=tema(),root=document.documentElement,T=TEMAS[id];
  ['--main','--h1','--h2','--tint'].forEach(v=>root.style.removeProperty(v));
  if(T){root.style.setProperty('--main',S.dark?T[5]:T[3]);root.style.setProperty('--h1',T[3]);root.style.setProperty('--h2',T[4]);if(!S.dark)root.style.setProperty('--tint',T[6])}
+ root.dataset.tema=id;
  if(shown===id)return;shown=id;
  document.querySelectorAll('.flake').forEach(f=>f.remove());
  if(T)for(let i=0;i<(id==='natal'?22:14);i++){const f=document.createElement('span');f.className='flake';f.textContent=T[1][i%T[1].length];f.setAttribute('aria-hidden','true');f.style.cssText=`left:${(i*37)%96+2}%;color:${id==="natal"?"#fff":id==="anonovo"?"#d4af37":i%2?"#F2C443":T[4]};font-size:${13+i%4*4}px;animation-duration:${9+i%5*2}s;animation-delay:-${i*1.7}s`;document.body.append(f)}
