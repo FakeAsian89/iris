@@ -141,7 +141,7 @@ S.tasks=S.tasks||[];
 // Campos novos só são acrescentados, com padrão (premissa: nunca quebrar o que já está salvo)
 S.metas=S.metas||{};S.desde=S.desde||iso(today());S.comissao=S.comissao||0;S.modelos=S.modelos||{};S.renovar=!!S.renovar;S.ganho=S.ganho||{fixo:0,faixas:[],bonus:0};
 S.trava=S.trava??2;// minutos fora do app até trancar (0 = na hora). S.bio = id da digital (vazio = desligada)
-const APP_V=10,CMDV=3,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
+const APP_V=11,CMDV=3,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
 // DRIVE=false esconde o backup automático no Google Drive (volta quando o Google Cloud estiver pronto)
 // APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
 S.notif=S.notif||{on:false,hora:'14:00',dias:[1,2,3,4,5,6],tipos:{entrega:true,niver:true,tarefa:true,pos:true,ano:true,sumido:false}};
@@ -325,7 +325,7 @@ function card(id){
  <label>Aniversário<input class="field" type="date" id="nv" value="${esc(c.niver||'')}"></label>
  <h2>Compras</h2>${[...c.compras].sort((a,b)=>b.data.localeCompare(a.data)).map(p=>`<div class="row"><span class="av">👓</span><div class="who"><b>${esc(p.marca)}</b><span>${[p.modelo,p.lente,p.os&&'OS '+p.os,br(p.data),p.valor&&money(p.valor),p.itens&&itxt(p),p.entrega&&!p.etapa&&(p.entregue?'entregue':'entrega '+br(p.entrega)),p.etapa&&'📋 '+etNome(p.etapa),garAb(p).length&&'🛡️ garantia aberta'].filter(Boolean).map(esc).join(' · ')}</span><button type="button" class="chip" style="margin-top:6px" data-ped="${c.id}:${p.id}">📋 Pedido, garantia e fotos</button>${p.grau?`<details><summary>Mostrar grau</summary><span style="white-space:pre-wrap">${esc(p.grau)}</span></details>`:''}</div>${p.entrega&&!p.entregue?`<button class="wa" data-ent="${c.id}:${c.compras.indexOf(p)}">Entregue</button>`:''}</div>`).join('')}
  <h2>📷 Fotos</h2><div class="fotos" id="cfo"></div><button class="big ghost" data-fadd="${c.id}">📷 Adicionar foto</button>
- <label for="ob">Anotações (o grau vai na compra, com autorização)</label><textarea class="field" id="ob" rows="3">${esc(c.obs)}</textarea>
+ <label for="ob">Anotações</label><textarea class="field" id="ob" rows="3">${esc(c.obs)}</textarea>
  <button class="big" data-msg="${c.id}" data-k="oi">Chamar no WhatsApp</button>${c.ok?`<button class="big ghost" data-msg="${c.id}" data-k="promo">Enviar promoção</button>`:''}<button class="big ghost" data-sale="${c.id}">Registrar nova compra</button>`);
  $('#okc').onchange=e=>{c.ok=e.target.checked;save();card(c.id)};
  $('#nv').onchange=e=>{c.niver=e.target.value;save()};
@@ -341,12 +341,11 @@ function sale(id){
  ${c?'':`<label>Nome<input class="field" name="nome" required autocomplete="off"></label><label>WhatsApp com DDD<input class="field" name="tel" inputmode="numeric" required placeholder="85 9 9999-9999"></label><label>Aniversário (opcional)<input class="field" name="niver" type="date"></label>`}
  <label>Marca<input class="field" name="marca" id="marca" required></label><div class="chips">${['Ray-Ban','Vogue','Oakley','Ana Hickmann','Grazi'].map(m=>`<button type="button" class="chip" data-brand="${m}">${m}</button>`).join('')}</div>
  <label>Modelo<input class="field" name="modelo"></label><label>Número da OS<input class="field" name="os" inputmode="numeric"></label><label>Lente (tipo e tratamento)<input class="field" name="lente" placeholder="Ex.: multifocal antirreflexo"></label><label>Valor da compra (R$)<input class="field" name="valor" inputmode="decimal"></label><details><summary>Valor por item (para a comissão)</summary>${G().cats.map(c=>`<label>${esc(c.nome)}${c.pct?` (${pct(c.pct)})`:''}<input class="field" name="it_${c.id}" inputmode="decimal"></label>`).join('')}<p class="demo" style="text-align:left">Se deixar o valor da compra vazio, ele vira a soma dos itens.</p></details><label>Previsão de entrega (opcional)<input class="field" name="entrega" type="date"></label>
- <details><summary>Grau (opcional)</summary><textarea class="field" name="grau" rows="3" placeholder="OD / OE / adição"></textarea><label><input type="checkbox" name="okg"> A pessoa autorizou que eu guarde o grau</label></details><label>Data<input class="field" name="data" type="date" value="${iso(today())}" required></label>
+ <details><summary>Grau (opcional)</summary><textarea class="field" name="grau" rows="3" placeholder="OD / OE / adição"></textarea></details><label>Data<input class="field" name="data" type="date" value="${iso(today())}" required></label>
  ${c?'':'<label><input type="checkbox" name="ok" required> A pessoa autorizou que eu entre em contato</label>'}
  <button class="big">Salvar</button><p id="err" role="alert"></p></form>`);
  $('#f').onsubmit=e=>{e.preventDefault();const antes=conta().pct;const d=Object.fromEntries(new FormData(e.target));const p={data:d.data,marca:d.marca.trim(),modelo:d.modelo.trim(),os:d.os.trim(),lente:d.lente.trim(),valor:num(d.valor),grau:d.grau.trim(),entrega:d.entrega||''};
   const it={};Object.keys(d).filter(x=>x.startsWith('it_')).forEach(x=>{const v=num(d[x]);if(v)it[x.slice(3)]=v});const soma=Object.values(it).reduce((a,b)=>a+b,0);if(soma){p.itens=it;if(p.valor<soma)p.valor=soma}
-  if(p.grau&&!d.okg){$('#err').textContent='Para guardar o grau, marque a autorização.';return}
   const du=osDup(p.os);if(du&&e.target.dataset.dup!==osN(p.os)){e.target.dataset.dup=osN(p.os);e.target.querySelector('button.big').textContent='Salvar mesmo assim';$('#err').innerHTML=`⚠️ A OS ${esc(p.os)} já está cadastrada para <b>${esc(du.c.nome)}</b> (${br(du.p.data)}${du.p.valor?' · '+money(du.p.valor):''}). Se for outra venda, toque em <b>Salvar mesmo assim</b>.`;return}
   if(c)c.compras.push(p);else{let t=d.tel.replace(/\D/g,'');if(t.length===10||t.length===11)t='55'+t;
    if(t.length<12){$('#err').textContent='Confira o telefone: faltam números.';return}
@@ -460,9 +459,9 @@ function imp(pre){
   const bad=all.filter(o=>!date(o.data)||(!find(o)&&(!o.nome||(o.t||'').length<12)));
   if(!all.length||bad.length){out.innerHTML=velho+`<p>${all.length?bad.length+' bloco(s) sem data válida, ou cliente novo sem nome e telefone. Complete no texto.':'Não encontrei dados no texto.'}</p>`;return}
   const rep=all.filter(o=>osDup(o.os)).length;
-  out.innerHTML=velho+all.map(o=>{const du=osDup(o.os);return `<p class="row"><span class="who"><b>${esc(find(o)?.nome||o.nome)}</b><span>${['data','os','marca','modelo','lente','valor','itens','entrega','grau'].filter(k=>o[k]).map(k=>esc(k+': '+o[k])).join(' · ')}${du?`<br>⚠️ <b>OS já cadastrada para ${esc(du.c.nome)}</b>`:''}</span></span></p>`}).join('')+(rep?`<label><input type="checkbox" id="c3" checked> Pular as OS que já estão cadastradas (${rep})</label><br>`:'')+`<label><input type="checkbox" id="c1"> Autorizaram meu contato</label><br>${all.some(o=>o.grau)?'<label><input type="checkbox" id="c2"> Autorizaram guardar o grau</label>':''}<button class="big" id="sv">Salvar</button><p id="er"></p>`;
+  out.innerHTML=velho+all.map(o=>{const du=osDup(o.os);return `<p class="row"><span class="who"><b>${esc(find(o)?.nome||o.nome)}</b><span>${['data','os','marca','modelo','lente','valor','itens','entrega','grau'].filter(k=>o[k]).map(k=>esc(k+': '+o[k])).join(' · ')}${du?`<br>⚠️ <b>OS já cadastrada para ${esc(du.c.nome)}</b>`:''}</span></span></p>`}).join('')+(rep?`<label><input type="checkbox" id="c3" checked> Pular as OS que já estão cadastradas (${rep})</label><br>`:'')+`<label><input type="checkbox" id="c1"> Autorizaram meu contato</label><br><button class="big" id="sv">Salvar</button><p id="er"></p>`;
   $('#sv').onclick=()=>{const antes=conta().pct;
-   if(!$('#c1').checked||($('#c2')&&!$('#c2').checked)){$('#er').textContent='Marque as autorizações para salvar.';return}
+   if(!$('#c1').checked){$('#er').textContent='Marque a autorização de contato para salvar.';return}
    let n=0;all.forEach((o,i)=>{if($('#c3')?.checked&&osDup(o.os))return;n++;const p={data:date(o.data),marca:o.marca||(o.grau&&!o.os&&!o.valor?'Receita':'Óculos'),modelo:o.modelo||'',os:o.os||'',lente:o.lente||'',valor:num(o.valor),grau:o.grau||'',entrega:date(o.entrega)};
     const it=lerItens(o.itens),soma=Object.values(it).reduce((a,b)=>a+b,0);if(soma){p.itens=it;if(p.valor<soma)p.valor=soma}
     const c=find(o);if(c){c.compras.push(p);c.ok=true}else S.clients.push({id:Date.now()+i,nome:o.nome,tel:o.t,niver:date(o.niver),compras:[p],contato:null,obs:'',ok:true})});
@@ -589,7 +588,7 @@ async function novaVersao(){try{const t=await(await fetch('./?v='+Date.now(),{ca
 const TV=8;
 const TOUR=[
 ['👋','Bem-vinda ao Íris!','Aqui você guarda quem comprou com você, e o Íris lembra a hora certa de chamar cada pessoa: aniversário, óculos prontos, pós-venda, 1 ano dos óculos e quem sumiu.<br><br>Vamos ver por onde começar? Leva 1 minuto.',1],
-['➕','Vendeu? Toque no +','O botão amarelo no meio do menu abre os atalhos. Em <b>Nova venda</b>: nome, WhatsApp, marca, número da OS, lente, valor e previsão de entrega.<br><br>A <b>receita</b> (o grau) é opcional e só fica guardada se a pessoa autorizar.',1],
+['➕','Vendeu? Toque no +','O botão amarelo no meio do menu abre os atalhos. Em <b>Nova venda</b>: nome, WhatsApp, marca, número da OS, lente, valor e previsão de entrega.<br><br>A <b>receita</b> (o grau) é opcional e fica escondida: só aparece ao tocar em <b>Mostrar grau</b>.',1],
 ['⚡','O + ficou mais esperto','Toque no <b>+</b> amarelo e escolha: <b>Nova venda</b>, <b>Importar do ChatGPT</b>, <b>Lançar valor na meta</b> ou <b>Novo lembrete</b>.<br><br>No menu de baixo agora tem a <b>🎯 Meta</b>, sempre à mão.',4],
 ['📦','Óculos prontos','Preencha a <b>previsão de entrega</b> na venda. No dia, a pessoa aparece no Início em <b>Óculos prontos</b>, com o WhatsApp avisando que pode buscar.<br><br>Quando ela buscar, abra a ficha e toque em <b>Entregue</b>.',1],
 ['📒','Traga quem você já atende','Em <b>Clientes</b>, toque em <b>Trazer da agenda</b> e marque só quem é cliente. As compras você completa depois, na ficha de cada pessoa.',1],
