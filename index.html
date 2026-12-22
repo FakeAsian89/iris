@@ -138,7 +138,7 @@ S.tasks=S.tasks||[];
 // Campos novos só são acrescentados, com padrão (premissa: nunca quebrar o que já está salvo)
 S.metas=S.metas||{};S.desde=S.desde||iso(today());S.comissao=S.comissao||0;S.modelos=S.modelos||{};S.renovar=!!S.renovar;S.ganho=S.ganho||{fixo:0,faixas:[],bonus:0};
 S.trava=S.trava??2;// minutos fora do app até trancar (0 = na hora). S.bio = id da digital (vazio = desligada)
-const APP_V=7,CMDV=3,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
+const APP_V=8,CMDV=3,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
 // DRIVE=false esconde o backup automático no Google Drive (volta quando o Google Cloud estiver pronto)
 // APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
 S.notif=S.notif||{on:false,hora:'14:00',dias:[1,2,3,4,5,6],tipos:{entrega:true,niver:true,tarefa:true,pos:true,ano:true,sumido:false}};
@@ -508,8 +508,8 @@ function metaView(){
 }
 // Faixas do topo do Início: instalar o app (só se não estiver instalado) e backup atrasado (mais de 20 dias).
 let instEv=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(view==='home')render()});
-addEventListener('appinstalled',()=>{S.instalado=1;save();render()});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(view==='home')render();convite.x?.()});
+addEventListener('appinstalled',()=>{S.instalado=1;save();render();convite.x?.()});
 const inst=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function topo(){
  let h='';
@@ -817,7 +817,12 @@ function abertura(fim,id=tema()){
 }
 // Mensagem do Gustavo para a Tarci (texto dele). Aparece uma vez e nunca mais (S.carta).
 const CARTA=['O Íris foi feito com muito amor e atenção, pensando em você e na sua rotina.','Cada detalhe aqui nasceu das nossas conversas e de tudo o que eu fui absorvendo do que você sempre me contou — entre risos, desabafos e lágrimas.','Espero de verdade que ele te ajude a cuidar ainda melhor dos seus clientes e a deixar o seu dia mais leve. E, sempre que puder, me conta o que está funcionando e o que dá para melhorar, para a gente ir deixando o Íris cada vez mais com a sua cara — juntos.'];
-function boasVindas(){viuNovidade=true;if(S.carta)return novidades();S.carta=1;save();
+// No navegador, antes de instalar: só a tela "instale". A carta e o tutorial esperam o app instalado.
+function convite(){open(`<div class="tour"><div class="tic">📲</div><h2>Bem-vinda ao Íris! 💙</h2><p>Tem uma surpresa te esperando lá dentro. ✨<br><br>Primeiro, coloque o Íris na tela do seu celular, como um app de verdade:</p><div id="cvx"></div><button class="big ghost" id="cvn">Agora não, só quero espiar</button></div>`);
+ const x=()=>{if(!$('#cvx'))return;$('#cvx').innerHTML=S.instalado?'<p><b>Prontinho! 🎉</b><br>Agora feche o Chrome e abra o Íris pelo <b>ícone novo</b> na tela do celular.</p>':instEv?'<button class="big" id="cvi">Instalar o Íris</button>':'<p>Toque nos <b>⋮</b> lá em cima, no canto direito do Chrome, e depois em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).</p>';
+  if($('#cvi'))$('#cvi').onclick=e=>{e.stopPropagation();instEv.prompt();instEv.userChoice.then(r=>{if(r.outcome==='accepted'){S.instalado=1;save()}}).finally(()=>{instEv=null;x()})}};
+ x();convite.x=x;$('#cvn').onclick=e=>{e.stopPropagation();sessionStorage.setItem('iris-espiar','1');sh.close()}}
+function boasVindas(){viuNovidade=true;if(!S.carta&&!inst()&&!sessionStorage.getItem('iris-espiar'))return convite();if(S.carta)return novidades();S.carta=1;save();
  open(`<div class="carta"><h2>Oi Amorzinho! 💙</h2>${CARTA.map(t=>`<p>${t}</p>`).join('')}<p class="ass">Com todo o meu amor,<br><b>Gustavo ✨</b></p></div><button class="big" id="cok" style="margin-top:16px">Começar 💙</button>`);
  $('#cok').onclick=e=>{e.stopPropagation();sh.close();novidades()}}
 function novidades(){viuNovidade=true;if(!S.tour)tour(0,TOUR);else{const n=TOUR.filter(s=>s[3]>S.tour);if(S.cmdV&&S.cmdV<CMDV&&!n.includes(CHAT))n.push(CMDNOVO);n.length&&tour(0,n)}}
