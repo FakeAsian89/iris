@@ -130,6 +130,7 @@ const today=()=>{const d=new Date();d.setHours(12,0,0,0);return new Date(d.getTi
 const iso=d=>d.toLocaleDateString('sv');
 const ago=n=>iso(new Date(today()-n*DAY));
 const parse=s=>new Date(s+'T12:00');
+const maisD=(s,n)=>{const x=parse(s);x.setDate(x.getDate()+n);return iso(x)};
 const days=s=>Math.round((today()-parse(s))/DAY);
 const br=s=>parse(s).toLocaleDateString('pt-BR');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -140,15 +141,16 @@ S=S||{dark:matchMedia('(prefers-color-scheme: dark)').matches,clients:sample()};
 S.tasks=S.tasks||[];
 // Campos novos só são acrescentados, com padrão (premissa: nunca quebrar o que já está salvo)
 S.metas=S.metas||{};S.desde=S.desde||iso(today());S.comissao=S.comissao||0;S.modelos=S.modelos||{};S.renovar=!!S.renovar;S.ganho=S.ganho||{fixo:0,faixas:[],bonus:0};
+S.clients.forEach(c=>{if(/^0/.test(c.tel||'')){let t=c.tel.replace(/^0+/,'');if(t.length===10||t.length===11)c.tel='55'+t}});// v13: (085)... virava 085... sem o 55
 S.trava=S.trava??2;// minutos fora do app até trancar (0 = na hora). S.bio = id da digital (vazio = desligada)
-const APP_V=12,CMDV=3,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
+const APP_V=13,CMDV=3,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
 // DRIVE=false esconde o backup automático no Google Drive (volta quando o Google Cloud estiver pronto)
 // APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
 S.notif=S.notif||{on:false,hora:'14:00',dias:[1,2,3,4,5,6],tipos:{entrega:true,niver:true,tarefa:true,pos:true,ano:true,sumido:false}};
 const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 // Modo balcão: o olhinho do topo esconde os valores da meta (vale até fechar o app)
 let priv=sessionStorage.getItem('iris-priv')==='1';const mv=n=>priv?'R$ •••':money(n);
-const num=v=>{v=String(v||'').replace(/[^\d,.]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/\.\d{3}$/.test(v))v=v.replace(/\./g,'');return +v||0};
+const num=v=>{v=String(v||'').replace(/[^\d,.]/g,'');if(v.includes(',')&&v.includes('.')&&v.lastIndexOf('.')>v.lastIndexOf(','))v=v.replace(/,/g,'');else if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/\.\d{3}$/.test(v))v=v.replace(/\./g,'');return +v||0};
 // Se não conseguir salvar (memória cheia, etc.), avisa no topo em vez de ficar em silêncio; some quando voltar a salvar
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));document.querySelector('.upd.err')?.remove()}catch(e){if(!document.querySelector('.upd.err')){const d=document.createElement('div');d.className='upd err';d.setAttribute('role','alert');d.innerHTML='<p>⚠️ Não consegui salvar a última alteração. Faça um backup agora e libere espaço no celular.</p><button data-v="conf">Backup</button>';document.body.append(d)}}clearTimeout(save.t);save.t=setTimeout(()=>{agenda();if(DRIVE)driveAgenda()},800)};
 const osN=s=>String(s||'').replace(/\s/g,'').toLowerCase();
@@ -172,8 +174,9 @@ function groups(){
  g.niver=take(c=>c.niver&&c.niver.slice(5)===md(0));
  g.amanha=take(c=>c.niver&&c.niver.slice(5)===md(1));
  g.completar=take(c=>!c.compras.length&&!used.has(c.id));
- g.pos=take(c=>{if(!c.compras.length)return false;const d=days(last(c).data);return d>=7&&d<=15&&(!c.contato||c.contato<=last(c).data||c.contato===iso(today()))});
- g.ano=take(c=>{if(!c.compras.length)return false;const d=days(last(c).data);return d>=335&&d<=395});
+ const feito=(c,k,n)=>{const p=last(c),em=p[k]||(c.contato&&c.contato>=maisD(p.data,n)?c.contato:'');return em&&em!==iso(today())};
+ g.pos=take(c=>{if(!c.compras.length)return false;const d=days(last(c).data);return d>=7&&d<=15&&!feito(c,'posEm',7)});
+ g.ano=take(c=>{if(!c.compras.length)return false;const d=days(last(c).data);return d>=335&&d<=395&&!feito(c,'anoEm',335)});
  g.sumido=take(c=>c.compras.length&&!used.has(c.id)&&days(c.contato||last(c).data)>180);
  return g;
 }
@@ -236,7 +239,7 @@ function render(){
  const v=$('#view');
  if(view==='home'){
   const g=groups(),h=new Date().getHours(),hi=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
-  const todo=Object.entries(g).filter(([k])=>k!=='completar').flatMap(x=>x[1]).filter(c=>c.contato!==iso(today())).length;
+  const todo=new Set(Object.entries(g).filter(([k])=>k!=='completar'&&k!=='andamento').flatMap(x=>x[1]).filter(c=>c.contato!==iso(today())).map(c=>c.id)).size;
   const tile=[['Hoje',g.niver.length,'niver'],['Amanhã',g.amanha.length,'amanha'],['1 ano',g.ano.length,'ano'],['Pós-venda',g.pos.length,'pos']];
   v.innerHTML=`<div class="hero"><img class="eu" src="tarci.webp" alt="" width="101" height="128"><h1>${hi},<br>Tarciana ${TEMAS[tema()]?.[2]||''}</h1>${tema()?`<p>Clima de ${TEMAS[tema()][0]}</p>`:''}<p>${todo?`${todo} pessoa${todo>1?'s':''} esperando um carinho seu.`:S.clients.length?'Tudo em dia por hoje! ✨ Você arrasou 💙':'Vamos começar? Toque no + 💛'}</p></div>
   ${topo()}${metaCard()}
@@ -252,7 +255,7 @@ function render(){
  }else{
   v.innerHTML=`<h2>💬 Falar com o Gustavo</h2><p>Algo deu preguiça, travou ou podia ser mais fácil? Conta pra ele na hora.</p><button class="big" id="gus">💬 Mandar ideia pro Gustavo</button>${S.gus?'<button class="big ghost" id="gust">Trocar o número dele</button>':''}${!DRIVE?'':`<h2>☁️ Backup automático no Drive</h2>${S.drive?.on?`<p class="demo" style="text-align:left">✅ Ligado · último: <b>${new Date(S.drive.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</b>. O Íris guarda sozinho quando você mexe em algo. Às vezes pede um toque em <b>Salvar</b> no Início.</p><button class="big" id="dsv">Salvar no Drive agora</button><details><summary>Ver a senha do backup</summary><p><b>${esc(S.bkpw)}</b><br><span class="demo">Anote fora do celular: num celular novo, é ela que abre o backup.</span></p></details><button class="big ghost" id="drs">Restaurar do Drive</button><button class="big ghost" id="dof">Desligar o backup no Drive</button>`
   :`<p>Guarda uma cópia protegida com senha no seu Google Drive, sozinho. Só o Íris mexe nesse arquivo.</p><input class="field" id="dpw" type="text" autocomplete="off" placeholder="Crie a senha do backup (8 ou mais)" value="${esc(S.bkpw||'')}"><p class="demo" style="text-align:left">📝 Anote essa senha fora do celular. Num celular novo, é ela que abre o backup.</p><button class="big" id="don">Ligar backup no Drive</button><button class="big ghost" id="drs">Já tenho backup: restaurar do Drive</button>`}<p id="dst" class="demo" role="status"></p>`}
-  <h2>Backup</h2><p>Guarde uma cópia dos seus clientes, por exemplo numa conversa só sua no WhatsApp.</p><p class="demo" style="text-align:left">🛟 Último backup: <b>${S.backupEm?br(S.backupEm):'nenhum ainda'}</b> · ${pl(S.clients.length,'cliente','clientes')} no celular</p>
+  <h2>Backup</h2><p>Guarde uma cópia dos seus clientes, por exemplo numa conversa só sua no WhatsApp.</p><p class="demo" style="text-align:left">📷 As fotos ainda não vão no backup: ficam só neste celular por enquanto.</p><p class="demo" style="text-align:left">🛟 Último backup: <b>${S.backupEm?br(S.backupEm):'nenhum ainda'}</b> · ${pl(S.clients.length,'cliente','clientes')} no celular</p>
   <input class="field" id="pw" type="password" placeholder="Senha do backup (não esqueça)" value="${esc(S.bkpw||'')}"><button class="big" id="exp">Copiar backup protegido</button><button class="big ghost" id="drv">📤 Enviar arquivo de backup</button><label for="bf" class="big ghost" style="cursor:pointer">📂 Escolher arquivo de backup</label><input id="bf" type="file" accept=".txt,text/plain" hidden><textarea class="field" id="bk" rows="5" placeholder="Para restaurar, cole o backup aqui"></textarea>
   <button class="big ghost" id="imp">Restaurar o que colei</button><p id="st" class="demo" role="status"></p><div id="rcf"></div>${snapAntes()?`<button class="big ghost" id="undo">↩️ Desfazer a restauração de ${new Date(snapAntes().em).toLocaleDateString('pt-BR')}</button>`:''}<h2>Enfeites</h2><label for="tm">Tema da época (toque para espiar os outros)</label><select class="field" id="tm"><option value="auto">Automático pelo calendário</option><option value="nenhum">Sem tema</option>${Object.entries(TEMAS).map(([k,t])=>`<option value="${k}" ${S.tema===k?'selected':''}>${t[0]}</option>`).join('')}</select><button class="big ghost" data-abre>🎬 Ver a abertura</button>${!TRAVA?'':`<h2>Trava do app</h2><p class="demo" style="text-align:left">${S.pin?'🔒 Trava ligada. Toque no cadeado lá em cima para trancar na hora.':'Trava desligada.'}</p><input class="field" id="pin" type="password" inputmode="numeric" placeholder="${S.pin?'Nova senha numérica (vazio desliga)':'Senha numérica'}"><button class="big ghost" id="sp">Salvar trava</button>
   <label for="tt">Trancar quando sair do app</label><select class="field" id="tt">${[[0,'Na hora'],[2,'Depois de 2 minutos fora'],[5,'Depois de 5 minutos fora']].map(([v,t])=>`<option value="${v}" ${S.trava===v?'selected':''}>${t}</option>`).join('')}</select><div id="bio"></div>`}<h2>🔔 Avisos</h2><label class="row"><input type="checkbox" id="non" ${S.notif.on?'checked':''}><span class="who"><b>Um resumo por dia</b><span>Só quando houver alguém para chamar</span></span></label>
@@ -314,7 +317,7 @@ function msg(id,k){
  open(`<h2>Mensagem para ${esc(minor(c)?(c.resp||'o responsável'):first(c))}</h2>${alt.length?`<div class="chips"><button type="button" class="chip on" data-alt="-1">Padrão</button>${alt.map((x,i)=>`<button type="button" class="chip" data-alt="${i}">${x[0]}</button>`).join('')}</div>`:''}<label for="tx">Confira e edite do seu jeito</label><textarea class="field" id="tx" rows="6">${esc(base)}</textarea><a class="big btn" id="go" target="_blank" rel="noopener">Abrir no WhatsApp</a>`);
  const link=()=>$('#go').href=`https://wa.me/${c.tel}?text=${encodeURIComponent($('#tx').value)}`;link();$('#tx').oninput=link;
  sh.querySelectorAll('[data-alt]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.alt;$('#tx').value=i<0?base:add(alt[i][1].replace(/\{nome\}/gi,first(c)));link();sh.querySelectorAll('[data-alt]').forEach(x=>x.classList.toggle('on',x===b))});
- $('#go').onclick=()=>{c.contato=iso(today());save();toast('Mensagem a caminho 💌');setTimeout(()=>{sh.close();render()},300)};
+ $('#go').onclick=()=>{c.contato=iso(today());if((k==='pos'||k==='ano')&&c.compras.length)last(c)[k+'Em']=iso(today());save();toast('Mensagem a caminho 💌');setTimeout(()=>{sh.close();render()},300)};
 }
 function card(id){
  const c=get(id);ids(c);limpaUrls();
@@ -325,10 +328,12 @@ function card(id){
  <label>Faixa de idade<select class="field" id="fx"><option value="">Pelo aniversário</option>${Object.entries(FAIXA).map(([k,t])=>`<option value="${k}" ${c.faixa===k?'selected':''}>${t}</option>`).join('')}</select></label>
  ${minor(c)?`<label>Responsável (o WhatsApp deve ser dele)<input class="field" id="rp" value="${esc(c.resp||'')}"></label>`:''}
  <label>Aniversário<input class="field" type="date" id="nv" value="${esc(c.niver||'')}"></label>
- <h2>Compras</h2>${[...c.compras].sort((a,b)=>b.data.localeCompare(a.data)).map(p=>`<div class="row"><span class="av">👓</span><div class="who"><b>${esc(p.marca)}</b><span>${[p.modelo,p.lente,p.os&&'OS '+p.os,br(p.data),p.valor&&money(p.valor),p.itens&&itxt(p),p.entrega&&!p.etapa&&(p.entregue?'entregue':'entrega '+br(p.entrega)),p.etapa&&'📋 '+etNome(p.etapa),garAb(p).length&&'🛡️ garantia aberta'].filter(Boolean).map(esc).join(' · ')}</span><button type="button" class="chip" style="margin-top:6px" data-ped="${c.id}:${p.id}">📋 Pedido, garantia e fotos</button>${p.grau?`<details><summary>Mostrar grau</summary><span style="white-space:pre-wrap">${esc(p.grau)}</span></details>`:''}</div>${p.entrega&&!p.entregue?`<button class="wa" data-ent="${c.id}:${c.compras.indexOf(p)}">Entregue</button>`:''}</div>`).join('')}
+ <h2>Compras</h2>${[...c.compras].sort((a,b)=>b.data.localeCompare(a.data)).map(p=>`<div class="row"><span class="av">👓</span><div class="who"><b>${esc(p.marca)}</b><span>${[p.modelo,p.lente,p.os&&'OS '+p.os,br(p.data),p.valor&&money(p.valor),p.itens&&itxt(p),p.entrega&&!p.etapa&&(p.entregue?'entregue':'entrega '+br(p.entrega)),p.etapa&&'📋 '+etNome(p.etapa),garAb(p).length&&'🛡️ garantia aberta'].filter(Boolean).map(esc).join(' · ')}</span><button type="button" class="chip" style="margin-top:6px" data-ped="${c.id}:${p.id}">📋 Pedido, garantia e fotos</button>${p.grau?`<details><summary>Mostrar grau</summary><span style="white-space:pre-wrap">${esc(p.grau)}</span></details>`:''}</div><button type="button" class="chip" style="margin-top:6px" data-edc="${c.id}:${c.compras.indexOf(p)}">✏️ Corrigir</button>${(p.entrega||p.etapa==='pronto')&&!p.entregue?`<button class="wa" data-ent="${c.id}:${c.compras.indexOf(p)}">Entregue</button>`:''}</div>`).join('')}
  <h2>📷 Fotos</h2><div class="fotos" id="cfo"></div><button class="big ghost" data-fadd="${c.id}">📷 Adicionar foto</button>
  <label for="ob">Anotações</label><textarea class="field" id="ob" rows="3">${esc(c.obs)}</textarea>
- <button class="big" data-msg="${c.id}" data-k="oi">Chamar no WhatsApp</button>${c.ok?`<button class="big ghost" data-msg="${c.id}" data-k="promo">Enviar promoção</button>`:''}<button class="big ghost" data-sale="${c.id}">Registrar nova compra</button>`);
+ <button class="big" data-msg="${c.id}" data-k="oi">Chamar no WhatsApp</button>${c.ok?`<button class="big ghost" data-msg="${c.id}" data-k="promo">Enviar promoção</button>`:''}<button class="big ghost" data-sale="${c.id}">Registrar nova compra</button><details><summary>✏️ Corrigir nome ou telefone</summary><label>Nome<input class="field" id="en" value="${esc(c.nome)}"></label><label>WhatsApp com DDD<input class="field" id="et" inputmode="numeric" value="${esc(c.tel)}"></label><button class="big" id="esv">Salvar correção</button><p id="eer" role="alert"></p></details><button class="big ghost" id="cdl" style="color:#b3261e">🗑 Apagar esta cliente</button>`);
+ $('#esv').onclick=()=>{const n=$('#en').value.trim(),t=phone($('#et').value);if(!n)return $('#eer').textContent='Escreva o nome.';if(!t)return $('#eer').textContent='Confira o telefone: com DDD, só números.';const o=S.clients.find(x=>x!==c&&x.tel===t);if(o)return $('#eer').textContent='Esse telefone já é de '+o.nome+'.';c.nome=n;c.tel=t;save();render();card(c.id);toast('Corrigido 💛')};
+ $('#cdl').onclick=()=>{if(!confirm('Apagar '+c.nome+' e todas as compras dela?'))return;const i=S.clients.indexOf(c);S.clients.splice(i,1);save();sh.close();render();let volta=false;desfaz(c.nome+' apagada',()=>{volta=true;S.clients.splice(i,0,c);save();render();card(c.id)});setTimeout(()=>{if(!volta&&!get(c.id))fotosDe(c.id).then(l=>l.forEach(f=>fotoTira(f.id)))},6500)};
  $('#okc').onchange=e=>{c.ok=e.target.checked;save();card(c.id)};
  $('#nv').onchange=e=>{c.niver=e.target.value;save()};
  $('#nt').onchange=e=>{c.nota=e.target.value;save();render()};
@@ -337,19 +342,22 @@ function card(id){
  $('#ob').oninput=e=>{c.obs=e.target.value;save()};
  galeria($('#cfo'),c,()=>true,'Nenhuma foto ainda. Guarde a OS, a receita, a armação… tudo organizadinho aqui.',()=>card(c.id));
 }
-function sale(id){
- const c=id?get(id):null;
- open(`<h2>${c?'Nova compra de '+esc(first(c)):'Nova venda'}</h2><form id="f">
+function sale(id,ei){
+ const c=id?get(id):null,ed=c&&ei!=null?c.compras[ei]:null;
+ open(`<h2>${ed?'Corrigir compra de '+esc(first(c)):c?'Nova compra de '+esc(first(c)):'Nova venda'}</h2><form id="f">
  ${c?'':`<label>Nome<input class="field" name="nome" required autocomplete="off"></label><label>WhatsApp com DDD<input class="field" name="tel" inputmode="numeric" required placeholder="85 9 9999-9999"></label><label>Aniversário (opcional)<input class="field" name="niver" type="date"></label>`}
  <label>Marca<input class="field" name="marca" id="marca" required></label><div class="chips">${['Ray-Ban','Vogue','Oakley','Ana Hickmann','Grazi'].map(m=>`<button type="button" class="chip" data-brand="${m}">${m}</button>`).join('')}</div>
  <label>Modelo<input class="field" name="modelo"></label><label>Número da OS<input class="field" name="os" inputmode="numeric"></label><label>Lente (tipo e tratamento)<input class="field" name="lente" placeholder="Ex.: multifocal antirreflexo"></label><label>Valor da compra (R$)<input class="field" name="valor" inputmode="decimal"></label><details><summary>Valor por item (para a comissão)</summary>${G().cats.map(c=>`<label>${esc(c.nome)}${c.pct?` (${pct(c.pct)})`:''}<input class="field" name="it_${c.id}" inputmode="decimal"></label>`).join('')}<p class="demo" style="text-align:left">Se deixar o valor da compra vazio, ele vira a soma dos itens.</p></details><label>Previsão de entrega (opcional)<input class="field" name="entrega" type="date"></label>
  <details><summary>Grau (opcional)</summary><textarea class="field" name="grau" rows="3" placeholder="OD / OE / adição"></textarea></details><label>Data<input class="field" name="data" type="date" value="${iso(today())}" required></label>
  ${c?'':'<label><input type="checkbox" name="ok" required> A pessoa autorizou que eu entre em contato</label>'}
- <button class="big">Salvar</button><p id="err" role="alert"></p></form>`);
+ <button class="big">Salvar</button>${ed?'<button type="button" class="big ghost" id="cpd" style="color:#b3261e">🗑 Apagar esta compra</button>':''}<p id="err" role="alert"></p></form>`);
+ if(ed){const f=$('#f');['marca','modelo','os','lente','entrega','grau','data'].forEach(k=>{if(f[k])f[k].value=ed[k]||''});f.valor.value=ed.valor?String(ed.valor).replace('.',','):'';Object.entries(ed.itens||{}).forEach(([k,v])=>{if(f['it_'+k])f['it_'+k].value=String(v).replace('.',',')});
+  $('#cpd').onclick=()=>{if(!confirm('Apagar esta compra ('+(ed.marca||'')+(ed.os?' · OS '+ed.os:'')+')?'))return;c.compras.splice(ei,1);save();sh.close();render();let volta=false;desfaz('Compra apagada',()=>{volta=true;c.compras.splice(ei,0,ed);save();render();card(c.id)});setTimeout(()=>{if(!volta&&ed.id&&!c.compras.includes(ed))fotosDe(c.id).then(l=>l.filter(x=>x.ped===ed.id).forEach(x=>fotoTira(x.id)))},6500)}}
  $('#f').onsubmit=e=>{e.preventDefault();const antes=conta().pct;const d=Object.fromEntries(new FormData(e.target));const p={data:d.data,marca:d.marca.trim(),modelo:d.modelo.trim(),os:d.os.trim(),lente:d.lente.trim(),valor:num(d.valor),grau:d.grau.trim(),entrega:d.entrega||''};
   const it={};Object.keys(d).filter(x=>x.startsWith('it_')).forEach(x=>{const v=num(d[x]);if(v)it[x.slice(3)]=v});const soma=Object.values(it).reduce((a,b)=>a+b,0);if(soma){p.itens=it;if(p.valor<soma)p.valor=soma}
-  const du=osDup(p.os);if(du&&e.target.dataset.dup!==osN(p.os)){e.target.dataset.dup=osN(p.os);e.target.querySelector('button.big').textContent='Salvar mesmo assim';$('#err').innerHTML=`⚠️ A OS ${esc(p.os)} já está cadastrada para <b>${esc(du.c.nome)}</b> (${br(du.p.data)}${du.p.valor?' · '+money(du.p.valor):''}). Se for outra venda, toque em <b>Salvar mesmo assim</b>.`;return}
-  if(c)c.compras.push(p);else{let t=d.tel.replace(/\D/g,'');if(t.length===10||t.length===11)t='55'+t;
+  const du=osDup(p.os);if(du&&du.p!==ed&&e.target.dataset.dup!==osN(p.os)){e.target.dataset.dup=osN(p.os);e.target.querySelector('button.big').textContent='Salvar mesmo assim';$('#err').innerHTML=`⚠️ A OS ${esc(p.os)} já está cadastrada para <b>${esc(du.c.nome)}</b> (${br(du.p.data)}${du.p.valor?' · '+money(du.p.valor):''}). Se for outra venda, toque em <b>Salvar mesmo assim</b>.`;return}
+  if(ed){if(!soma)delete ed.itens;Object.assign(ed,p);save();sh.close();render();card(c.id);toast('Compra corrigida 💛');return}
+  if(c)c.compras.push(p);else{let t=phone(d.tel);
    if(t.length<12){$('#err').textContent='Confira o telefone: faltam números.';return}
    const ex=S.clients.find(x=>x.tel===t);
    if(ex){ex.compras.push(p)}else S.clients.push({id:Date.now(),nome:d.nome.trim(),tel:t,niver:d.niver,compras:[p],contato:null,obs:'',ok:true})}
@@ -456,7 +464,7 @@ function imp(pre){
  $('#tx').oninput=$('#cl').onchange=()=>$('#pv').innerHTML='';
  $('#rv').onclick=()=>{
   const raw=$('#tx').value,sel=get($('#cl').value),all=read(raw),out=$('#pv');
-  const find=o=>{if(sel)return sel;let t=String(o.tel||'').replace(/\D/g,'');if(t.length===10||t.length===11)t='55'+t;o.t=t;return S.clients.find(c=>t&&c.tel===t)||S.clients.find(c=>o.nome&&c.nome.toLowerCase()===o.nome.toLowerCase())};
+  const find=o=>{if(sel)return sel;let t=phone(o.tel);o.t=t;return S.clients.find(c=>t&&c.tel===t)||S.clients.find(c=>o.nome&&c.nome.toLowerCase()===o.nome.toLowerCase())};
   const velho=all.length&&/:/.test(raw)&&cmdVer(raw)<CMDV?`<div class="aviso"><p>⚠️ Seu chat do ChatGPT está com o comando antigo.</p><button class="wa" data-cmd>Atualizar</button></div>`:'';
   const bad=all.filter(o=>!date(o.data)||(!find(o)&&(!o.nome||(o.t||'').length<12)));
   if(!all.length||bad.length){out.innerHTML=velho+`<p>${all.length?bad.length+' bloco(s) sem data válida, ou cliente novo sem nome e telefone. Complete no texto.':'Não encontrei dados no texto.'}</p>`;return}
@@ -580,6 +588,7 @@ function topo(){
  const b=days(S.backupEm||S.desde);
  if(DRIVE?!S.drive?.on:TRAVA&&!S.pin)h+=`<div class="aviso"><p>🛟 <b>Proteja seus clientes</b> com ${DRIVE?'senha e cópia no Drive':'uma senha no app'}. É só uma vezinha!</p><button class="wa" data-seg>Configurar</button></div>`;
  if(DRIVE&&S.drive?.on&&drvPede)h+=encolheu()?`<div class="aviso"><p>⚠️ O celular tem bem menos clientes (${S.clients.length}) que o backup do Drive (${S.drive.n}). Não salvei por cima. Se foi de propósito, salve em Ajustes.</p><button class="wa" data-v="conf">Ver</button></div>`:`<div class="aviso"><p>☁️ Tem novidade para guardar no Drive.</p><button class="wa" data-drv>Salvar</button></div>`;
+ else if(!DRIVE&&S.clients.length>=10&&b>=15&&!(S.bkAdia&&days(S.bkAdia)<5))h+=`<div class="aviso"><p>🛟 ${S.backupEm?`Faz ${b} dias do último backup.`:'Que tal guardar uma cópia dos seus clientes?'} Se o celular quebrar, a cópia salva tudo.</p><button class="wa" data-v="conf">Fazer agora</button><button class="wa done" data-bkd>Depois</button></div>`;
  else if(DRIVE&&S.drive?.on&&S.clients.length&&b>20)h+=`<div class="aviso"><p>🛟 ${S.backupEm?`Faz ${b} dias do último backup.`:'Você ainda não fez nenhum backup.'}</p><button class="wa" data-v="conf">Fazer agora</button></div>`;
  return h;
 }
@@ -587,9 +596,9 @@ async function novaVersao(){try{const t=await(await fetch('./?v='+Date.now(),{ca
  if(m&&+m[1]>APP_V&&!$('.upd:not(.err)')){const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');d.innerHTML='<p>Nova versão do Íris pronta 💙</p><button data-reload>Atualizar</button>';document.body.append(d)}}catch(e){}}
 // Tutorial. Cada passo: [ícone, título, texto, versão em que entrou, botões extras].
 // Função nova = passo novo com a versão TV+1 e subir TV: quem já usa o app vê só a novidade.
-const TV=9;
+const TV=10;
 // número do Gustavo: só no celular (S.gus), nunca no código (repositório público)
-function gusNum(troca){const t=prompt('WhatsApp do Gustavo, com DDD:',S.gus||'');if(t==null)return false;let d=t.replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;if(d.length<12){toast('Número incompleto. Tente de novo com o DDD.');return false}S.gus=d;save();toast('Número guardado 💛');if(troca)render();return true}
+function gusNum(troca){const t=prompt('WhatsApp do Gustavo, com DDD:',S.gus||'');if(t==null)return false;const d=phone(t);if(!d){toast('Número incompleto. Tente de novo com o DDD.');return false}S.gus=d;save();toast('Número guardado 💛');if(troca)render();return true}
 const TOUR=[
 ['👋','Bem-vinda ao Íris!','Aqui você guarda quem comprou com você, e o Íris lembra a hora certa de chamar cada pessoa: aniversário, óculos prontos, pós-venda, 1 ano dos óculos e quem sumiu.<br><br>Vamos ver por onde começar? Leva 1 minuto.',1],
 ['➕','Vendeu? Toque no +','O botão amarelo no meio do menu abre os atalhos. Em <b>Nova venda</b>: nome, WhatsApp, marca, número da OS, lente, valor e previsão de entrega.<br><br>A <b>receita</b> (o grau) é opcional e fica escondida: só aparece ao tocar em <b>Mostrar grau</b>.',1],
@@ -609,6 +618,7 @@ const TOUR=[
 ['💬','Todo dia, no Início','O Início mostra quem chamar hoje. Toque no botão ao lado do nome: o WhatsApp abre com uma mensagem pronta, você ajusta do seu jeito e envia.',1],
 ['💌','Mensagens do seu jeito','Em <b>Ajustes → Minhas mensagens</b>, salve até 3 versões para cada motivo (amiga, formal, curta). Na hora de enviar, é só tocar na versão.<br><br>Quem você já chamou hoje desce para o fim da lista, mais clarinho. Lá em Ajustes também dá para lembrar de <b>renovar o exame</b> no contato de 1 ano.',2],
 ['🔔','Um aviso por dia','O Íris pode te mandar <b>um resumo por dia, a partir das 14h</b>, de segunda a sábado, e só quando houver alguém para chamar: óculos prontos, aniversários, lembretes, pós-venda e 1 ano da compra.<br><br>Em <b>Ajustes → Avisos</b> você muda o horário, os dias e o que quer receber, ou desliga.',1,'<button class="big" data-nlig>Ligar os avisos</button><p class="demo" id="tst" role="status"></p>'],
+['✏️','Errou? Dá para corrigir','Na ficha da cliente, toque em <b>✏️ Corrigir nome ou telefone</b>. Em cada compra tem <b>✏️ Corrigir</b>, para mudar valor, OS, data… ou <b>apagar a compra</b>.<br><br>Lá embaixo da ficha também dá para <b>apagar a cliente</b>. Apagou sem querer? Toque em <b>Desfazer</b> logo em seguida.',10],
 ['💬','Fale com o Gustavo','Algo deu preguiça, travou ou podia ser mais fácil? Em <b>Ajustes</b>, toque em <b>Mandar ideia pro Gustavo</b>: o WhatsApp abre com ele e você conta na hora.<br><br>É assim que o Íris vai ficando do seu jeito. 💛',9],
 ['📋','Acompanhe cada pedido','Na ficha da cliente, toque em <b>📋 Pedido, garantia e fotos</b>: marque a <b>etapa</b> (Laboratório, Montagem, Pronto…), anote cada novidade com data e guarde <b>fotos</b> da OS, da receita ou da armação.<br><br>Deu problema? Abra uma <b>🛡️ garantia</b> e registre tudo com fotos. O que está parado aparece no Início em <b>Pedidos em andamento</b>.',8],
 [DRIVE||TRAVA?'🔒':'❓',DRIVE||TRAVA?'Guarde uma cópia':'Ficou alguma dúvida?',(DRIVE||TRAVA?'Os clientes ficam só neste celular. Por isso, logo depois deste tutorial, o Íris te ajuda a pôr <b>senha no app</b> e ligar o <b>backup no Drive</b>. É só uma vezinha!':'Pronto, agora é só usar! 💛<br><br>Se um dia quiser guardar uma cópia dos seus clientes, fica em <b>Ajustes → Backup</b>. Sem pressa: só se e quando você quiser.')+'<br><br>Para rever este tutorial, toque no <b>?</b> lá em cima.',1]].filter(s=>(TRAVA||s[0]!=='🔐')&&(DRIVE||s[0]!=='☁️'));
@@ -837,6 +847,8 @@ document.addEventListener('click',e=>{
  else if('tour' in d)tour(0,TOUR);
  else if('nlig' in d)ligar().then(t=>$('#tst').textContent=t);
  else if('dia' in d){const i=+d.dia,l=S.notif.dias;l.includes(i)?l.splice(l.indexOf(i),1):l.push(i);b.classList.toggle('on');save()}
+ else if('bkd' in d){S.bkAdia=iso(today());save();render()}
+ else if(d.edc){const [id,i]=d.edc.split(':');sale(id,+i)}
  else if(d.ent){const [id,i]=d.ent.split(':'),p=get(id).compras[+i];p.entregue=true;if(p.etapa){p.etapa='entregue';nota(p.hist=p.hist||[],'Etapa: Entregue')}save();card(id);render();toast('Mais um sorriso entregue! 👓💛')}
  else if(d.tgo){sh.close();if(d.tgo!=='sale'&&d.tgo!=='fim')view='list';render();const f={sale,book,imp}[d.tgo]||(()=>{});if(!S.seg&&(DRIVE||TRAVA)){segDepois=f;if(DRIVE)gsi().catch(()=>{});seguranca()}else f()}
  else if(b.id==='add')quick();
