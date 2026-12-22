@@ -141,7 +141,7 @@ S.tasks=S.tasks||[];
 // Campos novos só são acrescentados, com padrão (premissa: nunca quebrar o que já está salvo)
 S.metas=S.metas||{};S.desde=S.desde||iso(today());S.comissao=S.comissao||0;S.modelos=S.modelos||{};S.renovar=!!S.renovar;S.ganho=S.ganho||{fixo:0,faixas:[],bonus:0};
 S.trava=S.trava??2;// minutos fora do app até trancar (0 = na hora). S.bio = id da digital (vazio = desligada)
-const APP_V=9,CMDV=3,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
+const APP_V=10,CMDV=3,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
 // DRIVE=false esconde o backup automático no Google Drive (volta quando o Google Cloud estiver pronto)
 // APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
 S.notif=S.notif||{on:false,hora:'14:00',dias:[1,2,3,4,5,6],tipos:{entrega:true,niver:true,tarefa:true,pos:true,ano:true,sumido:false}};
@@ -325,7 +325,7 @@ function card(id){
  <label>Aniversário<input class="field" type="date" id="nv" value="${esc(c.niver||'')}"></label>
  <h2>Compras</h2>${[...c.compras].sort((a,b)=>b.data.localeCompare(a.data)).map(p=>`<div class="row"><span class="av">👓</span><div class="who"><b>${esc(p.marca)}</b><span>${[p.modelo,p.lente,p.os&&'OS '+p.os,br(p.data),p.valor&&money(p.valor),p.itens&&itxt(p),p.entrega&&!p.etapa&&(p.entregue?'entregue':'entrega '+br(p.entrega)),p.etapa&&'📋 '+etNome(p.etapa),garAb(p).length&&'🛡️ garantia aberta'].filter(Boolean).map(esc).join(' · ')}</span><button type="button" class="chip" style="margin-top:6px" data-ped="${c.id}:${p.id}">📋 Pedido, garantia e fotos</button>${p.grau?`<details><summary>Mostrar grau</summary><span style="white-space:pre-wrap">${esc(p.grau)}</span></details>`:''}</div>${p.entrega&&!p.entregue?`<button class="wa" data-ent="${c.id}:${c.compras.indexOf(p)}">Entregue</button>`:''}</div>`).join('')}
  <h2>📷 Fotos</h2><div class="fotos" id="cfo"></div><button class="big ghost" data-fadd="${c.id}">📷 Adicionar foto</button>
- <label for="ob">Anotações (sem grau nem receita)</label><textarea class="field" id="ob" rows="3">${esc(c.obs)}</textarea>
+ <label for="ob">Anotações (o grau vai na compra, com autorização)</label><textarea class="field" id="ob" rows="3">${esc(c.obs)}</textarea>
  <button class="big" data-msg="${c.id}" data-k="oi">Chamar no WhatsApp</button>${c.ok?`<button class="big ghost" data-msg="${c.id}" data-k="promo">Enviar promoção</button>`:''}<button class="big ghost" data-sale="${c.id}">Registrar nova compra</button>`);
  $('#okc').onchange=e=>{c.ok=e.target.checked;save();card(c.id)};
  $('#nv').onchange=e=>{c.niver=e.target.value;save()};
@@ -447,7 +447,7 @@ function imp(pre){
  const novo=S.cmdV!==CMDV;
  open(`<h2>Importar com o ChatGPT</h2>${novo?`<div class="mc"><h3>⚙️ Configure uma vez</h3><p>1. Toque no botão: ele copia o comando e abre o ChatGPT.<br>2. Comece um <b>chat novo</b>, cole e envie.<br>3. Dê o nome <b>Íris</b> ao chat e fixe.<br>Depois é só mandar as fotos nesse chat.</p>${CMDBTN}</div>`
  :'<p>No seu chat <b>Íris</b> do ChatGPT, mande a foto da OS, receita ou caderneta. Na resposta, toque em <b>Compartilhar → Íris</b>, ou copie e toque em <b>Colar resposta</b>.</p>'}
- <p class="demo" style="text-align:left">Se tiver grau, tape nome, CPF e telefone antes da foto. O Íris não guarda fotos.</p>
+ <p class="demo" style="text-align:left">Se tiver grau, tape nome, CPF e telefone antes da foto. A foto que você manda ao ChatGPT não fica no Íris. Quer guardar a OS ou a receita? Na ficha da cliente, toque em <b>📷 Adicionar foto</b>.</p>
  <button class="big" id="pg">📋 Colar resposta</button>
  <label for="cl">De quem é? (se o nome ficou tapado)</label><select class="field" id="cl"><option value="">Usar o nome do texto</option>${S.clients.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select>
  <label for="tx">Resposta do ChatGPT (ou lista: data;nome;telefone;OS;marca;valor;entrega)</label><textarea class="field" id="tx" rows="6"></textarea><button class="big ghost" id="rv">Conferir</button><div id="pv" role="status"></div>
@@ -568,7 +568,7 @@ function metaView(){
  $('#xf').onsubmit=e=>{e.preventDefault();const antes=conta().pct;const d=Object.fromEntries(new FormData(e.target)),v=num(d.valor);if(!v||!d.data)return;setM(d.data.slice(0,7),m=>m.extra.push({data:d.data,valor:v,obs:d.obs.trim(),cat:d.cat||''}));metaView();render();festa(antes,'Valor lançado 💰')};
  sh.scrollTop=y;
 }
-// Faixas do topo do Início: instalar o app (só se não estiver instalado) e backup atrasado (mais de 20 dias).
+// Faixas do topo do Início: instalar o app (só se não estiver instalado). Proteja/backup atrasado só com DRIVE ou TRAVA ligados.
 let instEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(view==='home')render();convite.x?.()});
 addEventListener('appinstalled',()=>{S.instalado=1;save();render();convite.x?.()});
@@ -593,7 +593,7 @@ const TOUR=[
 ['⚡','O + ficou mais esperto','Toque no <b>+</b> amarelo e escolha: <b>Nova venda</b>, <b>Importar do ChatGPT</b>, <b>Lançar valor na meta</b> ou <b>Novo lembrete</b>.<br><br>No menu de baixo agora tem a <b>🎯 Meta</b>, sempre à mão.',4],
 ['📦','Óculos prontos','Preencha a <b>previsão de entrega</b> na venda. No dia, a pessoa aparece no Início em <b>Óculos prontos</b>, com o WhatsApp avisando que pode buscar.<br><br>Quando ela buscar, abra a ficha e toque em <b>Entregue</b>.',1],
 ['📒','Traga quem você já atende','Em <b>Clientes</b>, toque em <b>Trazer da agenda</b> e marque só quem é cliente. As compras você completa depois, na ficha de cada pessoa.',1],
-['🤖','Seu chat do ChatGPT','Configure uma vez: toque no botão abaixo, comece um <b>chat novo</b> no ChatGPT, cole e envie. Dê o nome <b>Íris</b> ao chat e fixe.<br><br>Depois é só mandar a <b>foto</b> da OS, receita ou caderneta nesse chat. Na resposta, toque em <b>Compartilhar → Íris</b> (ou copie e toque em <b>Colar resposta</b> em Clientes → Importar).<br><br>Se tiver grau, tape nome, CPF e telefone. O Íris não guarda fotos.',2,CMDBTN],
+['🤖','Seu chat do ChatGPT','Configure uma vez: toque no botão abaixo, comece um <b>chat novo</b> no ChatGPT, cole e envie. Dê o nome <b>Íris</b> ao chat e fixe.<br><br>Depois é só mandar a <b>foto</b> da OS, receita ou caderneta nesse chat. Na resposta, toque em <b>Compartilhar → Íris</b> (ou copie e toque em <b>Colar resposta</b> em Clientes → Importar).<br><br>Se tiver grau, tape nome, CPF e telefone. A foto que você manda ao ChatGPT não fica no Íris. Quer guardar a OS ou a receita? Na ficha da cliente, toque em <b>📷 Adicionar foto</b>.',2,CMDBTN],
 ['✍️','Prefere digitar?','Dá para fazer tudo à mão: toque no nome da cliente para abrir a ficha e use <b>Registrar nova compra</b> para cada OS antiga, com a data em que ela comprou.',1],
 ['🎯','Meta do mês','Toque em <b>Meta</b> no menu de baixo (ou no card do Início) e digite quanto quer vender. Tudo o que você cadastra no <b>+</b> ou importa do ChatGPT entra na conta sozinho.<br><br>No calendário, toque nos seus dias de <b>folga</b> da escala: o Íris calcula quanto vender por dia nos dias que faltam.',2],
 ['💰','Seus ganhos','Coloque a sua <b>% de comissão</b> e veja quanto já ganhou no mês, quanto vai ganhar no seu ritmo e quanto ganha se bater a meta.<br><br>Arraste a régua <b>E se eu vender…</b> para simular. Venda sem cliente cadastrada? Use <b>Lançar valor</b>.',2],
