@@ -33,12 +33,13 @@ html[data-tema=natal] .iris:before{content:'';position:absolute;width:30px;heigh
 .ic{width:40px;height:40px;border-radius:50%;background:var(--tint);font-size:18px}
 .demo{font-size:12px;color:var(--soft);text-align:center;margin-bottom:12px}
 </style>
-<header><div class="logo"><span class="iris"></span>Íris</div><div style="display:flex;gap:8px"><button class="ic" data-tour aria-label="Rever o tutorial">?</button><button class="ic" id="theme" aria-label="Trocar modo claro ou escuro">◐</button></div></header>
+<header><div class="logo"><span class="iris"></span>Íris</div><div style="display:flex;gap:8px"><button class="ic" data-tour aria-label="Rever o tutorial">?</button><button class="ic" id="olho" aria-label="Esconder os valores em reais">👁</button><button class="ic" id="lk" aria-label="Trancar o app agora" hidden>🔒</button><button class="ic" id="theme" aria-label="Trocar modo claro ou escuro">◐</button></div></header>
 <style>
 .hero{border-radius:26px;padding:22px;background:linear-gradient(135deg,var(--h1,#173F7C),var(--h2,#2a5cab));color:#fff;position:relative;overflow:hidden}
 .hero:before,.hero:after{content:'';position:absolute;border:1.5px solid #F2C44388;border-radius:50%;width:170px;height:170px;right:-60px;top:-60px}
 .hero:after{width:110px;height:110px;right:-30px;top:-30px}
 .hero h1{font-size:28px;margin-bottom:6px}
+.hero{padding-right:112px;min-height:150px}.hero .eu{position:absolute;right:10px;bottom:0;height:128px;filter:drop-shadow(0 4px 10px #0004);pointer-events:none}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 22px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 4px;text-align:center;font-size:11px;color:var(--soft);transition:.25s}
 .stat b{display:block;font:700 22px 'Barlow Semi Condensed',sans-serif;color:var(--main)}
@@ -113,12 +114,17 @@ S=S||{dark:matchMedia('(prefers-color-scheme: dark)').matches,clients:sample()};
 S.tasks=S.tasks||[];
 // Campos novos só são acrescentados, com padrão (premissa: nunca quebrar o que já está salvo)
 S.metas=S.metas||{};S.desde=S.desde||iso(today());S.comissao=S.comissao||0;S.modelos=S.modelos||{};S.renovar=!!S.renovar;S.ganho=S.ganho||{fixo:0,faixas:[],bonus:0};
-const APP_V=4,CMDV=3;// APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
+S.trava=S.trava??2;// minutos fora do app até trancar (0 = na hora). S.bio = id da digital (vazio = desligada)
+const APP_V=5,CMDV=3;// APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
 S.notif=S.notif||{on:false,hora:'14:00',dias:[1,2,3,4,5,6],tipos:{entrega:true,niver:true,tarefa:true,pos:true,ano:true,sumido:false}};
 const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+// Modo balcão: o olhinho do topo esconde os valores da meta (vale até fechar o app)
+let priv=sessionStorage.getItem('iris-priv')==='1';const mv=n=>priv?'R$ •••':money(n);
 const num=v=>{v=String(v||'').replace(/[^\d,.]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/\.\d{3}$/.test(v))v=v.replace(/\./g,'');return +v||0};
 // Se não conseguir salvar (memória cheia, etc.), avisa no topo em vez de ficar em silêncio; some quando voltar a salvar
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));document.querySelector('.upd.err')?.remove()}catch(e){if(!document.querySelector('.upd.err')){const d=document.createElement('div');d.className='upd err';d.setAttribute('role','alert');d.innerHTML='<p>⚠️ Não consegui salvar a última alteração. Faça um backup agora e libere espaço no celular.</p><button data-v="conf">Backup</button>';document.body.append(d)}}clearTimeout(save.t);save.t=setTimeout(agenda,800)};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));document.querySelector('.upd.err')?.remove()}catch(e){if(!document.querySelector('.upd.err')){const d=document.createElement('div');d.className='upd err';d.setAttribute('role','alert');d.innerHTML='<p>⚠️ Não consegui salvar a última alteração. Faça um backup agora e libere espaço no celular.</p><button data-v="conf">Backup</button>';document.body.append(d)}}clearTimeout(save.t);save.t=setTimeout(()=>{agenda();driveAgenda()},800)};
+const osN=s=>String(s||'').replace(/\s/g,'').toLowerCase();
+const osDup=os=>{const k=osN(os);if(k)for(const c of S.clients)for(const p of c.compras)if(osN(p.os)===k)return {c,p};return null};
 const last=c=>c.compras.length?c.compras.reduce((a,b)=>a.data>b.data?a:b):null;
 const first=c=>c.nome.startsWith('Dona ')?c.nome.split(' ').slice(0,2).join(' '):c.nome.split(' ')[0];
 const MSG={niver:n=>`Oi, ${n}! 🎉 Hoje é o seu dia e eu não podia deixar passar. Feliz aniversário! Que seja um ano lindo, de ver só coisa boa. Um abraço, Tarciana`,
@@ -196,14 +202,14 @@ const minor=c=>['crianca','adolescente'].includes(faixa(c));
 let filt='';
 function render(){
  season();
- document.documentElement.dataset.t=S.dark?'dark':'light';
+ document.documentElement.dataset.t=S.dark?'dark':'light';$('#lk').hidden=!S.pin;const ol=$('#olho');ol.textContent=priv?'🙈':'👁';ol.setAttribute('aria-label',priv?'Mostrar os valores em reais':'Esconder os valores em reais');
  document.querySelectorAll('nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
  const v=$('#view');
  if(view==='home'){
   const g=groups(),h=new Date().getHours(),hi=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
   const todo=Object.entries(g).filter(([k])=>k!=='completar').flatMap(x=>x[1]).filter(c=>c.contato!==iso(today())).length;
   const tile=[['Hoje',g.niver.length,'niver'],['Amanhã',g.amanha.length,'amanha'],['1 ano',g.ano.length,'ano'],['Pós-venda',g.pos.length,'pos']];
-  v.innerHTML=`<div class="hero"><h1>${hi},<br>Tarciana ${TEMAS[tema()]?.[2]||''}</h1>${tema()?`<p>Clima de ${TEMAS[tema()][0]}</p>`:''}<p>${todo?`${todo} pessoa${todo>1?'s':''} esperando um carinho seu.`:S.clients.length?'Tudo em dia por hoje! ✨ Você arrasou 💙':'Vamos começar? Toque no + 💛'}</p></div>
+  v.innerHTML=`<div class="hero"><img class="eu" src="tarci.webp" alt="" width="101" height="128"><h1>${hi},<br>Tarciana ${TEMAS[tema()]?.[2]||''}</h1>${tema()?`<p>Clima de ${TEMAS[tema()][0]}</p>`:''}<p>${todo?`${todo} pessoa${todo>1?'s':''} esperando um carinho seu.`:S.clients.length?'Tudo em dia por hoje! ✨ Você arrasou 💙':'Vamos começar? Toque no + 💛'}</p></div>
   ${topo()}${metaCard()}
   ${S.clients.length?'':'<p class="empty" style="margin-top:14px">Para começar, toque em <b>+</b> ou traga seus clientes em <b>Clientes</b>.</p>'}
   <div class="stats">${tile.map(t=>`<button class="stat" data-go="${t[2]}"><b>${t[1]}</b>${t[0]}</button>`).join('')}</div>
@@ -215,9 +221,12 @@ function render(){
   $('#fl').onchange=e=>{filt=e.target.value;$('#rows').innerHTML=listRows()};
   $('#q').oninput=e=>{q=e.target.value;$('#rows').innerHTML=listRows()};
  }else{
-  v.innerHTML=`<h2>Backup</h2><p>Guarde uma cópia dos seus clientes, por exemplo numa conversa só sua no WhatsApp.</p>
-  <input class="field" id="pw" type="password" placeholder="Senha do backup (não esqueça)"><button class="big" id="exp">Copiar backup protegido</button><button class="big ghost" id="drv">Salvar no Drive</button><label for="bf" class="big ghost" style="cursor:pointer">📂 Escolher arquivo de backup</label><input id="bf" type="file" accept=".txt,text/plain" hidden><textarea class="field" id="bk" rows="5" placeholder="Para restaurar, cole o backup aqui"></textarea>
-  <button class="big ghost" id="imp">Restaurar o que colei</button><p id="st" class="demo" role="status"></p><h2>Enfeites</h2><label for="tm">Tema da época (toque para espiar os outros)</label><select class="field" id="tm"><option value="auto">Automático pelo calendário</option><option value="nenhum">Sem tema</option>${Object.entries(TEMAS).map(([k,t])=>`<option value="${k}" ${S.tema===k?'selected':''}>${t[0]}</option>`).join('')}</select><h2>Trava do app</h2><input class="field" id="pin" type="password" inputmode="numeric" placeholder="Senha numérica (vazio desliga)"><button class="big ghost" id="sp">Salvar trava</button><h2>🔔 Avisos</h2><label class="row"><input type="checkbox" id="non" ${S.notif.on?'checked':''}><span class="who"><b>Um resumo por dia</b><span>Só quando houver alguém para chamar</span></span></label>
+  v.innerHTML=`<h2>☁️ Backup automático no Drive</h2>${S.drive?.on?`<p class="demo" style="text-align:left">✅ Ligado · último: <b>${new Date(S.drive.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</b>. O Íris guarda sozinho quando você mexe em algo. Às vezes pede um toque em <b>Salvar</b> no Início.</p><button class="big" id="dsv">Salvar no Drive agora</button><details><summary>Ver a senha do backup</summary><p><b>${esc(S.bkpw)}</b><br><span class="demo">Anote fora do celular: num celular novo, é ela que abre o backup.</span></p></details><button class="big ghost" id="drs">Restaurar do Drive</button><button class="big ghost" id="dof">Desligar o backup no Drive</button>`
+  :`<p>Guarda uma cópia protegida com senha no seu Google Drive, sozinho. Só o Íris mexe nesse arquivo.</p><input class="field" id="dpw" type="text" autocomplete="off" placeholder="Crie a senha do backup (8 ou mais)" value="${esc(S.bkpw||'')}"><p class="demo" style="text-align:left">📝 Anote essa senha fora do celular. Num celular novo, é ela que abre o backup.</p><button class="big" id="don">Ligar backup no Drive</button><button class="big ghost" id="drs">Já tenho backup: restaurar do Drive</button>`}<p id="dst" class="demo" role="status"></p>
+  <h2>Backup</h2><p>Guarde uma cópia dos seus clientes, por exemplo numa conversa só sua no WhatsApp.</p><p class="demo" style="text-align:left">🛟 Último backup: <b>${S.backupEm?br(S.backupEm):'nenhum ainda'}</b> · ${pl(S.clients.length,'cliente','clientes')} no celular</p>
+  <input class="field" id="pw" type="password" placeholder="Senha do backup (não esqueça)" value="${esc(S.bkpw||'')}"><button class="big" id="exp">Copiar backup protegido</button><button class="big ghost" id="drv">📤 Enviar arquivo de backup</button><label for="bf" class="big ghost" style="cursor:pointer">📂 Escolher arquivo de backup</label><input id="bf" type="file" accept=".txt,text/plain" hidden><textarea class="field" id="bk" rows="5" placeholder="Para restaurar, cole o backup aqui"></textarea>
+  <button class="big ghost" id="imp">Restaurar o que colei</button><p id="st" class="demo" role="status"></p><div id="rcf"></div>${snapAntes()?`<button class="big ghost" id="undo">↩️ Desfazer a restauração de ${new Date(snapAntes().em).toLocaleDateString('pt-BR')}</button>`:''}<h2>Enfeites</h2><label for="tm">Tema da época (toque para espiar os outros)</label><select class="field" id="tm"><option value="auto">Automático pelo calendário</option><option value="nenhum">Sem tema</option>${Object.entries(TEMAS).map(([k,t])=>`<option value="${k}" ${S.tema===k?'selected':''}>${t[0]}</option>`).join('')}</select><h2>Trava do app</h2><p class="demo" style="text-align:left">${S.pin?'🔒 Trava ligada. Toque no cadeado lá em cima para trancar na hora.':'Trava desligada.'}</p><input class="field" id="pin" type="password" inputmode="numeric" placeholder="${S.pin?'Nova senha numérica (vazio desliga)':'Senha numérica'}"><button class="big ghost" id="sp">Salvar trava</button>
+  <label for="tt">Trancar quando sair do app</label><select class="field" id="tt">${[[0,'Na hora'],[2,'Depois de 2 minutos fora'],[5,'Depois de 5 minutos fora']].map(([v,t])=>`<option value="${v}" ${S.trava===v?'selected':''}>${t}</option>`).join('')}</select><div id="bio"></div><h2>🔔 Avisos</h2><label class="row"><input type="checkbox" id="non" ${S.notif.on?'checked':''}><span class="who"><b>Um resumo por dia</b><span>Só quando houver alguém para chamar</span></span></label>
   <label for="nh">A partir de que horas</label><input class="field" type="time" id="nh" value="${S.notif.hora}">
   <label>Em quais dias</label><div class="chips">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((x,i)=>`<button type="button" class="chip${S.notif.dias.includes(i)?' on':''}" data-dia="${i}">${x}</button>`).join('')}</div>
   <label>O que avisar</label>${Object.entries(NTIPO).map(([k,t])=>`<label class="row"><input type="checkbox" data-nt="${k}" ${S.notif.tipos[k]?'checked':''}><span class="who">${t}</span></label>`).join('')}
@@ -234,19 +243,34 @@ function render(){
   $('#rnv').onchange=e=>{S.renovar=e.target.checked;save()};
   if(S.tema==='nenhum')$('#tm').value='nenhum';
   $('#tm').onchange=e=>{S.tema=e.target.value;save();season()};
-  $('#sp').onclick=()=>{S.pin=$('#pin').value;save();$('#st').textContent=S.pin?'Trava ligada.':'Trava desligada.'};
+  $('#sp').onclick=async()=>{const v=$('#pin').value.trim();if(v&&!/^\d{4,}$/.test(v)){toast('Use só números, 4 ou mais 🔢');return}S.pin=v?await hpin(v):'';if(!S.pin)S.bio='';save();render();toast(S.pin?'Trava ligada 🔒':'Trava desligada')};
+  $('#tt').onchange=e=>{S.trava=+e.target.value;save()};
+  gsi().catch(()=>{});
+  if($('#don'))$('#don').onclick=()=>{const pw=$('#dpw').value.trim();if(pw.length<8){$('#dst').textContent='Use uma senha com 8 ou mais letras ou números.';return}S.bkpw=pw;save();$('#dst').textContent='Abrindo o Google…';
+   gEntra().then(driveSobe).then(()=>{render();toast('Backup no Drive ligado ☁️💙')}).catch(e=>{S.drive=S.drive?.id?S.drive:undefined;save();$('#dst').textContent=/sem internet/.test(e.message)?'Precisa de internet para ligar.':'Não deu certo. Confira a internet e tente de novo.'})};
+  if($('#dsv'))$('#dsv').onclick=e=>driveJa(e.target);
+  if($('#dof'))$('#dof').onclick=()=>{S.drive.on=false;save();render();toast('Backup no Drive desligado')};
+  $('#drs').onclick=()=>{const pw=S.bkpw||$('#dpw')?.value.trim()||$('#pw').value;if(!pw){$('#dst').textContent='Digite a senha do backup no campo acima e toque de novo.';return}$('#dst').textContent='Buscando no Drive…';
+   gEntra().then(driveBaixa).then(r=>{if(!r){$('#dst').textContent='Não achei backup do Íris neste Drive.';return}$('#dst').textContent='';$('#bk').value=r.t;$('#pw').value=pw;drvNovo={id:r.id,dia:r.dia,pw};$('#imp').onclick();$('#rcf').scrollIntoView({block:'center'})}).catch(()=>$('#dst').textContent='Não deu para abrir o Drive agora.')};
+  if(S.pin)bioPode().then(ok=>{if(!ok)return;$('#bio').innerHTML=S.bio?'<button class="big ghost" id="bo">👆 Desligar a digital</button>':'<button class="big" id="bo">👆 Abrir com a digital</button>';
+   $('#bo').onclick=async()=>{if(S.bio){S.bio='';save();render();return}try{await bioLiga();render();toast('Digital ligada 👆💛')}catch(e){toast('Não deu para ligar a digital agora')}}});
+  if($('#undo'))$('#undo').onclick=()=>{const a=snapAntes(),agora=localStorage.getItem(KEY);try{localStorage.setItem(KEY,a.s);localStorage.setItem('iris-antes',JSON.stringify({em:new Date().toISOString(),s:agora}));location.reload()}catch(e){toast('Não consegui desfazer')}};
   $('#bf').onchange=async e=>{const f=e.target.files[0];if(f){$('#bk').value=await f.text();$('#st').textContent='Arquivo carregado. Digite a senha e toque em Restaurar.'}};
   $('#drv').onclick=async()=>{await $('#exp').onclick();const t=$('#bk').value;if($('#pw').value.length<6||!t)return;const f=new File([t],'iris-backup-'+iso(today())+'.txt',{type:'text/plain'});
    if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
-   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();$('#st').textContent='Arquivo baixado. Envie para o Drive.'};
+   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();$('#st').textContent='Arquivo baixado. Guarde em lugar seguro.'};
   $('#exp').onclick=async()=>{const pw=$('#pw').value;if(pw.length<6){$('#st').textContent='Use uma senha com 6 caracteres ou mais.';return}
-   const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
-   const x=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(pw,salt),new TextEncoder().encode(JSON.stringify({clients:S.clients,tasks:S.tasks,metas:S.metas,comissao:S.comissao,modelos:S.modelos,renovar:S.renovar,notif:S.notif,ganho:S.ganho})));
-   const t=[salt,iv,new Uint8Array(x)].map(b64).join('.');S.backupEm=iso(today());save();$('#bk').value=t;navigator.clipboard.writeText(t).then(()=>$('#st').textContent='Backup copiado.').catch(()=>{$('#bk').select();$('#st').textContent='Selecione o texto e copie.'})};
-  $('#imp').onclick=async()=>{try{const [salt,iv,x]=$('#bk').value.trim().split('.').map(un);const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await key($('#pw').value,salt),x)));S.clients=d.clients;S.tasks=d.tasks||[];['metas','comissao','modelos','renovar','notif','ganho'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});save();$('#st').textContent='Backup restaurado.'}catch(e){$('#st').textContent='Senha errada ou backup incompleto.'}};
+   const t=await pacote(pw);S.backupEm=iso(today());save();$('#bk').value=t;navigator.clipboard.writeText(t).then(()=>$('#st').textContent='Backup copiado.').catch(()=>{$('#bk').select();$('#st').textContent='Selecione o texto e copie.'})};
+  $('#imp').onclick=async()=>{let d;$('#rcf').innerHTML='';try{const [salt,iv,x]=$('#bk').value.trim().split('.').map(un);d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await key($('#pw').value,salt),x)))}catch(e){$('#st').textContent='Senha errada ou backup incompleto.';return}
+   if(!d||!Array.isArray(d.clients)||d.clients.some(c=>!c||!Array.isArray(c.compras))){$('#st').textContent='Esse backup parece incompleto. Nada foi mudado.';return}
+   $('#st').textContent='';$('#rcf').innerHTML=`<div class="aviso"><p>Este backup é ${d.em?'de <b>'+br(d.em)+'</b>':'de uma data que não sei'} e tem <b>${pl(d.clients.length,'cliente','clientes')}</b>. No celular agora: <b>${S.clients.length}</b>.<br>Restaurar troca tudo o que está no celular por ele. Se mudar de ideia, dá para desfazer.</p></div><button class="big" id="rok">Sim, restaurar</button><button class="big ghost" id="rno">Cancelar</button>`;
+   $('#rno').onclick=()=>$('#rcf').innerHTML='';
+   $('#rok').onclick=()=>{try{localStorage.setItem('iris-antes',JSON.stringify({em:new Date().toISOString(),s:localStorage.getItem(KEY)}))}catch(e){$('#rcf').innerHTML='';$('#st').textContent='Sem espaço para guardar a cópia de segurança. Nada foi mudado.';return}
+    S.clients=d.clients;S.tasks=d.tasks||[];['metas','comissao','modelos','renovar','notif','ganho'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});if(drvNovo){S.drive={on:true,id:drvNovo.id,dia:drvNovo.dia,em:new Date().toISOString(),n:d.clients.length};S.bkpw=drvNovo.pw;drvNovo=null}save();render();toast('Backup restaurado 💙')}};
 
  }
 }
+const snapAntes=()=>{try{const a=JSON.parse(localStorage.getItem('iris-antes'));if(a&&a.s&&Date.now()-new Date(a.em)<7*DAY)return a;localStorage.removeItem('iris-antes')}catch(e){}return null};
 const sh=$('#sheet'),open=h=>{sh.innerHTML='<button class="ic x" data-close aria-label="Fechar">✕</button>'+h;if(!sh.open)sh.showModal();sh.scrollTop=0};
 const get=id=>S.clients.find(c=>c.id===+id);
 function kid(c,k){const o=c.resp?'Oi, '+c.resp.split(' ')[0]+'!':'Oi!',n=first(c);
@@ -292,6 +316,7 @@ function sale(id){
  $('#f').onsubmit=e=>{e.preventDefault();const antes=conta().pct;const d=Object.fromEntries(new FormData(e.target));const p={data:d.data,marca:d.marca.trim(),modelo:d.modelo.trim(),os:d.os.trim(),lente:d.lente.trim(),valor:num(d.valor),grau:d.grau.trim(),entrega:d.entrega||''};
   const it={};Object.keys(d).filter(x=>x.startsWith('it_')).forEach(x=>{const v=num(d[x]);if(v)it[x.slice(3)]=v});const soma=Object.values(it).reduce((a,b)=>a+b,0);if(soma){p.itens=it;if(p.valor<soma)p.valor=soma}
   if(p.grau&&!d.okg){$('#err').textContent='Para guardar o grau, marque a autorização.';return}
+  const du=osDup(p.os);if(du&&e.target.dataset.dup!==osN(p.os)){e.target.dataset.dup=osN(p.os);e.target.querySelector('button.big').textContent='Salvar mesmo assim';$('#err').innerHTML=`⚠️ A OS ${esc(p.os)} já está cadastrada para <b>${esc(du.c.nome)}</b> (${br(du.p.data)}${du.p.valor?' · '+money(du.p.valor):''}). Se for outra venda, toque em <b>Salvar mesmo assim</b>.`;return}
   if(c)c.compras.push(p);else{let t=d.tel.replace(/\D/g,'');if(t.length===10||t.length===11)t='55'+t;
    if(t.length<12){$('#err').textContent='Confira o telefone: faltam números.';return}
    const ex=S.clients.find(x=>x.tel===t);
@@ -347,13 +372,15 @@ function imp(pre){
   const velho=all.length&&/:/.test(raw)&&cmdVer(raw)<CMDV?`<div class="aviso"><p>⚠️ Seu chat do ChatGPT está com o comando antigo.</p><button class="wa" data-cmd>Atualizar</button></div>`:'';
   const bad=all.filter(o=>!date(o.data)||(!find(o)&&(!o.nome||(o.t||'').length<12)));
   if(!all.length||bad.length){out.innerHTML=velho+`<p>${all.length?bad.length+' bloco(s) sem data válida, ou cliente novo sem nome e telefone. Complete no texto.':'Não encontrei dados no texto.'}</p>`;return}
-  out.innerHTML=velho+all.map(o=>`<p class="row"><span class="who"><b>${esc(find(o)?.nome||o.nome)}</b><span>${['data','os','marca','modelo','lente','valor','itens','entrega','grau'].filter(k=>o[k]).map(k=>esc(k+': '+o[k])).join(' · ')}</span></span></p>`).join('')+`<label><input type="checkbox" id="c1"> Autorizaram meu contato</label><br>${all.some(o=>o.grau)?'<label><input type="checkbox" id="c2"> Autorizaram guardar o grau</label>':''}<button class="big" id="sv">Salvar</button><p id="er"></p>`;
+  const rep=all.filter(o=>osDup(o.os)).length;
+  out.innerHTML=velho+all.map(o=>{const du=osDup(o.os);return `<p class="row"><span class="who"><b>${esc(find(o)?.nome||o.nome)}</b><span>${['data','os','marca','modelo','lente','valor','itens','entrega','grau'].filter(k=>o[k]).map(k=>esc(k+': '+o[k])).join(' · ')}${du?`<br>⚠️ <b>OS já cadastrada para ${esc(du.c.nome)}</b>`:''}</span></span></p>`}).join('')+(rep?`<label><input type="checkbox" id="c3" checked> Pular as OS que já estão cadastradas (${rep})</label><br>`:'')+`<label><input type="checkbox" id="c1"> Autorizaram meu contato</label><br>${all.some(o=>o.grau)?'<label><input type="checkbox" id="c2"> Autorizaram guardar o grau</label>':''}<button class="big" id="sv">Salvar</button><p id="er"></p>`;
   $('#sv').onclick=()=>{const antes=conta().pct;
    if(!$('#c1').checked||($('#c2')&&!$('#c2').checked)){$('#er').textContent='Marque as autorizações para salvar.';return}
-   all.forEach((o,i)=>{const p={data:date(o.data),marca:o.marca||(o.grau&&!o.os&&!o.valor?'Receita':'Óculos'),modelo:o.modelo||'',os:o.os||'',lente:o.lente||'',valor:num(o.valor),grau:o.grau||'',entrega:date(o.entrega)};
+   let n=0;all.forEach((o,i)=>{if($('#c3')?.checked&&osDup(o.os))return;n++;const p={data:date(o.data),marca:o.marca||(o.grau&&!o.os&&!o.valor?'Receita':'Óculos'),modelo:o.modelo||'',os:o.os||'',lente:o.lente||'',valor:num(o.valor),grau:o.grau||'',entrega:date(o.entrega)};
     const it=lerItens(o.itens),soma=Object.values(it).reduce((a,b)=>a+b,0);if(soma){p.itens=it;if(p.valor<soma)p.valor=soma}
     const c=find(o);if(c){c.compras.push(p);c.ok=true}else S.clients.push({id:Date.now()+i,nome:o.nome,tel:o.t,niver:date(o.niver),compras:[p],contato:null,obs:'',ok:true})});
-   save();sh.close();render();festa(antes,all.length>1?all.length+' vendas importadas 💙':'Importado com carinho 💙')};
+   if(!n){$('#er').textContent='Nada novo: todas as OS já estavam cadastradas.';return}
+   save();sh.close();render();festa(antes,n>1?n+' vendas importadas 💙':'Importado com carinho 💙')};
  };
  $('#pg').onclick=async()=>{try{$('#tx').value=await navigator.clipboard.readText();$('#rv').onclick()}catch(e){$('#pv').innerHTML='<p>Não consegui colar sozinho. Segure o dedo na caixa acima e cole.</p>'}};
  if(pre){$('#tx').value=pre;$('#rv').onclick()}
@@ -395,24 +422,24 @@ function conta(k=mesK()){
 }
 function metaCard(){
  const r=conta(),mes=today().toLocaleDateString('pt-BR',{month:'long'});
- if(!r.m.valor)return `<button class="mc" data-meta><h3>🎯 Meta de ${mes}<span>›</span></h3><p>Defina sua meta e sua comissão e veja quanto falta, quanto vender por dia e quanto vai ganhar.</p>${r.vendido?`<p>Vendido até agora: <b>${money(r.vendido)}</b></p>`:''}</button>`;
+ if(!r.m.valor)return `<button class="mc" data-meta><h3>🎯 Meta de ${mes}<span>›</span></h3><p>Defina sua meta e sua comissão e veja quanto falta, quanto vender por dia e quanto vai ganhar.</p>${r.vendido?`<p>Vendido até agora: <b>${mv(r.vendido)}</b></p>`:''}</button>`;
  const ok=r.pct>=1;
  return `<button class="mc" data-meta><h3>🎯 Meta de ${mes}<span>${Math.round(r.pct*100)}%</span></h3><div class="bar${ok?' ok':''}"><i style="width:${Math.min(r.pct*100,100)}%"></i></div>
- <p><b>${money(r.vendido)}</b> de ${money(r.m.valor)}</p>
- <p>${ok?`<b>Meta batida! 🎉</b> ${r.vendido>r.m.valor?'Passou '+money(r.vendido-r.m.valor):''}`:`Faltam <b>${money(r.falta)}</b> · ${r.rest?`<b>${money(r.porDia)}</b> por dia (${pl(r.rest,'dia','dias')})`:'o mês acabou'}`}</p>
- ${r.pc?`<p>💰 Você já ganhou <b>${money(r.ganho)}</b>${G().fixo?` · com o fixo, ${money(r.gA.comFixo)}`:''}</p>`:'<p>💰 Toque para configurar sua comissão.</p>'}${!ok&&r.ritmo?`<p>No seu ritmo: <span class="pill" style="background:${cor(r.proj/r.m.valor)}">${money(r.proj)}</span></p>`:''}</button>`;
+ <p><b>${mv(r.vendido)}</b> de ${mv(r.m.valor)}</p>
+ <p>${ok?`<b>Meta batida! 🎉</b> ${r.vendido>r.m.valor?'Passou '+mv(r.vendido-r.m.valor):''}`:`Faltam <b>${mv(r.falta)}</b> · ${r.rest?`<b>${mv(r.porDia)}</b> por dia (${pl(r.rest,'dia','dias')})`:'o mês acabou'}`}</p>
+ ${r.pc?`<p>💰 Você já ganhou <b>${mv(r.ganho)}</b>${G().fixo?` · com o fixo, ${mv(r.gA.comFixo)}`:''}</p>`:'<p>💰 Toque para configurar sua comissão.</p>'}${!ok&&r.ritmo?`<p>No seu ritmo: <span class="pill" style="background:${cor(r.proj/r.m.valor)}">${mv(r.proj)}</span></p>`:''}</button>`;
 }
 let cfgAberta=null;
 function metaView(){
  const y=sh.open?sh.scrollTop:0,k=mesK(),r=conta(k),h=iso(today()),mx=Math.max(1,...Object.values(r.v)),w0=parse(k+'-01').getDay(),g=G();
  const sMax=Math.max(1000,Math.ceil(Math.max(r.m.valor/Math.max(r.rest,1)*1.6,r.ritmo*2)/500)*500),sIni=Math.min(sMax,Math.round((r.porDia||r.ritmo||sMax/4)/100)*100);
  const hist=Object.keys(S.metas).filter(x=>x<k).sort().reverse().slice(0,12),nomeMes=x=>parse(x+'-15').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
- const aberta=cfgAberta===null?!r.pc:cfgAberta,vv=n=>n?String(n).replace('.',','):'';
- const linha=(t,o)=>`<p>${t}: <b>${money(o.tot)}</b>${o.p!==S.comissao||g.faixas.length?` <span class="demo">(${pct(o.p)}${o.bon?' + bônus':''})</span>`:''}</p>`;
+ const aberta=!priv&&(cfgAberta===null?!r.pc:cfgAberta),vv=n=>n?String(n).replace('.',','):'';
+ const linha=(t,o)=>`<p>${t}: <b>${mv(o.tot)}</b>${o.p!==S.comissao||g.faixas.length?` <span class="demo">(${pct(o.p)}${o.bon?' + bônus':''})</span>`:''}</p>`;
  open(`<h2>🎯 Meta de ${nomeMes(k)}</h2>
- <label for="mv">Meta do mês (R$)</label><input class="field" id="mv" inputmode="decimal" value="${vv(r.m.valor)}" placeholder="Ex.: 70000">
- <div class="chips">${[70000,80000,90000,100000].map(x=>`<button type="button" class="chip${r.m.valor===x?' on':''}" data-mq="${x}">${x/1000} mil</button>`).join('')}</div>
- <details class="mc" id="cfg" ${aberta?'open':''}><summary><b>⚙️ Minha comissão</b> ${r.pc?`<span class="demo">· média ${pct(+r.taxa.toFixed(2))}${g.faixas.length?' com faixas':''}${g.bonus?' · bônus '+money(g.bonus):''}</span>`:'<span class="demo">· configure aqui</span>'}</summary>
+ <label for="mv">Meta do mês (R$)</label><input class="field" id="mv" inputmode="decimal" value="${priv?'':vv(r.m.valor)}" placeholder="${priv&&r.m.valor?'R$ •••':'Ex.: 70000'}">
+ <div class="chips">${[70000,80000,90000,100000].map(x=>`<button type="button" class="chip${r.m.valor===x&&!priv?' on':''}" data-mq="${x}">${x/1000} mil</button>`).join('')}</div>
+ <details class="mc" id="cfg" ${aberta?'open':''}><summary><b>⚙️ Minha comissão</b> ${r.pc?`<span class="demo">· média ${pct(+r.taxa.toFixed(2))}${g.faixas.length?' com faixas':''}${g.bonus?' · bônus '+mv(g.bonus):''}</span>`:'<span class="demo">· configure aqui</span>'}</summary>
   <div class="kpi"><label>Comissão geral (%)<input class="field" id="mp" inputmode="decimal" value="${vv(S.comissao)}" placeholder="Ex.: 1,5"></label><label>Salário fixo (R$)<input class="field" id="gf" inputmode="decimal" value="${vv(g.fixo)}" placeholder="Opcional"></label></div>
   <p class="demo" style="text-align:left"><b>Por tipo de item:</b> cada tipo paga a sua %. Tipo sem % usa a comissão geral. Na venda, separe o valor de cada item.</p>
   ${g.cats.map((c,i)=>`<div class="kpi" style="grid-template-columns:1fr 90px 44px;align-items:end"><label>Tipo<input class="field" data-cn="${i}" value="${esc(c.nome)}"></label><label>%<input class="field" data-cp="${i}" inputmode="decimal" value="${vv(c.pct)}" placeholder="geral"></label><button type="button" class="wa done" data-cdel="${i}" aria-label="Apagar tipo" style="margin:0 0 10px">✕</button></div>`).join('')}
@@ -423,20 +450,20 @@ function metaView(){
   <label for="gb" style="display:block;margin-top:10px">Bônus ao bater a meta (R$)</label><input class="field" id="gb" inputmode="decimal" value="${vv(g.bonus)}" placeholder="Opcional">
  </details>
  ${r.m.valor?`<div class="bar${r.pct>=1?' ok':''}"><i style="width:${Math.min(r.pct*100,100)}%"></i></div>`:''}
- <div class="kpi"><div>Vendido no mês<b>${money(r.vendido)}</b></div><div>${r.m.valor&&r.pct>=1?'Passou da meta 🎉':'Falta para a meta'}<b>${r.m.valor?money(r.pct>=1?r.vendido-r.m.valor:r.falta):'defina a meta'}</b></div>
- <div>Por dia, nos ${pl(r.rest,'dia','dias')} que faltam<b>${money(r.porDia)}</b></div><div>Seu ritmo por dia<b>${money(r.ritmo)}</b></div>
- ${r.pc?`<div style="grid-column:1/-1">Comissão média do mês<b>${pct(+r.taxa.toFixed(2))}${r.gA.p>r.taxa?' + '+pct(+(r.gA.p-r.taxa).toFixed(2))+' da faixa':''}</b></div><div>💰 Ganhou hoje<b>${money(r.hoje)}</b></div><div>💰 Ganhou no mês<b>${money(r.gA.tot)}</b></div><div>💰 No seu ritmo<b>${money(r.gP.tot)}</b></div><div>💰 Batendo a meta<b>${money(r.gM.tot)}</b></div>${g.fixo?`<div style="grid-column:1/-1">💼 Com o salário fixo, no seu ritmo<b>${money(r.gP.comFixo)}</b></div>`:''}`:''}</div>
- ${r.ritmo&&r.m.valor?`<p>No seu ritmo, você fecha o mês em <span class="pill" style="background:${cor(r.proj/r.m.valor)}">${money(r.proj)}</span> (${Math.round(r.proj/r.m.valor*100)}% da meta)${r.pc?`, ganhando <b>${money(r.gP.tot)}</b>`:''}.</p>`:''}
+ <div class="kpi"><div>Vendido no mês<b>${mv(r.vendido)}</b></div><div>${r.m.valor&&r.pct>=1?'Passou da meta 🎉':'Falta para a meta'}<b>${r.m.valor?mv(r.pct>=1?r.vendido-r.m.valor:r.falta):'defina a meta'}</b></div>
+ <div>Por dia, nos ${pl(r.rest,'dia','dias')} que faltam<b>${mv(r.porDia)}</b></div><div>Seu ritmo por dia<b>${mv(r.ritmo)}</b></div>
+ ${r.pc?`<div style="grid-column:1/-1">Comissão média do mês<b>${pct(+r.taxa.toFixed(2))}${r.gA.p>r.taxa?' + '+pct(+(r.gA.p-r.taxa).toFixed(2))+' da faixa':''}</b></div><div>💰 Ganhou hoje<b>${mv(r.hoje)}</b></div><div>💰 Ganhou no mês<b>${mv(r.gA.tot)}</b></div><div>💰 No seu ritmo<b>${mv(r.gP.tot)}</b></div><div>💰 Batendo a meta<b>${mv(r.gM.tot)}</b></div>${g.fixo?`<div style="grid-column:1/-1">💼 Com o salário fixo, no seu ritmo<b>${mv(r.gP.comFixo)}</b></div>`:''}`:''}</div>
+ ${r.ritmo&&r.m.valor?`<p>No seu ritmo, você fecha o mês em <span class="pill" style="background:${cor(r.proj/r.m.valor)}">${mv(r.proj)}</span> (${Math.round(r.proj/r.m.valor*100)}% da meta)${r.pc?`, ganhando <b>${mv(r.gP.tot)}</b>`:''}.</p>`:''}
  <h2>🗓 Sua escala</h2><p class="demo" style="text-align:left">Toque nos dias de folga. A cor mostra quanto você vendeu no dia.</p>
- <div class="cal">${['D','S','T','Q','Q','S','S'].map(x=>`<span>${x}</span>`).join('')}${'<span></span>'.repeat(w0)}${r.dias.map(d=>{const f=r.m.folgas.includes(d),val=r.v[d]||0;return `<button type="button" data-fd="${d}" aria-label="Dia ${+d.slice(8)}${f?', folga':''}" class="${f?'folga':''}${d===h?' hoje':''}" style="${val&&!f?`background:color-mix(in srgb,var(--gold) ${Math.round(25+75*val/mx)}%,var(--tint))`:''}">${+d.slice(8)}${val?`<small>${kf(val)}</small>`:''}</button>`}).join('')}</div>
+ <div class="cal">${['D','S','T','Q','Q','S','S'].map(x=>`<span>${x}</span>`).join('')}${'<span></span>'.repeat(w0)}${r.dias.map(d=>{const f=r.m.folgas.includes(d),val=r.v[d]||0;return `<button type="button" data-fd="${d}" aria-label="Dia ${+d.slice(8)}${f?', folga':''}" class="${f?'folga':''}${d===h?' hoje':''}" style="${val&&!f?`background:color-mix(in srgb,var(--gold) ${Math.round(25+75*val/mx)}%,var(--tint))`:''}">${+d.slice(8)}${val?`<small>${priv?'•':kf(val)}</small>`:''}</button>`}).join('')}</div>
  <p class="demo">${pl(r.trab.length,'dia de trabalho','dias de trabalho')} · ${pl(r.dias.length-r.trab.length,'folga','folgas')}</p>
  <h2>🔮 E se eu vender…</h2>${r.pc&&r.m.valor?'':'<p class="demo" style="text-align:left">Defina a meta e a sua comissão acima para ver quanto você ganharia.</p>'}<input type="range" id="sr" min="0" max="${sMax}" step="100" value="${sIni}" aria-label="Quanto vender por dia"><div id="so"></div>
  <h2>➕ Lançar valor</h2><p class="demo" style="text-align:left">Para venda sem cliente cadastrada. O que você cadastra no + ou importa do ChatGPT já entra sozinho.</p>
  <form id="xf" class="kpi"><input class="field" type="date" name="data" value="${h}" required aria-label="Data"><input class="field" name="valor" inputmode="decimal" placeholder="Valor R$" required aria-label="Valor"><select class="field" name="cat" aria-label="Tipo"><option value="">Comissão geral</option>${g.cats.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select><input class="field" name="obs" placeholder="OS ou anotação" aria-label="Anotação"><button class="big" style="grid-column:1/-1;margin:0">Lançar</button></form>
- ${r.m.extra.map((x,i)=>`<div class="row"><div class="who"><b>${money(x.valor)}</b><span>${br(x.data)}${x.cat?' · '+esc(catNome(x.cat)):''}${x.obs?' · '+esc(x.obs):''}</span></div><button class="wa done" data-xd="${i}">Apagar</button></div>`).join('')}
- ${hist.length?`<h2>📚 Meses anteriores</h2>${hist.map(x=>{const c=conta(x);return `<div class="row"><div class="who"><b>${nomeMes(x)}</b><span>${money(c.vendido)}${c.m.valor?` de ${money(c.m.valor)} (${Math.round(c.pct*100)}%)`:''}${c.pc?' · ganhou '+money(c.gA.tot):''}</span></div></div>`}).join('')}`:''}`);
+ ${r.m.extra.map((x,i)=>`<div class="row"><div class="who"><b>${mv(x.valor)}</b><span>${br(x.data)}${x.cat?' · '+esc(catNome(x.cat)):''}${x.obs?' · '+esc(x.obs):''}</span></div><button class="wa done" data-xd="${i}">Apagar</button></div>`).join('')}
+ ${hist.length?`<h2>📚 Meses anteriores</h2>${hist.map(x=>{const c=conta(x);return `<div class="row"><div class="who"><b>${nomeMes(x)}</b><span>${mv(c.vendido)}${c.m.valor?` de ${mv(c.m.valor)} (${Math.round(c.pct*100)}%)`:''}${c.pc?' · ganhou '+mv(c.gA.tot):''}</span></div></div>`}).join('')}`:''}`);
  const sim=()=>{const d=+$('#sr').value,t=r.vendido+d*r.rest,p=r.m.valor?t/r.m.valor:0,o=ganhoDe(t,r.m.valor,r.taxa);
-  $('#so').innerHTML=`<p>Vendendo <b>${money(d)}</b> por dia nos ${pl(r.rest,'dia','dias')} que faltam, você fecha o mês com <span class="pill" style="background:${r.m.valor?cor(p):'var(--main2)'}">${money(t)}</span>${r.m.valor?` (${Math.round(p*100)}% da meta)`:''}.</p>${r.pc?`<div class="kpi"><div>Comissão (${pct(+o.p.toFixed(2))})<b>${money(o.com)}</b></div><div>Bônus da meta<b>${money(o.bon)}</b></div><div style="grid-column:1/-1">💰 Você ganharia${g.fixo?' (com o fixo)':''}<b>${money(g.fixo?o.comFixo:o.tot)}</b></div></div>`:''}`};
+  $('#so').innerHTML=`<p>Vendendo <b>${mv(d)}</b> por dia nos ${pl(r.rest,'dia','dias')} que faltam, você fecha o mês com <span class="pill" style="background:${r.m.valor?cor(p):'var(--main2)'}">${mv(t)}</span>${r.m.valor?` (${Math.round(p*100)}% da meta)`:''}.</p>${r.pc?`<div class="kpi"><div>Comissão (${pct(+o.p.toFixed(2))})<b>${mv(o.com)}</b></div><div>Bônus da meta<b>${mv(o.bon)}</b></div><div style="grid-column:1/-1">💰 Você ganharia${g.fixo?' (com o fixo)':''}<b>${mv(g.fixo?o.comFixo:o.tot)}</b></div></div>`:''}`};
  $('#sr').oninput=sim;sim();
  const re=()=>{save();metaView();render()};
  $('#cfg').ontoggle=e=>cfgAberta=e.target.open;
@@ -463,14 +490,16 @@ function topo(){
  let h='';
  if(!S.instalado&&!inst())h+=`<div class="aviso"><p>📲 <b>Instale o Íris</b> para abrir como app e receber os avisos.${instEv?'':' No Chrome: ⋮ → Instalar app.'}</p>${instEv?'<button class="wa" data-inst>Instalar</button>':''}</div>`;
  const b=days(S.backupEm||S.desde);
- if(S.clients.length&&b>20)h+=`<div class="aviso"><p>🛟 ${S.backupEm?`Faz ${b} dias do último backup.`:'Você ainda não fez nenhum backup.'}</p><button class="wa" data-v="conf">Fazer agora</button></div>`;
+ if(!S.drive?.on)h+=`<div class="aviso"><p>🛟 <b>Proteja seus clientes</b> com senha e cópia no Drive. É só uma vezinha!</p><button class="wa" data-seg>Configurar</button></div>`;
+ if(S.drive?.on&&drvPede)h+=encolheu()?`<div class="aviso"><p>⚠️ O celular tem bem menos clientes (${S.clients.length}) que o backup do Drive (${S.drive.n}). Não salvei por cima. Se foi de propósito, salve em Ajustes.</p><button class="wa" data-v="conf">Ver</button></div>`:`<div class="aviso"><p>☁️ Tem novidade para guardar no Drive.</p><button class="wa" data-drv>Salvar</button></div>`;
+ else if(S.drive?.on&&S.clients.length&&b>20)h+=`<div class="aviso"><p>🛟 ${S.backupEm?`Faz ${b} dias do último backup.`:'Você ainda não fez nenhum backup.'}</p><button class="wa" data-v="conf">Fazer agora</button></div>`;
  return h;
 }
 async function novaVersao(){try{const t=await(await fetch('./?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/APP_V=(\d+)/);
  if(m&&+m[1]>APP_V&&!$('.upd:not(.err)')){const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');d.innerHTML='<p>Nova versão do Íris pronta 💙</p><button data-reload>Atualizar</button>';document.body.append(d)}}catch(e){}}
 // Tutorial. Cada passo: [ícone, título, texto, versão em que entrou, botões extras].
 // Função nova = passo novo com a versão TV+1 e subir TV: quem já usa o app vê só a novidade.
-const TV=5;
+const TV=6;
 const TOUR=[
 ['👋','Bem-vinda ao Íris!','Aqui você guarda quem comprou com você, e o Íris lembra a hora certa de chamar cada pessoa: aniversário, óculos prontos, pós-venda, 1 ano dos óculos e quem sumiu.<br><br>Vamos ver por onde começar? Leva 1 minuto.',1],
 ['➕','Vendeu? Toque no +','O botão amarelo no meio do menu abre os atalhos. Em <b>Nova venda</b>: nome, WhatsApp, marca, número da OS, lente, valor e previsão de entrega.<br><br>A <b>receita</b> (o grau) é opcional e só fica guardada se a pessoa autorizar.',1],
@@ -483,10 +512,13 @@ const TOUR=[
 ['💰','Seus ganhos','Coloque a sua <b>% de comissão</b> e veja quanto já ganhou no mês, quanto vai ganhar no seu ritmo e quanto ganha se bater a meta.<br><br>Arraste a régua <b>E se eu vender…</b> para simular. Venda sem cliente cadastrada? Use <b>Lançar valor</b>.',2],
 ['⚙️','Sua comissão do seu jeito','Toque em <b>Meta</b> no menu de baixo e abra <b>Minha comissão</b>: coloque a <b>% de cada tipo de item</b> (armação, lentes, óculos de sol…), a comissão geral, o salário fixo (se quiser), as <b>faixas</b> da meta e o <b>bônus</b>.<br><br>Na venda, separe o valor de cada item em <b>Valor por item</b> (o ChatGPT já separa sozinho).<br><br>Pronto: o <b>E se eu vender…</b> mostra exatamente quanto você ganharia.',3],
 ['🎆','Festa na meta','Quando você <b>bater a meta</b> do mês, o Íris solta fogos com aplausos e assobios. Na <b>super meta</b> a festa é bem maior! 🏆<br><br>A super meta é a maior faixa acima de 100% em <b>Meta → Minha comissão</b> (sem faixa, vale 120%). Deixe o volume ligado pra ouvir.',5,'<button class="big ghost" data-fogos>Ver a festa da meta 🎆</button><button class="big ghost" data-fogos="1">Ver a festa da super meta 🏆</button>'],
+['🔐','Trava mais esperta','Em <b>Ajustes → Trava do app</b>, escolha quando o Íris tranca: <b>na hora</b> ou depois de <b>2 ou 5 minutos fora</b>. Assim, mandar um WhatsApp não tranca o app.<br><br>Dá para <b>abrir com a digital</b>, e o <b>🔒 cadeado</b> lá em cima tranca na hora, se precisar deixar o celular no balcão.',6],
+['☁️','Backup sozinho no Drive','Em <b>Ajustes → Backup automático no Drive</b>, crie uma senha e toque em <b>Ligar</b>. O Íris guarda uma cópia protegida no seu Google Drive sempre que você mexe em algo.<br><br>Às vezes ele pede um toque em <b>Salvar</b> no Início. Celular novo? Toque em <b>Restaurar do Drive</b> e use a mesma senha. <b>Anote essa senha fora do celular.</b>',6],
+['🙈','Modo balcão','Vai mostrar a tela para alguém? Toque no <b>👁 olhinho</b> lá em cima e os valores da meta viram <b>R$ •••</b>. Toque de novo para ver.<br><br>E mais: se uma <b>OS já estiver cadastrada</b>, o Íris avisa antes de lançar de novo. Apagou um valor da meta sem querer? Toque em <b>Desfazer</b>. Restaurar um backup agora pede confirmação e também tem <b>Desfazer</b>.',6],
 ['💬','Todo dia, no Início','O Início mostra quem chamar hoje. Toque no botão ao lado do nome: o WhatsApp abre com uma mensagem pronta, você ajusta do seu jeito e envia.',1],
 ['💌','Mensagens do seu jeito','Em <b>Ajustes → Minhas mensagens</b>, salve até 3 versões para cada motivo (amiga, formal, curta). Na hora de enviar, é só tocar na versão.<br><br>Quem você já chamou hoje desce para o fim da lista, mais clarinho. Lá em Ajustes também dá para lembrar de <b>renovar o exame</b> no contato de 1 ano.',2],
 ['🔔','Um aviso por dia','O Íris pode te mandar <b>um resumo por dia, a partir das 14h</b>, de segunda a sábado, e só quando houver alguém para chamar: óculos prontos, aniversários, lembretes, pós-venda e 1 ano da compra.<br><br>Em <b>Ajustes → Avisos</b> você muda o horário, os dias e o que quer receber, ou desliga.',1,'<button class="big" data-nlig>Ligar os avisos</button><p class="demo" id="tst" role="status"></p>'],
-['🔒','Guarde uma cópia','Os clientes ficam só neste celular. Em <b>Ajustes</b>, faça o backup com senha e toque em <b>Salvar no Drive</b> de vez em quando. Lá também dá para pôr senha no app.<br><br>Para rever este tutorial, toque no <b>?</b> lá em cima.',1]];
+['🔒','Guarde uma cópia','Os clientes ficam só neste celular. Por isso, logo depois deste tutorial, o Íris te ajuda a pôr <b>senha no app</b> e ligar o <b>backup no Drive</b>. É só uma vezinha!<br><br>Para rever este tutorial, toque no <b>?</b> lá em cima.',1]];
 let TL=TOUR;const CHAT=TOUR.find(s=>s[0]==='🤖'),CMDNOVO=['🤖','O comando do ChatGPT mudou','Para o Íris entender tudo certinho, comece um <b>chat novo</b> no ChatGPT, cole o comando novo e fixe esse chat no lugar do antigo.',0,CMDBTN];
 function tour(i=0,lista){
  if(lista)TL=lista;S.tour=TV;save();
@@ -530,7 +562,8 @@ async function testar(){
  const r=resumo()||{t:'Íris 💙',b:'Tudo em dia hoje. Este é só um teste ✨'};
  (await navigator.serviceWorker.ready).showNotification(r.t,{body:r.b,icon:'icon-192.png',tag:'iris-teste'});return 'Aviso enviado. Olhe a barra do celular.';
 }
-function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;(sh.open?sh:document.body).append(d);setTimeout(()=>d.remove(),2600)}
+function desfaz(t,f){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.innerHTML=`${t} · <button type="button" style="color:var(--main2);font-weight:800;text-decoration:underline">Desfazer</button>`;d.querySelector('button').onclick=e=>{e.stopPropagation();d.remove();f()};(sh.open?sh:document.body).append(d);setTimeout(()=>d.remove(),6000)}
 // Festa da meta: fogos (canvas) + aplausos, estouros e assobios gerados na hora (Web Audio, sem arquivos de som).
 // Super meta = maior faixa acima de 100% em "Minha comissão"; sem faixa, 120%.
 const superMeta=()=>{const f=G().faixas.map(f=>+f.de).filter(d=>d>100);return(f.length?Math.max(...f):120)/100};
@@ -599,12 +632,83 @@ function task(){
 }
 const b64=u=>{let s='';u.forEach(x=>s+=String.fromCharCode(x));return btoa(s)},un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function key(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+// ☁️ Backup automático no Google Drive. Permissão drive.file: o Íris só vê os arquivos que ele mesmo criou.
+// S.bkpw = senha do backup (fica no celular, decisão do Gustavo). S.drive = {on, id do arquivo, em, n clientes, h resumo}.
+const GID='1080886690467-coamc1un0jrkco7th2qm2pgnmsncc2op.apps.googleusercontent.com',GAPI='https://www.googleapis.com';
+const dados=()=>JSON.stringify({em:iso(today()),clients:S.clients,tasks:S.tasks,metas:S.metas,comissao:S.comissao,modelos:S.modelos,renovar:S.renovar,notif:S.notif,ganho:S.ganho});
+const resumo64=async t=>b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t))));
+async function pacote(pw,t=dados()){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const x=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(pw,salt),new TextEncoder().encode(t));return [salt,iv,new Uint8Array(x)].map(b64).join('.')}
+let gTok=null,drvPede=false,drvNovo=null,drvT;try{gTok=JSON.parse(sessionStorage.getItem('iris-gt'))}catch(e){}
+const gOk=()=>!!gTok&&gTok.ate>Date.now()+60000;
+const gsi=()=>window.google?.accounts?.oauth2?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://accounts.google.com/gsi/client';x.onload=ok;x.onerror=()=>no(new Error('sem internet'));document.head.append(x)});
+// Login do Google: precisa de um toque (abre uma janelinha que fecha sozinha). Vale por 1 hora.
+async function gEntra(){if(gOk())return;await gsi();return new Promise((ok,no)=>google.accounts.oauth2.initTokenClient({client_id:GID,scope:'https://www.googleapis.com/auth/drive.file',prompt:S.drive?.id?'':'consent',
+ callback:r=>{if(r.error||!r.access_token)return no(new Error(r.error||'negado'));gTok={t:r.access_token,ate:Date.now()+(r.expires_in||3600)*1000};sessionStorage.setItem('iris-gt',JSON.stringify(gTok));ok()},
+ error_callback:e=>no(new Error(e?.type||'fechou'))}).requestAccessToken())}
+async function gF(u,o={}){const r=await fetch(GAPI+u,{...o,headers:{Authorization:'Bearer '+gTok.t,...(o.headers||{})}});if(r.status===401){gTok=null;sessionStorage.removeItem('iris-gt')}if(!r.ok)throw new Error('drive '+r.status);return r}
+// No máximo 3 backups no Drive: 1 arquivo por dia de uso (iris-backup-AAAA-MM-DD.txt); no dia seguinte cria outro e apaga os mais antigos.
+const driveLista=async()=>(await(await gF(`/drive/v3/files?q=${encodeURIComponent("name contains 'iris-backup' and trashed=false")}&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)`)).json()).files||[];
+async function driveSobe(){const t=dados(),c=await pacote(S.bkpw,t),d=S.drive||{},dia=iso(today());if(d.dia!==dia)d.id='';
+ if(!S.clients.length&&!d.dia&&(await driveLista()).length)throw new Error('ja tem backup');
+ if(d.id){try{await gF(`/upload/drive/v3/files/${d.id}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'text/plain'},body:c})}catch(e){if(!/ 404$/.test(e.message))throw e;d.id=''}}
+ if(!d.id){const b='iris'+Date.now(),body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:'iris-backup-'+dia+'.txt',mimeType:'text/plain'})}\r\n--${b}\r\nContent-Type: text/plain\r\n\r\n${c}\r\n--${b}--`;
+  d.id=(await(await gF('/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body})).json()).id;
+  try{for(const f of (await driveLista()).filter(f=>f.id!==d.id).slice(2))await gF('/drive/v3/files/'+f.id,{method:'DELETE'}).catch(()=>{})}catch(e){}}
+ Object.assign(d,{on:true,dia,em:new Date().toISOString(),n:S.clients.length,h:await resumo64(t)});S.drive=d;S.backupEm=iso(today());drvPede=false;save()}
+async function driveBaixa(){const l=await driveLista();
+ if(!l.length)return null;return {id:l[0].id,dia:(l[0].name.match(/\d{4}-\d\d-\d\d/)||[''])[0],t:await(await gF(`/drive/v3/files/${l[0].id}?alt=media`)).text()}}
+// Encolheu muito (ex.: dados apagados por engano)? Não salva por cima sozinho.
+const encolheu=()=>S.drive?.n>=5&&S.clients.length<S.drive.n*0.5;
+// Salva sozinho: ao abrir, 30 s depois de mexer em algo e ao sair do app. Sem login válido, mostra a faixa "Salvar" no Início.
+async function driveAuto(){if(!S.drive?.on||!S.bkpw||!navigator.onLine)return;
+ try{if(await resumo64(dados())===S.drive.h)return;if(encolheu()){drvPede=true;return}
+  if(!gOk()){const antes=drvPede;drvPede=Date.now()-new Date(S.drive.em)>6*36e5;if(drvPede&&!antes&&view==='home'&&!sh.open)render();return}
+  await driveSobe()}catch(e){}}
+const driveAgenda=()=>{clearTimeout(drvT);if(S.drive?.on)drvT=setTimeout(driveAuto,30000)};
+function driveJa(b){if(b)b.disabled=true;gEntra().then(driveSobe).then(()=>{toast('Guardado no Drive ☁️💙');render()}).catch(()=>{toast('Não deu para salvar no Drive agora');if(b)b.disabled=false})}
+// Primeiro uso: senha do app, digital e backup no Drive, em 3 passinhos. "É só uma vezinha." S.seg = já viu.
+let segDepois=null;
+async function seguranca(passo=1){
+ if(!S.seg){S.seg=1;save()}
+ if(passo===1&&S.pin)passo=2;
+ if(passo===2&&(S.bio||!S.pin||!await bioPode()))passo=3;
+ if(passo===3&&S.drive?.on)passo=4;
+ const selo='<span class="novo">🛟 É só uma vezinha</span>',pula=`<button class="big ghost" id="sgp">${passo===3?'Fazer depois':'Pular'}</button>`,
+  T={1:['🔒','Vamos proteger seus clientes?','É <b>só uma vezinha</b>: leva 1 minutinho e depois o Íris cuida de tudo sozinho. 💛<br><br><b>1. Senha do app</b>: para ninguém abrir o Íris se pegar seu celular.','<input class="field" id="sgi" type="password" inputmode="numeric" placeholder="Crie uma senha só de números (4 ou mais)" aria-label="Senha do app"><button class="big" id="sgo">Continuar</button>'],
+   2:['👆','Abrir com a digital?','<b>2. Digital</b>: em vez de digitar a senha, é só encostar o dedo. A senha continua valendo se precisar.','<button class="big" id="sgo">Usar minha digital</button>'],
+   3:['☁️','Cópia no seu Google Drive','<b>3. Backup</b>: o Íris guarda uma cópia protegida no seu Drive, sozinho, e mantém só as 3 mais recentes. Se perder o celular, seus clientes estão salvos.<br><br>Crie uma senha para o backup e <b>anote fora do celular</b>: num celular novo, é ela que abre a cópia.','<input class="field" id="sgi" type="text" autocomplete="off" placeholder="Senha do backup (8 ou mais)" aria-label="Senha do backup"><button class="big" id="sgo">Ligar backup no Drive</button><button class="big ghost" id="sgr">📲 Já uso o Íris: trazer meu backup</button>'],
+   4:['🎉','Prontinho!',`${S.pin?'🔒 Senha do app ligada<br>':''}${S.bio?'👆 Digital ligada<br>':''}${S.drive?.on?'☁️ Backup no Drive ligado<br>':''}<br>Pronto, não precisa fazer de novo. Tudo isso fica em <b>Ajustes</b>, se quiser mudar.`,`<button class="big" id="sgo">${segDepois?'Continuar':'Começar'}</button>`]}[passo];
+ open(`<div class="tour">${selo}<div class="tic">${T[0]}</div><h2>${T[1]}</h2><p>${T[2]}</p>${T[3]}${passo<4?pula:''}<p id="sge" role="alert"></p></div>`);
+ const e=t=>$('#sge').textContent=t,ok=$('#sgo');
+ if($('#sgr'))$('#sgr').onclick=ev=>{ev.stopPropagation();const v=$('#sgi').value.trim();if(!v)return e('Digite a senha do seu backup acima e toque de novo.');segDepois=null;sh.close();view='conf';render();$('#dpw').value=v;$('#drs').click()};
+ if($('#sgp'))$('#sgp').onclick=ev=>{ev.stopPropagation();seguranca(passo+1)};
+ ok.onclick=async ev=>{ev.stopPropagation();
+  if(passo===1){const v=$('#sgi').value.trim();if(!/^\d{4,}$/.test(v))return e('Use só números, 4 ou mais.');S.pin=await hpin(v);save();render();seguranca(2)}
+  else if(passo===2){try{await bioLiga();render()}catch(x){}seguranca(3)}
+  else if(passo===3){const v=$('#sgi').value.trim();if(v.length<8)return e('Use 8 ou mais letras ou números.');S.bkpw=v;save();ok.disabled=true;e('Abrindo o Google…');
+   try{await gEntra();await driveSobe();seguranca(4)}catch(x){ok.disabled=false;e(/ja tem backup/.test(x.message)?'Você já tem backup no Drive! Toque em "Já uso o Íris: trazer meu backup".':/sem internet/.test(x.message)?'Precisa de internet. Tente de novo ou toque em Fazer depois.':'Não deu certo. Tente de novo ou toque em Fazer depois.')}}
+  else{sh.close();render();const f=segDepois;segDepois=null;f&&f()}};
+}
+// Trava: a senha fica guardada embaralhada (S.pin = 'h:' + código); senha antiga em texto é convertida sozinha
+const hpin=async p=>'h:'+[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('iris-pin:'+p)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const pinOk=async p=>S.pin.startsWith('h:')?await hpin(p)===S.pin:p===S.pin;
+if(S.pin&&!S.pin.startsWith('h:'))hpin(S.pin).then(h=>{S.pin=h;save()});
+// Digital: usa a biometria do próprio celular (WebAuthn). Nada sai do aparelho; a senha numérica continua valendo.
+const bioPode=async()=>{try{return !!(await window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable?.())}catch(e){return false}};
+async function bioLiga(){const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Íris'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'Íris',displayName:'Íris'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});S.bio=b64(new Uint8Array(c.rawId));save()}
+const bioUsa=()=>navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:un(S.bio),transports:['internal']}],userVerification:'required',timeout:60000}}).then(Boolean,()=>false);
+let saiu=0,viuNovidade=false;
 function lock(){
- if(!S.pin)return;document.body.style.visibility='hidden';
- const d=document.createElement('dialog');d.style.visibility='visible';d.style.margin='auto';d.innerHTML='<h2>Íris trancada</h2><input class="field" type="password" inputmode="numeric" aria-label="Senha"><button class="big">Entrar</button>';
+ if(!S.pin||document.getElementById('trava'))return;document.body.style.visibility='hidden';
+ const d=document.createElement('dialog');d.id='trava';d.style.visibility='visible';d.style.margin='auto';d.innerHTML=`<h2>Íris trancada</h2>${S.bio?'<button class="big" data-bio>👆 Entrar com a digital</button>':''}<input class="field" type="password" inputmode="numeric" aria-label="Senha"><button class="big${S.bio?' ghost':''}" data-pin>Entrar com a senha</button><p role="alert"></p>`;
  document.documentElement.append(d);d.showModal();d.oncancel=e=>e.preventDefault();
- const go=()=>{if(d.querySelector('input').value===S.pin){d.remove();document.body.style.visibility=''}else d.querySelector('input').value=''};
- d.querySelector('button').onclick=e=>{e.stopPropagation();go()};d.onclose=()=>{if(d.isConnected)d.showModal()};
+ const abre=()=>{d.remove();document.body.style.visibility='';if(!viuNovidade)novidades()};
+ const go=async()=>{const i=d.querySelector('input');if(await pinOk(i.value))abre();else{i.value='';d.querySelector('p').textContent='Senha errada. Tente de novo.'}};
+ const bio=async()=>{if(await bioUsa())abre()};d.bio=bio;
+ d.querySelector('[data-pin]').onclick=e=>{e.stopPropagation();go()};d.querySelector('input').onkeydown=e=>{if(e.key==='Enter')go()};
+ if(S.bio){d.querySelector('[data-bio]').onclick=e=>{e.stopPropagation();bio()};if(!document.hidden)setTimeout(bio,350)}
+ d.onclose=()=>{if(d.isConnected)d.showModal()};
 }
 const phone=v=>{let t=String(v||'').replace(/\D/g,'').replace(/^0+/,'');if(t.length===10||t.length===11)t='55'+t;return /^55\d{10,11}$/.test(t)?t:''};
 const qp=v=>{try{return decodeURIComponent(v.replace(/%/g,'%25').replace(/=([0-9A-F]{2})/gi,'%$1'))}catch(e){return v}};
@@ -627,7 +731,11 @@ document.addEventListener('click',e=>{
  else if(d.step)tour(+d.step);
  else if('meta' in d)metaView();
  else if(d.fd){setM(mesK(),m=>{const i=m.folgas.indexOf(d.fd);i<0?m.folgas.push(d.fd):m.folgas.splice(i,1)});metaView();render()}
- else if(d.xd){setM(mesK(),m=>m.extra.splice(+d.xd,1));metaView();render()}
+ else if(d.xd){const k=mesK(),i=+d.xd;let x;setM(k,m=>x=m.extra.splice(i,1)[0]);metaView();render();desfaz('Lançamento apagado',()=>{setM(k,m=>m.extra.splice(i,0,x));if(sh.open)metaView();render()})}
+ else if(b.id==='lk')lock();
+ else if('drv' in d)driveJa(b);
+ else if('seg' in d){gsi().catch(()=>{});seguranca()}
+ else if(b.id==='olho'){priv=!priv;sessionStorage.setItem('iris-priv',priv?'1':'');render();if(sh.open&&$('#mv'))metaView()}
  else if('cmd' in d)cmd();
  else if('inst' in d&&instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;render()})}
  else if('reload' in d)location.reload();
@@ -636,7 +744,7 @@ document.addEventListener('click',e=>{
  else if('nlig' in d)ligar().then(t=>$('#tst').textContent=t);
  else if('dia' in d){const i=+d.dia,l=S.notif.dias;l.includes(i)?l.splice(l.indexOf(i),1):l.push(i);b.classList.toggle('on');save()}
  else if(d.ent){const [id,i]=d.ent.split(':');get(id).compras[+i].entregue=true;save();card(id);render();toast('Mais um sorriso entregue! 👓💛')}
- else if(d.tgo){sh.close();if(d.tgo!=='sale'&&d.tgo!=='fim')view='list';render();({sale,book,imp}[d.tgo]||(()=>{}))()}
+ else if(d.tgo){sh.close();if(d.tgo!=='sale'&&d.tgo!=='fim')view='list';render();const f={sale,book,imp}[d.tgo]||(()=>{});if(!S.seg){segDepois=f;gsi().catch(()=>{});seguranca()}else f()}
  else if(b.id==='add')quick();
  else if(d.q){({sale,imp,task,valor:()=>{metaView();const x=$('#xf [name=valor]');x.scrollIntoView({block:'center'});x.focus()}})[d.q]()}
  else if(b.id==='theme'){S.dark=!S.dark;save();render()}
@@ -651,17 +759,22 @@ document.addEventListener('click',e=>{
  else if(d.brand)$('#marca').value=d.brand;
  else if(d.go){const s=$('#s-'+d.go);document.querySelectorAll('.stat').forEach(x=>x.classList.toggle('on',x===b));s&&s.scrollIntoView({behavior:'smooth'})}
 });
+function novidades(){viuNovidade=true;if(!S.tour)tour(0,TOUR);else{const n=TOUR.filter(s=>s[3]>S.tour);if(S.cmdV&&S.cmdV<CMDV&&!n.includes(CHAT))n.push(CMDNOVO);n.length&&tour(0,n)}}
 render();lock();
 if(inst()&&!S.instalado){S.instalado=1;save()}
 const QS=new URLSearchParams(location.search),shared=['title','text','url'].map(k=>QS.get(k)).filter(Boolean).join('\n');
-if(shared){history.replaceState(null,'',location.pathname);view='list';render();imp(shared)}
-else if(!S.pin){if(!S.tour)tour(0,TOUR);else{const n=TOUR.filter(s=>s[3]>S.tour);if(S.cmdV&&S.cmdV<CMDV&&!n.includes(CHAT))n.push(CMDNOVO);n.length&&tour(0,n)}}
-agenda();sinc();
+if(shared){viuNovidade=true;history.replaceState(null,'',location.pathname);view='list';render();imp(shared)}
+else if(!S.pin)novidades();
+agenda();sinc();if(S.drive?.on){gsi().catch(()=>{});setTimeout(driveAuto,4000)}
 // abriu o app depois do horário do aviso: não precisa avisar de novo hoje
 if(window.caches&&new Date().toTimeString().slice(0,5)>=S.notif.hora)caches.open('iris-notif').then(c=>c.put('ultimo.txt',new Response(iso(today())))).catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 navigator.storage?.persist?.();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)novaVersao();if(document.hidden&&S.pin&&!document.querySelector('html>dialog'))lock()});
+// Sai do app: tranca na hora (S.trava=0) ou só se ficar fora mais que S.trava minutos (ex.: mandar um WhatsApp não tranca)
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){if(gOk())driveAuto();if(S.pin){if(!S.trava)lock();else saiu=Date.now()}return}
+ novaVersao();if(S.pin&&saiu&&Date.now()-saiu>=S.trava*60000)lock();saiu=0;
+ const t=document.getElementById('trava');if(t&&S.bio)setTimeout(t.bio,350)});
 </script>
 </body>
 </html>
