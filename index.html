@@ -20,6 +20,29 @@ button,.btn{cursor:pointer;border:0;background:none;text-decoration:none}
 .flake{position:fixed;top:-20px;pointer-events:none;opacity:.45;text-shadow:0 0 3px #5b8fd0;animation:fall linear infinite;z-index:5}
 @keyframes fall{to{transform:translateY(110vh) rotate(220deg)}}
 @media (prefers-reduced-motion:reduce){.flake{display:none}}
+/* Abertura com o tema da época (uns 2 s; um toque pula) */
+#abre{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;color:#fff;background:radial-gradient(90% 60% at 50% 38%,#ffffff2e,transparent 70%),linear-gradient(160deg,var(--a),var(--b));transition:opacity .45s}
+#abre.sai{opacity:0}
+#abre .eu{position:relative;height:min(40vh,300px);animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
+#abre .eu img{height:100%;filter:drop-shadow(0 10px 22px #0005)}
+#abre .gorro{position:absolute;left:15%;top:-17%;width:66%;aspect-ratio:40/32;transform:rotate(-13deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M5 26Q10 6 26 5Q36 5 36 18Q31 11 27 12Q30 20 33 26Z' fill='%23d62839'/%3E%3Crect x='2' y='23' width='34' height='8' rx='4' fill='%23fff'/%3E%3Ccircle cx='36' cy='19' r='4' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 3px 4px #0004);animation:pop .6s .35s cubic-bezier(.3,1.6,.5,1) both}
+#abre h1{font:700 clamp(28px,8vw,40px)/1.1 'Barlow Semi Condensed',sans-serif;text-align:center;padding:0 20px;text-shadow:0 2px 10px #0004;animation:up .6s .3s both}
+#abre .pe{display:flex;gap:16px;font-size:clamp(44px,13vw,60px);margin-top:-26px}
+#abre .pe span{display:inline-block;animation:pula .9s cubic-bezier(.3,1.6,.5,1) both}
+#abre .pe span:nth-child(2){animation-delay:.12s}#abre .pe span:nth-child(3){animation-delay:.24s}
+#abre .ab-c{position:absolute;top:-40px;pointer-events:none;animation:fall linear both}
+#abre .ab-s{position:absolute;bottom:-60px;pointer-events:none;animation:sobe linear both}
+#abre svg.band{position:absolute;top:0;left:0;width:100%;height:150px;transform-origin:50% 0;animation:balanca 2.2s ease-in-out infinite alternate}
+#abre .brinde{animation:brinde .5s .7s ease-in-out 2 alternate both}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@keyframes pula{from{transform:translateY(40px) scale(.3);opacity:0}}
+@keyframes sobe{to{transform:translateY(-120vh) rotate(25deg)}}
+@keyframes balanca{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+@keyframes brinde{to{transform:rotate(-18deg) translateX(-6px)}}
+@media (prefers-reduced-motion:reduce){#abre *{animation:none!important}}
+/* Mensagem do Gustavo: aparece uma vez só, no primeiro uso */
+.carta{background:linear-gradient(#fffaf0,#fdf3dc);color:#3b2f1e;border-radius:22px;padding:24px 20px;margin-top:8px;box-shadow:0 8px 24px #0002;border:1.5px solid #F2C44399;animation:pop .6s cubic-bezier(.3,1.4,.5,1) both}
+.carta h2{font-size:30px;color:#173F7C;margin-bottom:12px}.carta p{margin:0 0 12px;font-size:16px;line-height:1.55}.carta .ass{text-align:right;font-style:italic;margin:18px 0 0}
 </style>
 </head>
 <body>
@@ -115,7 +138,7 @@ S.tasks=S.tasks||[];
 // Campos novos só são acrescentados, com padrão (premissa: nunca quebrar o que já está salvo)
 S.metas=S.metas||{};S.desde=S.desde||iso(today());S.comissao=S.comissao||0;S.modelos=S.modelos||{};S.renovar=!!S.renovar;S.ganho=S.ganho||{fixo:0,faixas:[],bonus:0};
 S.trava=S.trava??2;// minutos fora do app até trancar (0 = na hora). S.bio = id da digital (vazio = desligada)
-const APP_V=5,CMDV=3;// APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
+const APP_V=6,CMDV=3;// APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
 S.notif=S.notif||{on:false,hora:'14:00',dias:[1,2,3,4,5,6],tipos:{entrega:true,niver:true,tarefa:true,pos:true,ano:true,sumido:false}};
 const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 // Modo balcão: o olhinho do topo esconde os valores da meta (vale até fechar o app)
@@ -225,7 +248,7 @@ function render(){
   :`<p>Guarda uma cópia protegida com senha no seu Google Drive, sozinho. Só o Íris mexe nesse arquivo.</p><input class="field" id="dpw" type="text" autocomplete="off" placeholder="Crie a senha do backup (8 ou mais)" value="${esc(S.bkpw||'')}"><p class="demo" style="text-align:left">📝 Anote essa senha fora do celular. Num celular novo, é ela que abre o backup.</p><button class="big" id="don">Ligar backup no Drive</button><button class="big ghost" id="drs">Já tenho backup: restaurar do Drive</button>`}<p id="dst" class="demo" role="status"></p>
   <h2>Backup</h2><p>Guarde uma cópia dos seus clientes, por exemplo numa conversa só sua no WhatsApp.</p><p class="demo" style="text-align:left">🛟 Último backup: <b>${S.backupEm?br(S.backupEm):'nenhum ainda'}</b> · ${pl(S.clients.length,'cliente','clientes')} no celular</p>
   <input class="field" id="pw" type="password" placeholder="Senha do backup (não esqueça)" value="${esc(S.bkpw||'')}"><button class="big" id="exp">Copiar backup protegido</button><button class="big ghost" id="drv">📤 Enviar arquivo de backup</button><label for="bf" class="big ghost" style="cursor:pointer">📂 Escolher arquivo de backup</label><input id="bf" type="file" accept=".txt,text/plain" hidden><textarea class="field" id="bk" rows="5" placeholder="Para restaurar, cole o backup aqui"></textarea>
-  <button class="big ghost" id="imp">Restaurar o que colei</button><p id="st" class="demo" role="status"></p><div id="rcf"></div>${snapAntes()?`<button class="big ghost" id="undo">↩️ Desfazer a restauração de ${new Date(snapAntes().em).toLocaleDateString('pt-BR')}</button>`:''}<h2>Enfeites</h2><label for="tm">Tema da época (toque para espiar os outros)</label><select class="field" id="tm"><option value="auto">Automático pelo calendário</option><option value="nenhum">Sem tema</option>${Object.entries(TEMAS).map(([k,t])=>`<option value="${k}" ${S.tema===k?'selected':''}>${t[0]}</option>`).join('')}</select><h2>Trava do app</h2><p class="demo" style="text-align:left">${S.pin?'🔒 Trava ligada. Toque no cadeado lá em cima para trancar na hora.':'Trava desligada.'}</p><input class="field" id="pin" type="password" inputmode="numeric" placeholder="${S.pin?'Nova senha numérica (vazio desliga)':'Senha numérica'}"><button class="big ghost" id="sp">Salvar trava</button>
+  <button class="big ghost" id="imp">Restaurar o que colei</button><p id="st" class="demo" role="status"></p><div id="rcf"></div>${snapAntes()?`<button class="big ghost" id="undo">↩️ Desfazer a restauração de ${new Date(snapAntes().em).toLocaleDateString('pt-BR')}</button>`:''}<h2>Enfeites</h2><label for="tm">Tema da época (toque para espiar os outros)</label><select class="field" id="tm"><option value="auto">Automático pelo calendário</option><option value="nenhum">Sem tema</option>${Object.entries(TEMAS).map(([k,t])=>`<option value="${k}" ${S.tema===k?'selected':''}>${t[0]}</option>`).join('')}</select><button class="big ghost" data-abre>🎬 Ver a abertura</button><h2>Trava do app</h2><p class="demo" style="text-align:left">${S.pin?'🔒 Trava ligada. Toque no cadeado lá em cima para trancar na hora.':'Trava desligada.'}</p><input class="field" id="pin" type="password" inputmode="numeric" placeholder="${S.pin?'Nova senha numérica (vazio desliga)':'Senha numérica'}"><button class="big ghost" id="sp">Salvar trava</button>
   <label for="tt">Trancar quando sair do app</label><select class="field" id="tt">${[[0,'Na hora'],[2,'Depois de 2 minutos fora'],[5,'Depois de 5 minutos fora']].map(([v,t])=>`<option value="${v}" ${S.trava===v?'selected':''}>${t}</option>`).join('')}</select><div id="bio"></div><h2>🔔 Avisos</h2><label class="row"><input type="checkbox" id="non" ${S.notif.on?'checked':''}><span class="who"><b>Um resumo por dia</b><span>Só quando houver alguém para chamar</span></span></label>
   <label for="nh">A partir de que horas</label><input class="field" type="time" id="nh" value="${S.notif.hora}">
   <label>Em quais dias</label><div class="chips">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((x,i)=>`<button type="button" class="chip${S.notif.dias.includes(i)?' on':''}" data-dia="${i}">${x}</button>`).join('')}</div>
@@ -499,7 +522,7 @@ async function novaVersao(){try{const t=await(await fetch('./?v='+Date.now(),{ca
  if(m&&+m[1]>APP_V&&!$('.upd:not(.err)')){const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');d.innerHTML='<p>Nova versão do Íris pronta 💙</p><button data-reload>Atualizar</button>';document.body.append(d)}}catch(e){}}
 // Tutorial. Cada passo: [ícone, título, texto, versão em que entrou, botões extras].
 // Função nova = passo novo com a versão TV+1 e subir TV: quem já usa o app vê só a novidade.
-const TV=6;
+const TV=7;
 const TOUR=[
 ['👋','Bem-vinda ao Íris!','Aqui você guarda quem comprou com você, e o Íris lembra a hora certa de chamar cada pessoa: aniversário, óculos prontos, pós-venda, 1 ano dos óculos e quem sumiu.<br><br>Vamos ver por onde começar? Leva 1 minuto.',1],
 ['➕','Vendeu? Toque no +','O botão amarelo no meio do menu abre os atalhos. Em <b>Nova venda</b>: nome, WhatsApp, marca, número da OS, lente, valor e previsão de entrega.<br><br>A <b>receita</b> (o grau) é opcional e só fica guardada se a pessoa autorizar.',1],
@@ -515,6 +538,7 @@ const TOUR=[
 ['🔐','Trava mais esperta','Em <b>Ajustes → Trava do app</b>, escolha quando o Íris tranca: <b>na hora</b> ou depois de <b>2 ou 5 minutos fora</b>. Assim, mandar um WhatsApp não tranca o app.<br><br>Dá para <b>abrir com a digital</b>, e o <b>🔒 cadeado</b> lá em cima tranca na hora, se precisar deixar o celular no balcão.',6],
 ['☁️','Backup sozinho no Drive','Em <b>Ajustes → Backup automático no Drive</b>, crie uma senha e toque em <b>Ligar</b>. O Íris guarda uma cópia protegida no seu Google Drive sempre que você mexe em algo.<br><br>Às vezes ele pede um toque em <b>Salvar</b> no Início. Celular novo? Toque em <b>Restaurar do Drive</b> e use a mesma senha. <b>Anote essa senha fora do celular.</b>',6],
 ['🙈','Modo balcão','Vai mostrar a tela para alguém? Toque no <b>👁 olhinho</b> lá em cima e os valores da meta viram <b>R$ •••</b>. Toque de novo para ver.<br><br>E mais: se uma <b>OS já estiver cadastrada</b>, o Íris avisa antes de lançar de novo. Apagou um valor da meta sem querer? Toque em <b>Desfazer</b>. Restaurar um backup agora pede confirmação e também tem <b>Desfazer</b>.',6],
+['🎬','Abertura com festa','Agora o Íris abre com você enfeitada para a data: <b>gorrinho e presentes</b> no Natal, <b>champanhe</b> no Ano Novo, <b>bandeirinhas</b> no São João e muito mais.<br><br>Para espiar as outras, troque o tema em <b>Ajustes → Enfeites</b> e toque em <b>Ver a abertura</b>.',7,'<button class="big ghost" data-abre>Ver a abertura 🎬</button>'],
 ['💬','Todo dia, no Início','O Início mostra quem chamar hoje. Toque no botão ao lado do nome: o WhatsApp abre com uma mensagem pronta, você ajusta do seu jeito e envia.',1],
 ['💌','Mensagens do seu jeito','Em <b>Ajustes → Minhas mensagens</b>, salve até 3 versões para cada motivo (amiga, formal, curta). Na hora de enviar, é só tocar na versão.<br><br>Quem você já chamou hoje desce para o fim da lista, mais clarinho. Lá em Ajustes também dá para lembrar de <b>renovar o exame</b> no contato de 1 ano.',2],
 ['🔔','Um aviso por dia','O Íris pode te mandar <b>um resumo por dia, a partir das 14h</b>, de segunda a sábado, e só quando houver alguém para chamar: óculos prontos, aniversários, lembretes, pós-venda e 1 ano da compra.<br><br>Em <b>Ajustes → Avisos</b> você muda o horário, os dias e o que quer receber, ou desliga.',1,'<button class="big" data-nlig>Ligar os avisos</button><p class="demo" id="tst" role="status"></p>'],
@@ -703,7 +727,7 @@ function lock(){
  if(!S.pin||document.getElementById('trava'))return;document.body.style.visibility='hidden';
  const d=document.createElement('dialog');d.id='trava';d.style.visibility='visible';d.style.margin='auto';d.innerHTML=`<h2>Íris trancada</h2>${S.bio?'<button class="big" data-bio>👆 Entrar com a digital</button>':''}<input class="field" type="password" inputmode="numeric" aria-label="Senha"><button class="big${S.bio?' ghost':''}" data-pin>Entrar com a senha</button><p role="alert"></p>`;
  document.documentElement.append(d);d.showModal();d.oncancel=e=>e.preventDefault();
- const abre=()=>{d.remove();document.body.style.visibility='';if(!viuNovidade)novidades()};
+ const abre=()=>{d.remove();document.body.style.visibility='';if(!viuNovidade)boasVindas()};
  const go=async()=>{const i=d.querySelector('input');if(await pinOk(i.value))abre();else{i.value='';d.querySelector('p').textContent='Senha errada. Tente de novo.'}};
  const bio=async()=>{if(await bioUsa())abre()};d.bio=bio;
  d.querySelector('[data-pin]').onclick=e=>{e.stopPropagation();go()};d.querySelector('input').onkeydown=e=>{if(e.key==='Enter')go()};
@@ -734,6 +758,7 @@ document.addEventListener('click',e=>{
  else if(d.xd){const k=mesK(),i=+d.xd;let x;setM(k,m=>x=m.extra.splice(i,1)[0]);metaView();render();desfaz('Lançamento apagado',()=>{setM(k,m=>m.extra.splice(i,0,x));if(sh.open)metaView();render()})}
  else if(b.id==='lk')lock();
  else if('drv' in d)driveJa(b);
+ else if('abre' in d)abertura();
  else if('seg' in d){gsi().catch(()=>{});seguranca()}
  else if(b.id==='olho'){priv=!priv;sessionStorage.setItem('iris-priv',priv?'1':'');render();if(sh.open&&$('#mv'))metaView()}
  else if('cmd' in d)cmd();
@@ -759,12 +784,46 @@ document.addEventListener('click',e=>{
  else if(d.brand)$('#marca').value=d.brand;
  else if(d.go){const s=$('#s-'+d.go);document.querySelectorAll('.stat').forEach(x=>x.classList.toggle('on',x===b));s&&s.scrollIntoView({behavior:'smooth'})}
 });
+// Abertura com o tema da época: enfeite em volta do desenho da Tarci. Sem tema: saudação pela hora.
+// [mensagem, enfeites aos pés, partículas que caem, partículas que sobem, cores das partículas, extra (gorro/bandeirinhas)]
+const ABRE={natal:['Feliz Natal, Tarci!','🎁🎄🎁','❄','','#fff','gorro'],
+ anonovo:['Feliz Ano Novo, Tarci!','🍾🥂','✦★✨','','#f2d27a,#fff','brinde'],
+ carnaval:['É Carnaval, Tarci!','🎭🎉','●▲■','','#ffd23f,#ff4fa3,#3ddc97,#4cc9f0'],
+ mulher:['Feliz Dia da Mulher, Tarci!','🌷💐🌷','✿','','#ffc2d9,#fff'],
+ pascoa:['Feliz Páscoa, Tarci!','🐰🥚🍫','✿','','#fff,#c9b3ee'],
+ maes:['Dia das Mães chegando!','💐🌹🎁','♥','','#ffadc6,#fff'],
+ namorados:['Dia dos Namorados chegando!','💘🌹','','♥','#ff9ab5,#fff'],
+ sjoao:['Arraiá da Tarci!','🌽🔥🌽','','','','band'],
+ pais:['Dia dos Pais chegando!','👔🎁','★','','#9fc6dc,#fff'],
+ cliente:['Semana do Cliente!','🤝⭐','★✦','','#7fd6cc,#fff'],
+ criancas:['Feliz Dia das Crianças!','🎈🧸🎈','','🎈','']};
+function bandeirinhas(){const C=['#e63946','#f2c443','#2a9d8f','#4cc9f0','#f4a261','#9b5de5'];let h='';
+ [[18,40,11],[70,34,9]].forEach(([y0,sag,n],r)=>{h+=`<path d="M-10 ${y0} Q200 ${y0+sag*2} 410 ${y0}" stroke="#7a5230" stroke-width="2" fill="none"/>`;
+  for(let i=0;i<n;i++){const t=(i+.5)/n,x=-10+420*t,y=y0+sag*4*t*(1-t)*.98;h+=`<path d="M${x-13} ${y}L${x+13} ${y}L${x} ${y+30}Z" fill="${C[(i+r*3)%C.length]}"/>`}});
+ return `<svg class="band" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`}
+function abertura(fim,id=tema()){
+ const T=TEMAS[id],A=ABRE[id],h=new Date().getHours(),d=document.createElement('div');
+ const msg=A?A[0]:(h<12?'Bom dia, Tarci! ☀️':h<18?'Boa tarde, Tarci! 💛':'Boa noite, Tarci! 🌙');
+ d.id='abre';d.setAttribute('aria-hidden','true');d.style.setProperty('--a',T?T[3]:'#173F7C');d.style.setProperty('--b',T?T[4]:'#2a5cab');
+ const pe=[...(A?A[1]:'✨💙✨')].filter(c=>c.trim()&&c!=='\ufe0f');
+ let parts='';const cor=(A?.[4]||'#F2C443,#fff').split(','),cai=A?A[2]:'✦✨',sobe=A?.[3]||'';
+ for(let i=0;i<16;i++){const de=sobe?'s':'c',ch=[...(sobe||cai)];if(!ch.length)break;parts+=`<span class="ab-${de}" style="left:${(i*41)%96+2}%;font-size:${12+(i*7)%18}px;color:${cor[i%cor.length]};animation-duration:${1.6+(i%5)*.35}s;animation-delay:${(i%6)*.12}s">${ch[i%ch.length]}</span>`}
+ d.innerHTML=`${A?.[5]==='band'?bandeirinhas():''}${parts}<div class="eu"><img src="tarci.webp" alt="">${A?.[5]==='gorro'?'<i class="gorro"></i>':''}</div><div class="pe">${pe.map((c,i)=>`<span${A?.[5]==='brinde'&&i===1?' class="brinde"':''}>${c}</span>`).join('')}</div><h1>${msg}</h1>`;
+ document.body.append(d);let ok=false;
+ const sai=()=>{if(ok)return;ok=true;d.classList.add('sai');setTimeout(()=>d.remove(),450);fim&&fim()};
+ d.onclick=sai;setTimeout(sai,matchMedia('(prefers-reduced-motion: reduce)').matches?900:2100);
+}
+// Mensagem do Gustavo para a Tarci (texto dele). Aparece uma vez e nunca mais (S.carta).
+const CARTA=['O Íris foi feito com muito amor e atenção, pensando em você e na sua rotina.','Cada detalhe aqui nasceu das nossas conversas e de tudo o que eu fui absorvendo do que você sempre me contou — entre risos, desabafos e lágrimas.','Espero de verdade que ele te ajude a cuidar ainda melhor dos seus clientes e a deixar o seu dia mais leve. E, sempre que puder, me conta o que está funcionando e o que dá para melhorar, para a gente ir deixando o Íris cada vez mais com a sua cara — juntos.'];
+function boasVindas(){viuNovidade=true;if(S.carta)return novidades();S.carta=1;save();
+ open(`<div class="carta"><h2>Oi Amorzinho! 💙</h2>${CARTA.map(t=>`<p>${t}</p>`).join('')}<p class="ass">Com todo o meu amor,<br><b>Gustavo ✨</b></p></div><button class="big" id="cok" style="margin-top:16px">Começar 💙</button>`);
+ $('#cok').onclick=e=>{e.stopPropagation();sh.close();novidades()}}
 function novidades(){viuNovidade=true;if(!S.tour)tour(0,TOUR);else{const n=TOUR.filter(s=>s[3]>S.tour);if(S.cmdV&&S.cmdV<CMDV&&!n.includes(CHAT))n.push(CMDNOVO);n.length&&tour(0,n)}}
-render();lock();
+render();
 if(inst()&&!S.instalado){S.instalado=1;save()}
 const QS=new URLSearchParams(location.search),shared=['title','text','url'].map(k=>QS.get(k)).filter(Boolean).join('\n');
-if(shared){viuNovidade=true;history.replaceState(null,'',location.pathname);view='list';render();imp(shared)}
-else if(!S.pin)novidades();
+if(shared){lock();viuNovidade=true;history.replaceState(null,'',location.pathname);view='list';render();imp(shared)}
+else abertura(()=>{lock();if(!S.pin)boasVindas()});
 agenda();sinc();if(S.drive?.on){gsi().catch(()=>{});setTimeout(driveAuto,4000)}
 // abriu o app depois do horário do aviso: não precisa avisar de novo hoje
 if(window.caches&&new Date().toTimeString().slice(0,5)>=S.notif.hora)caches.open('iris-notif').then(c=>c.put('ultimo.txt',new Response(iso(today())))).catch(()=>{});
