@@ -141,7 +141,7 @@ S.tasks=S.tasks||[];
 // Campos novos só são acrescentados, com padrão (premissa: nunca quebrar o que já está salvo)
 S.metas=S.metas||{};S.desde=S.desde||iso(today());S.comissao=S.comissao||0;S.modelos=S.modelos||{};S.renovar=!!S.renovar;S.ganho=S.ganho||{fixo:0,faixas:[],bonus:0};
 S.trava=S.trava??2;// minutos fora do app até trancar (0 = na hora). S.bio = id da digital (vazio = desligada)
-const APP_V=11,CMDV=3,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
+const APP_V=12,CMDV=3,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
 // DRIVE=false esconde o backup automático no Google Drive (volta quando o Google Cloud estiver pronto)
 // APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
 S.notif=S.notif||{on:false,hora:'14:00',dias:[1,2,3,4,5,6],tipos:{entrega:true,niver:true,tarefa:true,pos:true,ano:true,sumido:false}};
@@ -250,7 +250,7 @@ function render(){
   $('#fl').onchange=e=>{filt=e.target.value;$('#rows').innerHTML=listRows()};
   $('#q').oninput=e=>{q=e.target.value;$('#rows').innerHTML=listRows()};
  }else{
-  v.innerHTML=`${!DRIVE?'':`<h2>☁️ Backup automático no Drive</h2>${S.drive?.on?`<p class="demo" style="text-align:left">✅ Ligado · último: <b>${new Date(S.drive.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</b>. O Íris guarda sozinho quando você mexe em algo. Às vezes pede um toque em <b>Salvar</b> no Início.</p><button class="big" id="dsv">Salvar no Drive agora</button><details><summary>Ver a senha do backup</summary><p><b>${esc(S.bkpw)}</b><br><span class="demo">Anote fora do celular: num celular novo, é ela que abre o backup.</span></p></details><button class="big ghost" id="drs">Restaurar do Drive</button><button class="big ghost" id="dof">Desligar o backup no Drive</button>`
+  v.innerHTML=`<h2>💬 Falar com o Gustavo</h2><p>Algo deu preguiça, travou ou podia ser mais fácil? Conta pra ele na hora.</p><button class="big" id="gus">💬 Mandar ideia pro Gustavo</button>${S.gus?'<button class="big ghost" id="gust">Trocar o número dele</button>':''}${!DRIVE?'':`<h2>☁️ Backup automático no Drive</h2>${S.drive?.on?`<p class="demo" style="text-align:left">✅ Ligado · último: <b>${new Date(S.drive.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</b>. O Íris guarda sozinho quando você mexe em algo. Às vezes pede um toque em <b>Salvar</b> no Início.</p><button class="big" id="dsv">Salvar no Drive agora</button><details><summary>Ver a senha do backup</summary><p><b>${esc(S.bkpw)}</b><br><span class="demo">Anote fora do celular: num celular novo, é ela que abre o backup.</span></p></details><button class="big ghost" id="drs">Restaurar do Drive</button><button class="big ghost" id="dof">Desligar o backup no Drive</button>`
   :`<p>Guarda uma cópia protegida com senha no seu Google Drive, sozinho. Só o Íris mexe nesse arquivo.</p><input class="field" id="dpw" type="text" autocomplete="off" placeholder="Crie a senha do backup (8 ou mais)" value="${esc(S.bkpw||'')}"><p class="demo" style="text-align:left">📝 Anote essa senha fora do celular. Num celular novo, é ela que abre o backup.</p><button class="big" id="don">Ligar backup no Drive</button><button class="big ghost" id="drs">Já tenho backup: restaurar do Drive</button>`}<p id="dst" class="demo" role="status"></p>`}
   <h2>Backup</h2><p>Guarde uma cópia dos seus clientes, por exemplo numa conversa só sua no WhatsApp.</p><p class="demo" style="text-align:left">🛟 Último backup: <b>${S.backupEm?br(S.backupEm):'nenhum ainda'}</b> · ${pl(S.clients.length,'cliente','clientes')} no celular</p>
   <input class="field" id="pw" type="password" placeholder="Senha do backup (não esqueça)" value="${esc(S.bkpw||'')}"><button class="big" id="exp">Copiar backup protegido</button><button class="big ghost" id="drv">📤 Enviar arquivo de backup</button><label for="bf" class="big ghost" style="cursor:pointer">📂 Escolher arquivo de backup</label><input id="bf" type="file" accept=".txt,text/plain" hidden><textarea class="field" id="bk" rows="5" placeholder="Para restaurar, cole o backup aqui"></textarea>
@@ -266,6 +266,8 @@ function render(){
   $('#nh').onchange=e=>{if(e.target.value){S.notif.hora=e.target.value;save()}};
   document.querySelectorAll('[data-nt]').forEach(x=>x.onchange=()=>{S.notif.tipos[x.dataset.nt]=x.checked;save()});
   $('#nte').onclick=async()=>$('#nst').textContent=await testar();
+  $('#gus').onclick=()=>{if(!S.gus&&!gusNum())return;window.open(`https://wa.me/${S.gus}?text=${encodeURIComponent('Ideia pro Íris: ')}`,'_blank')};
+  if($('#gust'))$('#gust').onclick=()=>gusNum(true);
   const mm=()=>{const k=$('#mm').value,l=S.modelos[k]||[];$('#mmx').innerHTML=ESTILO.map((n,i)=>`<label>${n}<textarea class="field" rows="3" data-mi="${i}" placeholder="${esc(MSG[k]('{nome}'))}">${esc(l[i]||'')}</textarea></label>`).join('');
    $('#mmx').querySelectorAll('textarea').forEach(x=>x.oninput=()=>{const a=S.modelos[k]=S.modelos[k]||[];a[+x.dataset.mi]=x.value;for(let i=0;i<3;i++)a[i]=a[i]||'';save()})};
   $('#mm').onchange=mm;mm();
@@ -585,7 +587,9 @@ async function novaVersao(){try{const t=await(await fetch('./?v='+Date.now(),{ca
  if(m&&+m[1]>APP_V&&!$('.upd:not(.err)')){const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');d.innerHTML='<p>Nova versão do Íris pronta 💙</p><button data-reload>Atualizar</button>';document.body.append(d)}}catch(e){}}
 // Tutorial. Cada passo: [ícone, título, texto, versão em que entrou, botões extras].
 // Função nova = passo novo com a versão TV+1 e subir TV: quem já usa o app vê só a novidade.
-const TV=8;
+const TV=9;
+// número do Gustavo: só no celular (S.gus), nunca no código (repositório público)
+function gusNum(troca){const t=prompt('WhatsApp do Gustavo, com DDD:',S.gus||'');if(t==null)return false;let d=t.replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;if(d.length<12){toast('Número incompleto. Tente de novo com o DDD.');return false}S.gus=d;save();toast('Número guardado 💛');if(troca)render();return true}
 const TOUR=[
 ['👋','Bem-vinda ao Íris!','Aqui você guarda quem comprou com você, e o Íris lembra a hora certa de chamar cada pessoa: aniversário, óculos prontos, pós-venda, 1 ano dos óculos e quem sumiu.<br><br>Vamos ver por onde começar? Leva 1 minuto.',1],
 ['➕','Vendeu? Toque no +','O botão amarelo no meio do menu abre os atalhos. Em <b>Nova venda</b>: nome, WhatsApp, marca, número da OS, lente, valor e previsão de entrega.<br><br>A <b>receita</b> (o grau) é opcional e fica escondida: só aparece ao tocar em <b>Mostrar grau</b>.',1],
@@ -605,6 +609,7 @@ const TOUR=[
 ['💬','Todo dia, no Início','O Início mostra quem chamar hoje. Toque no botão ao lado do nome: o WhatsApp abre com uma mensagem pronta, você ajusta do seu jeito e envia.',1],
 ['💌','Mensagens do seu jeito','Em <b>Ajustes → Minhas mensagens</b>, salve até 3 versões para cada motivo (amiga, formal, curta). Na hora de enviar, é só tocar na versão.<br><br>Quem você já chamou hoje desce para o fim da lista, mais clarinho. Lá em Ajustes também dá para lembrar de <b>renovar o exame</b> no contato de 1 ano.',2],
 ['🔔','Um aviso por dia','O Íris pode te mandar <b>um resumo por dia, a partir das 14h</b>, de segunda a sábado, e só quando houver alguém para chamar: óculos prontos, aniversários, lembretes, pós-venda e 1 ano da compra.<br><br>Em <b>Ajustes → Avisos</b> você muda o horário, os dias e o que quer receber, ou desliga.',1,'<button class="big" data-nlig>Ligar os avisos</button><p class="demo" id="tst" role="status"></p>'],
+['💬','Fale com o Gustavo','Algo deu preguiça, travou ou podia ser mais fácil? Em <b>Ajustes</b>, toque em <b>Mandar ideia pro Gustavo</b>: o WhatsApp abre com ele e você conta na hora.<br><br>É assim que o Íris vai ficando do seu jeito. 💛',9],
 ['📋','Acompanhe cada pedido','Na ficha da cliente, toque em <b>📋 Pedido, garantia e fotos</b>: marque a <b>etapa</b> (Laboratório, Montagem, Pronto…), anote cada novidade com data e guarde <b>fotos</b> da OS, da receita ou da armação.<br><br>Deu problema? Abra uma <b>🛡️ garantia</b> e registre tudo com fotos. O que está parado aparece no Início em <b>Pedidos em andamento</b>.',8],
 [DRIVE||TRAVA?'🔒':'❓',DRIVE||TRAVA?'Guarde uma cópia':'Ficou alguma dúvida?',(DRIVE||TRAVA?'Os clientes ficam só neste celular. Por isso, logo depois deste tutorial, o Íris te ajuda a pôr <b>senha no app</b> e ligar o <b>backup no Drive</b>. É só uma vezinha!':'Pronto, agora é só usar! 💛<br><br>Se um dia quiser guardar uma cópia dos seus clientes, fica em <b>Ajustes → Backup</b>. Sem pressa: só se e quando você quiser.')+'<br><br>Para rever este tutorial, toque no <b>?</b> lá em cima.',1]].filter(s=>(TRAVA||s[0]!=='🔐')&&(DRIVE||s[0]!=='☁️'));
 let TL=TOUR;const CHAT=TOUR.find(s=>s[0]==='🤖'),CMDNOVO=['🤖','O comando do ChatGPT mudou','Para o Íris entender tudo certinho, comece um <b>chat novo</b> no ChatGPT, cole o comando novo e fixe esse chat no lugar do antigo.',0,CMDBTN];
