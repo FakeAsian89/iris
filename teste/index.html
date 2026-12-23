@@ -234,11 +234,12 @@ function calendar(y){
 // Só dois jeitos: tema da época (automático) ou sem tema. Tema fixo escolhido em versão antiga vale como automático (surpresa sempre).
 function epoca(){const t=today();if(NIVER&&iso(t).slice(5)===NIVER)return ['niver',t,t];return calendar(t.getFullYear()).find(x=>t>=x[1]&&t<=x[2])}
 const tema=()=>S.tema==='nenhum'?'':epoca()?.[0]||'';
-// Imagem de abertura (abre/*.webp): as que dizem "Feliz dia..." só na última semana; antes disso, a abertura desenhada diz "chegando".
+// Imagem de abertura (abre/*.webp): as que dizem "Feliz dia..." só na última semana; antes disso, a imagem sem tema diz "chegando".
 const SPL_TUDO=['natal','anonovo','sjoao','black','cliente','niver'],SPL_ANO=[2027];// a de Ano Novo tem o ano escrito: cada ano precisa da sua
-function splash(){const e=tema()&&epoca();if(!e)return '';const [id,,fim]=e,t=today();
- if(id==='anonovo'){const a=t.getFullYear()+(t.getMonth()===11);return SPL_ANO.includes(a)?'abre/anonovo-'+a+'.webp':''}
- return SPL_TUDO.includes(id)||fim-t<6.5*DAY?'abre/'+id+'.webp':''}
+const SPL0='abre/normal.webp';// dias sem tema e épocas ainda "chegando"
+function splash(){const e=tema()&&epoca();if(!e)return SPL0;const [id,,fim]=e,t=today();
+ if(id==='anonovo'){const a=t.getFullYear()+(t.getMonth()===11);return SPL_ANO.includes(a)?'abre/anonovo-'+a+'.webp':SPL0}
+ return SPL_TUDO.includes(id)||fim-t<6.5*DAY?'abre/'+id+'.webp':SPL0}
 let shown;
 function season(){
  const id=tema(),root=document.documentElement,T=TEMAS[id];
@@ -1191,7 +1192,7 @@ document.addEventListener('click',e=>{
  else if(d.sale)sale(d.sale);
  else if(d.go){const s=$('#s-'+d.go);document.querySelectorAll('.stat').forEach(x=>x.classList.toggle('on',x===b));s&&s.scrollIntoView({behavior:'smooth'})}
 });
-// Abertura: imagem da época em tela cheia; sem imagem (ou se ela não carregar), o olhinho com enfeites. SURPRESA: não citar em lugar nenhum do app.
+// Abertura: imagem em tela cheia (da época ou a sem tema, com a frase por cima). Se não carregar, o olhinho desenhado. SURPRESA: não citar em lugar nenhum do app.
 // [mensagem antes da semana do dia, enfeites, partículas que caem, partículas que sobem, cores das partículas]
 const ABRE={natal:['Feliz Natal, Tarci!','🎁🎄🎁','❄','','#fff'],
  anonovo:['Feliz Ano Novo, Tarci!','🍾🥂','✦★✨','','#f2d27a,#fff'],
@@ -1210,15 +1211,16 @@ function abertura(fim,id=tema(),img=splash()){
  const T=TEMAS[id],A=ABRE[id],h=new Date().getHours(),d=document.createElement('div'),calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
  d.id='abre';d.setAttribute('aria-hidden','true');d.style.setProperty('--a',T?T[3]:'#173F7C');d.style.setProperty('--b',T?T[4]:'#2a5cab');
  let ok=false;const sai=()=>{if(ok)return;ok=true;d.classList.add('sai');setTimeout(()=>d.remove(),450);fim&&fim()};
- const desenho=()=>{const msg=A?(img&&/chegando/.test(A[0])?'Feliz '+T[0]+', Tarci!':A[0]):(h<12?'Bom dia, Tarci! ☀️':h<18?'Boa tarde, Tarci! 💛':'Boa noite, Tarci! 🌙');
+ const msg=A?(img!==SPL0&&/chegando/.test(A[0])?'Feliz '+T[0]+', Tarci!':A[0]):(h<12?'Bom dia, Tarci! ☀️':h<18?'Boa tarde, Tarci! 💛':'Boa noite, Tarci! 🌙');
+ const desenho=()=>{
   const pe=[...(A?A[1]:'✨💙✨')].filter(c=>c.trim()&&c!=='\ufe0f');
   let parts='';const cor=(A?.[4]||'#F2C443,#fff').split(','),cai=A?A[2]:'✦✨',sobe=A?.[3]||'';
   for(let i=0;i<16;i++){const de=sobe?'s':'c',ch=[...(sobe||cai)];if(!ch.length)break;parts+=`<span class="ab-${de}" style="left:${(i*41)%96+2}%;font-size:${12+(i*7)%18}px;color:${cor[i%cor.length]};animation-duration:${1.6+(i%5)*.35}s;animation-delay:${(i%6)*.12}s">${ch[i%ch.length]}</span>`}
   d.className='';d.innerHTML=`${parts}<div class="eu"><div class="iris"></div></div><div class="pe">${pe.map(c=>`<span>${c}</span>`).join('')}</div><h1>${msg}</h1>`;setTimeout(sai,calmo?900:2100)};
  d.onclick=sai;document.body.append(d);
- if(!img)return desenho();
  const i=new Image();i.alt='';i.src=img;d.className='img';d.append(i);
- Promise.race([i.decode(),new Promise((_,x)=>setTimeout(x,1800))]).then(()=>{if(ok)return;d.classList.add('ok');if(id==='natal')d.insertAdjacentHTML('beforeend','<div class="fel">✨ Feliz Natal, Tarci! 🎄</div>');setTimeout(sai,calmo?1500:2800)}).catch(()=>ok||desenho());
+ Promise.race([i.decode(),new Promise((_,x)=>setTimeout(x,1800))]).then(()=>{if(ok)return;d.classList.add('ok');if(id==='natal'||img===SPL0)d.insertAdjacentHTML('beforeend',`<div class="fel">${msg}${T?' '+T[2]:''}</div>`);// as outras já têm a frase na imagem
+  setTimeout(sai,calmo?1500:2800)}).catch(()=>ok||desenho());
 }
 // Baixa antes a imagem da próxima época (até 3 dias), para abrir na hora e sem internet
 function splashAntes(){const l=new Set();try{for(let k=0;k<4;k++){SHIFT=k;const f=splash();f&&l.add(f)}}finally{SHIFT=0}l.forEach(f=>fetch(f).catch(()=>{}))}
@@ -1238,7 +1240,7 @@ if(inst()&&!S.instalado){S.instalado=1;save()}
 const QS=new URLSearchParams(location.search),shared=['title','text','url'].map(k=>QS.get(k)).filter(Boolean).join('\n');
 if(shared){lock();viuNovidade=true;history.replaceState(null,'',location.pathname);view='list';render();uso('imp');imp(shared)}
 else{const esp=/\/teste\/|localhost/.test(location.href)&&QS.get('abre');// só no endereço de teste: ?abre=todas ou ?abre=natal
- if(esp){const l=Object.keys(ABRE).filter(k=>esp==='todas'||k===esp),vai=()=>{const k=l.shift();k&&abertura(vai,k,'abre/'+(k==='anonovo'?'anonovo-2027':k)+'.webp')};vai()}
+ if(esp){const l=['normal',...Object.keys(ABRE)].filter(k=>esp==='todas'||k===esp),vai=()=>{const k=l.shift();k&&abertura(vai,k==='normal'?'':k,'abre/'+(k==='anonovo'?'anonovo-2027':k)+'.webp')};vai()}
  else abertura(()=>{lock();if(!TRAVA||!S.pin)boasVindas()})}
 setTimeout(splashAntes,8000);
 usoAbriu();agenda();sinc();if(DRIVE&&S.drive?.on){gsi().catch(()=>{});setTimeout(driveAuto,4000)}
