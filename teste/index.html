@@ -223,7 +223,7 @@ cliente:['Dia do Cliente',['★','✦'],'🤝','#0f5e5a','#173F7C','#7fd6cc','#e
 criancas:['Dia das Crianças',['●','★','♥'],'🎈','#1565c0','#e0602a','#9cc8ff','#e7f1fc'],
 black:['Black Friday',['✦'],'⚡','#0b0b0f','#a8430f','#ffb37a','#f3ece6'],
 niver:['Aniversário',['🎈','✦','♥'],'🎂','#173F7C','#c2477f','#ffb3d1','#fbe9f1']};
-const NIVER='';// aniversário dela, 'MM-DD' (só dia e mês). Vazio = desligado
+const NIVER='10-01';// 'MM-DD', só dia e mês (autorizado pelo Gustavo)
 function calendar(y){
  const D=(m,d)=>new Date(y,m-1,d,12),add=(d,n)=>new Date(y,d.getMonth(),d.getDate()+n,12);
  const sunday2=m=>D(m,1+(7-D(m,1).getDay())%7+7);
