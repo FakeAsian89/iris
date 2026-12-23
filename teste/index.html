@@ -96,6 +96,7 @@ dialog.cen{margin:auto;width:calc(100% - 24px);max-width:440px;border-radius:28p
 .nvl{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}.nvl li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 12px;font-size:14px;line-height:1.35}.nvl i{font-style:normal;font-size:22px;line-height:1.1}
 dialog::backdrop{background:#0008}
 .cf{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px;margin:0 0 10px}.cf>summary{padding:14px 0;font-weight:700;margin:0}.cf[open]{padding-bottom:12px}.cf .gbox{border:0;padding:0;margin:0}
+.pnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0}.pnav h3{margin:0;text-align:center}.pnav .ic:disabled{opacity:.3}
 .lk{background:none;padding:8px 4px;color:var(--soft);text-decoration:underline;font-size:13px}
 #dedo{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:none;overflow:hidden;pointer-events:none}#dedo b{position:absolute;display:grid;place-items:center;border-radius:50%;background:#F2C443;color:#173F7C;font-size:18px;box-shadow:0 0 0 5px #F2C44366}#dedo i{position:absolute;font-style:normal;font-size:40px;line-height:1;animation:dedo .8s ease-in-out infinite alternate}@keyframes dedo{to{transform:translateY(10px)}}
 .x{float:right}.tour{clear:both}
@@ -129,7 +130,7 @@ summary{cursor:pointer;padding:6px 0;color:var(--main)}
 html:not([data-t=dark]):not([data-tema=""]) .hero{background:radial-gradient(120% 90% at 100% 0,#F2C44340,transparent 55%),linear-gradient(135deg,color-mix(in srgb,var(--h1) 80%,#fff),color-mix(in srgb,var(--h2) 76%,#fff))}
 .cal button.hoje{box-shadow:0 0 0 2px var(--gold)}
 input[type=range]{width:100%;accent-color:var(--gold);margin:8px 0}
-.aviso{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:10px 12px;margin:12px 0 0;font-size:14px}.aviso p{flex:1}.aviso .wa{margin:0}
+.aviso{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:10px 12px;margin:12px 0 0;font-size:14px}.aviso p{flex:1}.fech{flex-direction:column;align-items:stretch}.fech div{display:flex;flex-wrap:wrap;gap:8px}.aviso .wa{margin:0}
 .upd{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:min(448px,calc(100% - 24px));z-index:20;display:flex;gap:10px;align-items:center;background:var(--main);color:var(--on);border-radius:18px;padding:10px 12px;box-shadow:0 8px 24px #0004}.upd:not(.err){top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 48px));flex-direction:column;text-align:center;padding:24px 20px 12px;border-radius:28px;font-size:17px;box-shadow:0 8px 40px #0008}.upd:not(.err) .lk{background:none;color:var(--on)}.upd p{flex:1}.upd button{background:var(--gold);color:#101826;border-radius:99px;padding:10px 14px;font-weight:700}
 .dots{display:flex;gap:6px;justify-content:center;margin:16px 0 8px}.dots i{width:8px;height:8px;border-radius:99px;background:var(--line);transition:.25s}.dots i.on{width:22px;background:var(--gold)}
 </style>
@@ -275,7 +276,7 @@ function render(){
   <details class="cf" data-cf="av" ${confAb==='av'?'open':''}><summary>🔔 Avisos e mensagens</summary><label class="row"><input type="checkbox" id="non" ${S.notif.on?'checked':''}><span class="who"><b>Um resumo por dia</b><span>Só quando houver alguém para chamar</span></span></label>
   <label for="nh">A partir de que horas</label><input class="field" type="time" id="nh" value="${S.notif.hora}">
   <label>Em quais dias</label><div class="chips">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((x,i)=>`<button type="button" class="chip${S.notif.dias.includes(i)?' on':''}" data-dia="${i}">${x}</button>`).join('')}</div>
-  <label>O que avisar</label>${Object.entries(NTIPO).map(([k,t])=>`<label class="row"><input type="checkbox" data-nt="${k}" ${S.notif.tipos[k]?'checked':''}><span class="who">${t}</span></label>`).join('')}
+  <label>O que avisar</label>${Object.entries(NTIPO).map(([k,t])=>`<label class="row"><input type="checkbox" data-nt="${k}" ${S.notif.tipos[k]??(k==='rel')?'checked':''}><span class="who">${t}</span></label>`).join('')}
   <button class="big ghost" id="nte">Testar aviso agora</button><p id="nst" class="demo" role="status">O aviso chega a partir do horário escolhido, quando o celular acordar o app (até as 21h).</p>
   <h2>💌 Minhas mensagens</h2><p class="demo" style="text-align:left">Até 3 versões por motivo. Escreva {nome} onde entra o nome da pessoa. Vazio = mensagem padrão.</p><label for="mm">Motivo</label><select class="field" id="mm">${Object.entries(MOT).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select><div id="mmx"></div>
   <label class="row"><input type="checkbox" id="rnv" ${S.renovar?'checked':''}><span class="who"><b>Lembrar de renovar o exame</b><span>No contato de 1 ano, sugerir renovar a receita</span></span></label></details>
@@ -540,7 +541,7 @@ Grau: (tudo em uma linha, ex.: OD -1,25 -0,50 x180 | OE -1,00 -0,25 x10 | Adiç�
 Regras:
 - Mais de uma venda ou cliente na foto: repita os campos para cada um, separando com uma linha só com ---.
 - Deixe vazio o que não aparecer ou não der para ler. Não invente nada.
-- Ignore CPF, RG e endereço.
+- Ignore CPF, RG, endereço e tudo o que não tiver campo acima. Não comente nem repita esses dados.
 - Datas sempre dd/mm/aaaa. Se o ano não aparecer, use o ano atual.
 - Se ainda não houver foto, responda só: "Pode mandar as fotos 📸". Vale também para as próximas fotos deste chat.`;
 const K={nome:'nome',telefone:'tel',whatsapp:'tel',celular:'tel',aniversario:'niver',data:'data',os:'os',marca:'marca',modelo:'modelo',lente:'lente','tipo de lente':'lt','marca da lente':'lm',indice:'mt',material:'mt',adicionais:'la',valor:'valor',itens:'itens',entrega:'entrega','previsao de entrega':'entrega',grau:'grau',receita:'grau'};
@@ -557,7 +558,7 @@ let osF=[];
 function osFoto(){osF=[];open(`<h2>📸 Foto da OS</h2><p>Tire a foto e o Íris manda para o ChatGPT ler. Pode mandar <b>várias OS de uma vez</b>.</p>
  <div class="fotos" id="osp"></div>
  <button type="button" class="big" data-osf="cam">📷 Tirar foto</button><button type="button" class="big ghost" data-osf="gal">🖼️ Escolher da galeria</button>
- <button type="button" class="big" data-osf="vai" hidden>✨ Mandar para o ChatGPT</button><p id="ose" role="status" class="demo" style="text-align:left">Se tiver grau, tape nome, CPF e telefone antes da foto.</p>
+ <button type="button" class="big" data-osf="vai" hidden>✨ Mandar para o ChatGPT</button><p id="ose" role="status" class="demo" style="text-align:left"></p>
  <details><summary>Não deu certo? Outro jeito</summary><p>Abre um <b>chat temporário</b> no ChatGPT, que não fica no histórico, já com o comando. Lá, anexe a foto e envie.</p><button type="button" class="big ghost" data-osf="tmp">Abrir chat temporário</button></details>
  <p style="text-align:center"><button type="button" class="lk" data-colar>Já tenho a resposta: colar</button></p>`)}
 const osCopia=async()=>{try{await navigator.clipboard.writeText(PROMPT);return true}catch(e){return false}};
@@ -577,7 +578,7 @@ function imp(pre){
  open(`<h2>${pre?'Confira a venda 💙':'Colar resposta'}</h2>${pre?'<p>Veja se o ChatGPT leu tudo certinho. Só entra no Íris quando você tocar em <b>Salvar</b>.</p>':'<p>No ChatGPT, copie a resposta e toque no botão.</p><button class="big" id="pg">📋 Colar resposta</button>'}
  <div id="pv" role="status"></div>
  <details id="cdt"${pre?'':' open'}><summary>✏️ Corrigir o texto ou escolher a cliente</summary>
- <label for="cl">De quem é? (se o nome ficou tapado)</label><select class="field" id="cl"><option value="">Usar o nome do texto</option>${S.clients.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select>
+ <label for="cl">De quem é? (se faltou o nome)</label><select class="field" id="cl"><option value="">Usar o nome do texto</option>${S.clients.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select>
  <label for="tx">Resposta do ChatGPT</label><textarea class="field" id="tx" rows="9"></textarea><button class="big ghost" id="rv">Conferir</button></details>`);
  $('#tx').oninput=$('#cl').onchange=()=>$('#pv').innerHTML='';
  $('#rv').onclick=()=>{
@@ -699,9 +700,16 @@ function metaView(){
 }
 // 📈 Meu desempenho: tudo calculado na hora, a partir das compras e dos lançamentos. Nada é salvo.
 // Período em andamento compara com o MESMO TRECHO do anterior (ex.: 1 a 23/dez com 1 a 23/nov), senão o atual sempre pareceria pior.
-const PER={mes:['Mês',1],tri:['Trimestre',3],sem:['Semestre',6],ano:['Ano',12]};let desP='mes';
-function periodo(p){
- const n=PER[p][1],t=today(),y=t.getFullYear(),i=Math.floor(t.getMonth()/n),m0=i*n,D=(m,d)=>new Date(y,m,d,12),fim=D(m0+n,0),antFim=D(m0,0);
+const PER={mes:['Mês',1],tri:['Trimestre',3],sem:['Semestre',6],ano:['Ano',12]};let desP='mes',desOff=0;// desOff = quantos períodos para trás (0 = o atual)
+// 📄 Relatório pronto: do dia 1 ao 15, os períodos que fecharam no mês passado, têm venda e ela ainda não abriu (S.relV = {período: fim já visto})
+function relProntos(){const t=today();if(t.getDate()>15)return [];const f=iso(new Date(t.getFullYear(),t.getMonth(),0,12));return Object.keys(PER).map(k=>[k,periodo(k,1)]).filter(([k,P])=>P.ate===f&&S.relV?.[k]!==f&&desemp(P.de,P.ate).n)}
+const relNome=(k,P)=>k==='mes'?parse(P.de).toLocaleDateString('pt-BR',{month:'long'}):k==='ano'?'ano de '+P.nome:P.nome.replace(/ de \d+$/,'');
+// 💛 Fim do mês: no último dia do mês em que os avisos funcionam (domingo fica para o sábado) até o dia 31. S.fechoOk = mês que ela já conferiu
+function fimMes(){const t=today(),d=new Date(t.getFullYear(),t.getMonth()+1,0,12),D=S.notif.dias.length?S.notif.dias:[0,1,2,3,4,5,6];while(!D.includes(d.getDay()))d.setDate(d.getDate()-1);
+ return iso(t)>=iso(d)&&S.clients.length&&S.fechoOk!==mesK()?iso(t)===iso(d)?2:1:0}// 2 = dia do aviso no celular
+const FECHO='Já preencheu todas as suas vendas no Íris? Seu relatório mensal está te esperando...';
+function periodo(p,back=0){
+ const n=PER[p][1],t0=today(),t=back?new Date(t0.getFullYear(),(Math.floor(t0.getMonth()/n)-back+1)*n,0,12):t0,y=t.getFullYear(),i=Math.floor(t.getMonth()/n),m0=i*n,D=(m,d)=>new Date(y,m,d,12),fim=D(m0+n,0),antFim=D(m0,0);
  const ma=t.getMonth()-n,corte=iso(t)===iso(fim)?antFim:D(ma,Math.min(t.getDate(),D(ma+1,0).getDate()));
  const nome=p==='mes'?t.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}):p==='ano'?String(y):`${i+1}º ${PER[p][0].toLowerCase()} de ${y}`;
  return {nome,de:iso(D(m0,1)),ate:iso(fim),aDe:iso(D(m0-n,1)),aAte:iso(corte),aFim:iso(antFim),n};
@@ -796,7 +804,8 @@ function relPdf(P,a,b,cv){
  return new File([d.blob()],`iris-desempenho-${nk(P.nome).replace(/[^a-z0-9]+/g,'-')}.pdf`,{type:'application/pdf'});
 }
 function desView(){
- const P=periodo(desP),a=desemp(P.de,P.ate),b=desemp(P.aDe,P.aAte),cv=a.total?curva(P,a,desemp(P.aDe,P.aFim)):null;
+ const P=periodo(desP,desOff),prim=S.clients.flatMap(c=>c.compras.map(p=>p.data)).filter(Boolean).sort()[0],a=desemp(P.de,P.ate),b=desemp(P.aDe,P.aAte),cv=a.total?curva(P,a,desemp(P.aDe,P.aFim)):null;
+ if(desOff===1&&S.relV?.[desP]!==P.ate){S.relV={...S.relV,[desP]:P.ate};save()}
  const dif=(x,y,din)=>{if(!b.n)return '';if(Math.abs(x-y)<.005)return 'igual ao anterior';
   const q=din?(y?Math.round(Math.abs(x-y)/y*100)+'%':''):Math.abs(x-y);return `<span class="pill" style="background:${x>y?'#23804e':'#c2452f'};font-size:12px;padding:1px 8px">${x>y?'▲':'▼'} ${q}</span> antes ${din?mv(y):y}`};
  const exp=t=>`<p class="exp">${t}</p>`;
@@ -810,7 +819,7 @@ function desView(){
  const falta='Marque na Nova venda para ver aqui.';
  open(`<h2>📈 Meu desempenho</h2>
  <div class="chips" role="group" aria-label="Período">${Object.entries(PER).map(([k,x])=>`<button type="button" class="chip${k===desP?' on':''}" data-dp="${k}" aria-pressed="${k===desP}">${x[0]}</button>`).join('')}</div>
- <h3>${P.nome[0].toUpperCase()+P.nome.slice(1)}</h3>
+ <div class="pnav"><button type="button" class="ic" data-dof="1" aria-label="Período anterior" ${prim&&prim<P.de?'':'disabled'}>‹</button><h3>${P.nome[0].toUpperCase()+P.nome.slice(1)}</h3><button type="button" class="ic" data-dof="-1" aria-label="Período seguinte" ${desOff?'':'disabled'}>›</button></div>
  ${exp(b.n?`Comparando com o período anterior: ${br(P.aDe)} a ${br(P.aAte)}.`:`Sem vendas registradas de ${br(P.aDe)} a ${br(P.aAte)} para comparar.`)}
  ${a.n?`<div class="kpi"><div style="grid-column:1/-1">💰 Total vendido<b>${mv(a.total)}</b>${dif(a.total,b.total,1)}${exp('Tudo o que você vendeu no período. A curva vai somando dia a dia: quanto mais sobe, mais você vendeu.')}</div></div>${recado}${cv?cv.html:''}
  <div class="kpi"><div>🛍️ Número de vendas<b>${a.n}</b>${dif(a.n,b.n)}${caiu(a.n,b.n,'Quantas vendas você fechou.','Tudo bem oscilar: uma mensagem para quem já gosta de você pode ajudar.')}</div><div>🎟️ Ticket médio<b>${a.comV?mv(a.ticket):'sem valor'}</b>${a.comV&&b.comV?dif(a.ticket,b.ticket,1):''}${caiu(a.comV&&b.comV?a.ticket:0,a.comV&&b.comV?b.ticket:0,'Quanto cada venda rende, em média.','Com jeitinho, mostre um antirreflexo ou filtro azul na próxima.')}</div></div>
@@ -835,14 +844,17 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(view==
 addEventListener('appinstalled',()=>{S.instalado=1;save();render();convite.x?.()});
 const inst=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function topo(){
- let h='';
+ let h='';const rp=relProntos();
+ if(fimMes())h+=`<div class="aviso fech"><p><b>Ei, gatinha 💛</b><br>${FECHO}</p><div><button class="wa" data-q="sale">Falta uma venda</button><button class="wa done" data-fecho>Já preenchi tudo</button></div></div>`;
+ if(rp.length)h+=`<div class="aviso fech"><p><b>📄 ${rp.length>1?'Seus relatórios estão prontos':'Seu relatório está pronto'}! 💛</b><br>É só tocar para ver, imprimir ou guardar.</p><div>${rp.map(([k,P])=>`<button class="wa" data-rel="${k}">${relNome(k,P)[0].toUpperCase()+relNome(k,P).slice(1)}</button>`).join('')}<button class="wa done" data-relx>Depois eu vejo</button></div></div>`;
+ const h0=h;
  if(!S.instalado&&!inst())h+=`<div class="aviso"><p>📲 <b>Instale o Íris</b> para abrir como app e receber os avisos.${instEv?'':' No Chrome: ⋮ → Instalar app.'}</p>${instEv?'<button class="wa" data-inst>Instalar</button>':''}</div>`;
  const b=days(S.backupEm||S.desde);
  if(DRIVE?!S.drive?.on:TRAVA&&!S.pin)h+=`<div class="aviso"><p>🛟 <b>Proteja seus clientes</b> com ${DRIVE?'senha e cópia no Drive':'uma senha no app'}. É só uma vezinha!</p><button class="wa" data-seg>Configurar</button></div>`;
  if(DRIVE&&S.drive?.on&&drvPede)h+=encolheu()?`<div class="aviso"><p>⚠️ O celular tem bem menos clientes (${S.clients.length}) que o backup do Drive (${S.drive.n}). Não salvei por cima. Se foi de propósito, salve em Ajustes.</p><button class="wa" data-v="conf">Ver</button></div>`:`<div class="aviso"><p>☁️ Tem novidade para guardar no Drive.</p><button class="wa" data-drv>Salvar</button></div>`;
  else if(!DRIVE&&S.clients.length>=10&&b>=15&&!(S.bkAdia&&days(S.bkAdia)<5))h+=`<div class="aviso"><p>🛟 ${S.backupEm?`Faz ${b} dias do último backup.`:'Que tal guardar uma cópia dos seus clientes?'} Se o celular quebrar, a cópia salva tudo.</p><button class="wa" data-v="conf">Fazer agora</button><button class="wa done" data-bkd>Depois</button></div>`;
  else if(DRIVE&&S.drive?.on&&S.clients.length&&b>20)h+=`<div class="aviso"><p>🛟 ${S.backupEm?`Faz ${b} dias do último backup.`:'Você ainda não fez nenhum backup.'}</p><button class="wa" data-v="conf">Fazer agora</button></div>`;
- if(!h&&usoHora())h=`<div class="aviso"><p>📊 Ajuda o Gustavo a melhorar o Íris? Manda o resumo de uso: só números, nada das suas clientes.</p><button class="wa" data-uso>Mandar</button><button class="wa done" data-usod>Agora não</button></div>`;
+ if(h===h0&&!h0&&usoHora())h=`<div class="aviso"><p>📊 Ajuda o Gustavo a melhorar o Íris? Manda o resumo de uso: só números, nada das suas clientes.</p><button class="wa" data-uso>Mandar</button><button class="wa done" data-usod>Agora não</button></div>`;
  return h;
 }
 let updX=false;// "Agora não": não insiste até abrir de novo
@@ -859,13 +871,13 @@ const TOUR=[
 ['⚡','O + ficou mais esperto','Toque no <b>+</b> amarelo e escolha: <b>Nova venda</b>, <b>Foto da OS</b>, <b>Lançar valor na meta</b> ou <b>Novo lembrete</b>.<br><br>No menu de baixo agora tem a <b>🎯 Meta</b>, sempre à mão.',4],
 ['📦','Óculos prontos','Preencha a <b>previsão de entrega</b> na venda. No dia, a pessoa aparece no Início em <b>Óculos prontos</b>, com o WhatsApp avisando que pode buscar.<br><br>Quando ela buscar, abra a ficha e toque em <b>Entregue</b>.',1],
 ['📒','Traga quem você já atende','Em <b>Clientes</b>, toque em <b>Trazer da agenda</b> e marque só quem é cliente. As compras você completa depois, na ficha de cada pessoa.',1],
-['📸','Foto da OS','Toque no <b>+</b> → <b>Foto da OS</b>, tire a foto e toque em <b>Mandar para o ChatGPT</b>. Na lista de apps, escolha o <b>ChatGPT</b> e envie.<br><br>O comando já vai junto. Se aparecer só a foto, segure o dedo na caixa de texto e toque em <b>Colar</b>.<br><br>Dá para mandar <b>várias OS de uma vez</b>, e não precisa mais de um chat só para o Íris.<br><br>Se tiver grau, tape nome, CPF e telefone. A foto não fica no Íris: para guardar, use <b>📷 Adicionar foto</b> na ficha.',13],
+['📸','Foto da OS','Toque no <b>+</b> → <b>Foto da OS</b>, tire a foto e toque em <b>Mandar para o ChatGPT</b>. Na lista de apps, escolha o <b>ChatGPT</b> e envie.<br><br>O comando já vai junto. Se aparecer só a foto, segure o dedo na caixa de texto e toque em <b>Colar</b>.<br><br>Dá para mandar <b>várias OS de uma vez</b>, e não precisa mais de um chat só para o Íris.',13],
 ['↩️','Trazer a resposta para o Íris','O ChatGPT respondeu? Tem dois jeitos de trazer:<br><br><b>Jeito 1: Compartilhar</b><br>1. Segure o dedo no texto da resposta e selecione tudo.<br>2. Toque em <b>Compartilhar</b> e escolha o <b>Íris</b>.<br><br><b>Jeito 2: Copiar e colar</b><br>1. Toque em <b>Copiar</b>, embaixo da resposta.<br>2. Volte ao Íris, toque no <b>+</b> → <b>Foto da OS</b> → <b>Já tenho a resposta</b>.<br>3. Toque em <b>📋 Colar resposta</b>.<br><br>Aí é só <b>conferir</b> e tocar em <b>Salvar</b>. 💛<br><br>Veio só um link? Use o jeito 2: compartilhar o link deixa a conversa pública.',13],
 ['✍️','Prefere digitar?','Dá para fazer tudo à mão: toque no nome da cliente para abrir a ficha e use <b>Registrar nova compra</b> para cada OS antiga, com a data em que ela comprou.',1],
 ['🎯','Meta do mês','Toque em <b>Meta</b> no menu de baixo (ou no card do Início) e digite quanto quer vender. Tudo o que você cadastra no <b>+</b> ou traz pela foto da OS entra na conta sozinho.<br><br>No calendário, toque nos seus dias de <b>folga</b> da escala: o Íris calcula quanto vender por dia nos dias que faltam.',2],
 ['💰','Seus ganhos','Coloque a sua <b>% de comissão</b> e veja quanto já ganhou no mês, quanto vai ganhar no seu ritmo e quanto ganha se bater a meta.<br><br>Arraste a régua <b>E se eu vender…</b> para simular. Venda sem cliente cadastrada? Use <b>Lançar valor</b>.',2],
 ['⚙️','Sua comissão do seu jeito','Toque em <b>Meta</b> no menu de baixo e abra <b>Minha comissão</b>: coloque a <b>% de cada tipo de item</b> (armação, lentes, óculos de sol…), a comissão geral, o salário fixo (se quiser), as <b>faixas</b> da meta e o <b>bônus</b>.<br><br>Na venda, separe o valor de cada item em <b>Valor por item</b> (o ChatGPT já separa sozinho).<br><br>Pronto: o <b>E se eu vender…</b> mostra exatamente quanto você ganharia.',3],
-['📈','Meu desempenho','Em <b>Meta</b>, toque em <b>📈 Meu desempenho</b> e escolha <b>Mês, Trimestre, Semestre ou Ano</b>.<br><br>Você vê a <b>curva</b> do que vendeu, o número de vendas, o ticket médio, os clientes novos e os que voltaram, os tipos de lente, as marcas e os adicionais, sempre comparando com o período anterior. Se algo cair, o Íris sugere um próximo passo.<br><br>O Íris calcula tudo com as vendas que você já cadastrou. 💛',12],
+['📈','Meu desempenho','Em <b>Meta</b>, toque em <b>📈 Meu desempenho</b> e escolha <b>Mês, Trimestre, Semestre ou Ano</b>.<br><br>Você vê a <b>curva</b> do que vendeu, o número de vendas, o ticket médio, os clientes novos e os que voltaram, os tipos de lente, as marcas e os adicionais, sempre comparando com o período anterior. As setinhas <b>‹ ›</b> mostram os períodos que já passaram. Se algo cair, o Íris sugere um próximo passo.<br><br>O Íris calcula tudo com as vendas que você já cadastrou. 💛',12],
 ['📄','Relatório em PDF','No fim de <b>📈 Meu desempenho</b>, toque em <b>📥 Salvar o PDF</b>: o Íris monta uma <b>folha A4</b> com os números, a curva e os mais vendidos do período que você escolheu.<br><br>Em <b>📤 Enviar ou imprimir</b>, você manda para onde quiser: Drive, WhatsApp, e-mail ou impressora.<br><br>O relatório <b>não leva nome de cliente</b>. 💛',12],
 ['👓','Marca da armação','Na <b>Nova venda</b>, digite o começo da <b>marca da armação</b> e toque na sugestão. As que você mais vende aparecem primeiro, e em <b>Ver todas</b> está a lista inteira.<br><br>Não achou? Toque em <b>Outra</b> e escreva: na próxima venda, ela já aparece.<br><br>É <b>opcional</b>. As mais vendidas ficam em <b>Meta → 📈 Meu desempenho</b>.',12],
 ['🔎','A lente em um toque','Na <b>Nova venda</b>, abra <b>🔎 Lente</b> e toque no <b>tipo</b>, na <b>marca</b>, no <b>índice</b> e nos <b>adicionais</b> da lente. No <b>nome da lente</b>, o Íris sugere os que você já escreveu.<br><br>Não achou (ex.: lente <b>plana</b> ou <b>estética</b>)? Toque em <b>Outra</b> ou <b>Outro</b> e escreva: na próxima venda, já vira <b>botão</b>.<br><br>É tudo <b>opcional</b>, e tocar de novo desmarca. As vendas antigas continuam como estão, e dá para completar em <b>✏️ Corrigir</b>.',12],
@@ -876,7 +888,7 @@ const TOUR=[
 ['🎬','Abertura com festa','Agora o Íris abre com você enfeitada para a data: <b>gorrinho e presentes</b> no Natal, <b>champanhe</b> no Ano Novo, <b>bandeirinhas</b> no São João e muito mais.<br><br>Para espiar as outras, troque o tema em <b>Ajustes → Aparência</b> e toque em <b>Ver a abertura</b>.',7,'<button class="big ghost" data-abre>Ver a abertura 🎬</button>'],
 ['💬','Todo dia, no Início','O Início mostra quem chamar hoje. Toque no botão ao lado do nome: o WhatsApp abre com uma mensagem pronta, você ajusta do seu jeito e envia.',1],
 ['💌','Mensagens do seu jeito','Em <b>Ajustes → Avisos e mensagens</b>, salve até 3 versões para cada motivo (amiga, formal, curta). Na hora de enviar, é só tocar na versão.<br><br>Quem você já chamou hoje desce para o fim da lista, mais clarinho. Ali também dá para lembrar de <b>renovar o exame</b> no contato de 1 ano.',2],
-['🔔','Um aviso por dia','O Íris pode te mandar <b>um resumo por dia, a partir das 14h</b>, de segunda a sábado, e só quando houver alguém para chamar: óculos prontos, aniversários, lembretes, pós-venda e 1 ano da compra.<br><br>Em <b>Ajustes → Avisos e mensagens</b> você muda o horário, os dias e o que quer receber, ou desliga.',1,'<button class="big" data-nlig>Ligar os avisos</button><p class="demo" id="tst" role="status"></p>'],
+['🔔','Um aviso por dia','O Íris pode te mandar <b>um resumo por dia, a partir das 14h</b>, de segunda a sábado, e só quando houver novidade: óculos prontos, aniversários, lembretes, pós-venda, 1 ano da compra e relatório do mês.<br><br>Em <b>Ajustes → Avisos e mensagens</b> você muda o horário, os dias e o que quer receber, ou desliga.',1,'<button class="big" data-nlig>Ligar os avisos</button><p class="demo" id="tst" role="status"></p>'],
 ['✏️','Errou? Dá para corrigir','Na ficha da cliente, abra <b>⋯ Mais opções</b> e toque em <b>✏️ Corrigir nome ou telefone</b>. Em cada compra tem <b>✏️ Corrigir</b>, para mudar valor, OS, data… ou <b>apagar a compra</b>.<br><br>Em <b>⋯ Mais opções</b> também dá para <b>apagar a cliente</b>. Apagou sem querer? Toque em <b>Desfazer</b> logo em seguida.',10],
 ['💬','Fale com o Gustavo','Algo deu preguiça, travou ou podia ser mais fácil? Em <b>Ajustes → Falar com o Gustavo</b>, toque em <b>Mandar ideia</b>: o WhatsApp abre com ele e você conta na hora.<br><br>É assim que o Íris vai ficando do seu jeito. 💛',9],
 ['📊','Ajude o Íris a melhorar','O Íris agora conta <b>quais botões você usa</b> e quantas vezes, para o Gustavo saber o que ajuda e o que só atrapalha.<br><br>São <b>só números</b>: nenhum nome, telefone, valor ou mensagem. A contagem fica no seu celular e só chega ao Gustavo se você tocar em <b>Ajustes → Falar com o Gustavo</b> e enviar no WhatsApp. De 15 em 15 dias o Íris lembra, e você pode dizer que não. 💛',11],
@@ -892,6 +904,7 @@ const NOVO={v:16,l:[
 ['📸','<b>Foto da OS:</b> tire a foto aqui e mande direto para o ChatGPT, já com o comando.'],
 ['🧹','<b>Adeus, chat fixo:</b> não precisa mais de link nem de um chat só para o Íris.'],
 ['🛍️','<b>Nova venda mais curtinha:</b> o que é opcional fica guardado em Lente e Mais detalhes.'],
+['📄','<b>Relatório pronto:</b> o Íris te avisa no fim do mês e quando fechar mês, trimestre, semestre ou ano.'],
 ['💛','<b>Ficha e Ajustes mais limpos:</b> o importante em cima, o resto a um toque.']]};
 let novT=[];
 function novTela(n){novT=n;S.novV=NOVO.v;S.tour=TV;save();
@@ -904,7 +917,7 @@ function tour(i=0,lista){
  :`<button class="big" data-step="${i+1}">Próximo</button>${i?`<button class="big ghost" data-step="${i-1}">Voltar</button>`:''}<p style="text-align:center;margin:4px 0 0"><button class="lk" data-tgo="fim">Fechar tutorial</button></p>`}</div>`,end?'cen fim':'cen');dedo(end);
 }
 // Avisos: o app monta o resumo dos próximos 14 dias e guarda no cache; o sw.js mostra no horário.
-const NTIPO={entrega:'📦 Óculos prontos para entregar',niver:'🎂 Aniversários do dia',tarefa:'📌 Meus lembretes',pos:'💙 Pós-venda (7 a 15 dias)',ano:'👓 1 ano da compra',sumido:'🕊 Quem sumiu há mais de 6 meses'};
+const NTIPO={entrega:'📦 Óculos prontos para entregar',niver:'🎂 Aniversários do dia',tarefa:'📌 Meus lembretes',pos:'💙 Pós-venda (7 a 15 dias)',ano:'👓 1 ano da compra',sumido:'🕊 Quem sumiu há mais de 6 meses',rel:'📄 Fim do mês e relatório pronto'};
 const pl=(n,s,p)=>n+' '+(n>1?p:s);
 function resumo(){
  const g=groups(),T=S.notif.tipos,h=iso(today()),tk=S.tasks.filter(t=>!t.feito&&t.data<=h).length,L=[];
@@ -914,6 +927,10 @@ function resumo(){
  if(T.pos&&g.pos.length)L.push('💙 '+pl(g.pos.length,'pós-venda','pós-vendas'));
  if(T.ano&&g.ano.length)L.push('👓 '+pl(g.ano.length,'pessoa fazendo','pessoas fazendo')+' 1 ano da compra');
  if(T.sumido&&g.sumido.length)L.push('🕊 '+pl(g.sumido.length,'pessoa sumida','pessoas sumidas')+' há mais de 6 meses');
+ // Aviso do mês (T.rel, ligado por padrão): fim do mês e, no 1º dia de aviso do mês seguinte, relatório pronto
+ if(T.rel??true){const t=today(),rp=relProntos(),p1=S.notif.dias.length&&new Date(t.getFullYear(),t.getMonth(),1,12);while(p1&&!S.notif.dias.includes(p1.getDay()))p1.setDate(p1.getDate()+1);
+  if(fimMes()===2)return {t:'Ei, gatinha 💛',b:[FECHO,...L].join('\n')};
+  if(rp.length&&p1&&iso(p1)===h)return {t:rp.length>1?'Seus relatórios estão prontos! 💛':'Seu relatório está pronto! 💛',b:['📄 '+rp.map(([k,P])=>relNome(k,P)).join(', '),...L].join('\n')}}
  return L.length?{t:'Íris: quem chamar hoje 💙',b:L.join('\n')}:null;
 }
 function agenda(){
@@ -947,10 +964,10 @@ if(!U||typeof U!=='object')U={};U.c=U.c||{};U.desde=U.desde||iso(today());
 const usoSalva=()=>{try{localStorage.setItem(UKEY,JSON.stringify(U))}catch(e){}};
 const uso=k=>{if(!k)return;const h=iso(today()),x=U.c[k]=U.c[k]||{n:0,d:0,u:''};x.n++;if(x.u!==h){x.d++;x.u=h}usoSalva()};
 const PAR={venda:'Nova venda',osimp:'Foto da OS',imp:'Colar/receber resposta',valor:'Lançar valor',lemb:'Lembrete',agenda:'Trazer da agenda',wa:'WhatsApp',corr:'Corrigir compra'};// abriu (k) → concluiu (k_s)
-const USO={cli:'Clientes',meta:'Meta',conf:'Ajustes',ficha:'Ficha da cliente',busca:'Busca',filtro:'Filtro',resumo:'Atalhos do topo do Início',lembok:'Lembrete feito',entr:'Entregue',pedido:'Pedido/garantia/fotos',etapa:'Mudar etapa',anota:'Anotar no pedido',foto:'Adicionar foto',gar:'Abrir garantia',aval:'Avaliar cliente',obs:'Anotações da ficha',dados:'Corrigir nome/telefone',metadef:'Definir meta',desemp:'Meu desempenho',desfil:'Filtro do desempenho',pdf:'Relatório em PDF',nov:'Novidades: ver o tutorial',osf:'Foto da OS: botões',lbtn:'Botões da lente',mabtn:'Botões da marca da armação',folga:'Folgas',simul:'E se eu vender',olho:'Olhinho',modelos:'Minhas mensagens',avisos:'Avisos (liga/desliga)',backup:'Backup',tema:'Trocar tema',escuro:'Claro/escuro',tour:'Rever tutorial',ideia:'Ideia pro Gustavo'};
+const USO={cli:'Clientes',meta:'Meta',conf:'Ajustes',ficha:'Ficha da cliente',busca:'Busca',filtro:'Filtro',resumo:'Atalhos do topo do Início',lembok:'Lembrete feito',entr:'Entregue',pedido:'Pedido/garantia/fotos',etapa:'Mudar etapa',anota:'Anotar no pedido',foto:'Adicionar foto',gar:'Abrir garantia',aval:'Avaliar cliente',obs:'Anotações da ficha',dados:'Corrigir nome/telefone',metadef:'Definir meta',desemp:'Meu desempenho',desfil:'Filtro do desempenho',relp:'Relatório pronto: abriu',fecho:'Fim do mês: já preenchi',pdf:'Relatório em PDF',nov:'Novidades: ver o tutorial',osf:'Foto da OS: botões',lbtn:'Botões da lente',mabtn:'Botões da marca da armação',folga:'Folgas',simul:'E se eu vender',olho:'Olhinho',modelos:'Minhas mensagens',avisos:'Avisos (liga/desliga)',backup:'Backup',tema:'Trocar tema',escuro:'Claro/escuro',tour:'Rever tutorial',ideia:'Ideia pro Gustavo'};
 const CAMPO={marca:'marca da armação',modelo:'modelo',os:'OS',lente:'nome da lente',lt:'tipo de lente',lm:'marca da lente',mt:'índice',la:'adicionais',valor:'valor',itens:'valor por item',entrega:'entrega',grau:'grau'};
 const usoBtn=b=>{const d=b.dataset,A={sale:'venda',osi:'osimp',valor:'valor',task:'lemb',book:'agenda'};
- return d.v?{list:'cli',conf:'conf'}[d.v]:d.q||d.tgo?A[d.q||d.tgo]:'meta' in d?'meta':'des' in d?'desemp':d.dp?'desfil':d.pdf?'pdf':'osi' in d?'osimp':'nov' in d?'nov':'colar' in d?'imp':d.osf?'osf':d.lc||d.ls?'lbtn':d.ma?'mabtn':d.sale?'venda':'book' in d?'agenda':'task' in d?'lemb':d.msg?'wa':d.open?'ficha':d.ped?'pedido':d.edc?'corr':d.ent?'entr':d.et?'etapa':d.gph||d.fadd?'foto':d.gok?'anota':d.fd?'folga':d.mq?'metadef':d.ok?'lembok':d.go?'resumo':'tour' in d?'tour'
+ return d.v?{list:'cli',conf:'conf'}[d.v]:d.q||d.tgo?A[d.q||d.tgo]:'meta' in d?'meta':'des' in d?'desemp':d.dp||d.dof?'desfil':d.rel?'relp':'fecho' in d?'fecho':d.pdf?'pdf':'osi' in d?'osimp':'nov' in d?'nov':'colar' in d?'imp':d.osf?'osf':d.lc||d.ls?'lbtn':d.ma?'mabtn':d.sale?'venda':'book' in d?'agenda':'task' in d?'lemb':d.msg?'wa':d.open?'ficha':d.ped?'pedido':d.edc?'corr':d.ent?'entr':d.et?'etapa':d.gph||d.fadd?'foto':d.gok?'anota':d.fd?'folga':d.mq?'metadef':d.ok?'lembok':d.go?'resumo':'tour' in d?'tour'
  :b.id==='gab'?$('#gmo').value.trim()&&'gar':{pdph:'foto',pdok:'anota',esv:'dados',olho:'olho',theme:'escuro',exp:'backup',drv:'backup',gus:'ideia'}[b.id]};
 document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b)try{uso(usoBtn(b))}catch(x){}},true);
 document.addEventListener('change',e=>{const t=e.target;uso(t.dataset.mi?'modelos':{q:'busca',fl:'filtro',sr:'simul',nt:'aval',ob:'obs',mv:'metadef',tm:'tema',non:'avisos'}[t.id])},true);
@@ -1133,8 +1150,12 @@ document.addEventListener('click',e=>{
  if(d.v){view=d.v;if(!b.closest('nav'))confAb='bk';render();scrollTo(0,0)}
  else if(d.step)tour(+d.step);
  else if('meta' in d)metaView();
- else if('des' in d)desView();
- else if(d.dp){desP=d.dp;desView()}
+ else if('des' in d){desOff=0;desView()}
+ else if(d.dof){desOff=Math.max(0,desOff+ +d.dof);desView()}
+ else if(d.rel){desP=d.rel;desOff=1;desView()}
+ else if('relx' in d){S.relV={...S.relV};relProntos().forEach(([k,P])=>S.relV[k]=P.ate);save();render()}
+ else if('fecho' in d){S.fechoOk=mesK();save();render();toast('Que orgulho de você, gatinha! 💛')}
+ else if(d.dp){desP=d.dp;desOff=0;desView()}
  else if(d.fd){setM(mesK(),m=>{const i=m.folgas.indexOf(d.fd);i<0?m.folgas.push(d.fd):m.folgas.splice(i,1)});metaView();render()}
  else if(d.xd){const k=mesK(),i=+d.xd;let x;setM(k,m=>x=m.extra.splice(i,1)[0]);metaView();render();desfaz('Lançamento apagado',()=>{setM(k,m=>m.extra.splice(i,0,x));if(sh.open)metaView();render()})}
  else if(b.id==='lk')lock();
