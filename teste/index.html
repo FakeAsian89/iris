@@ -23,22 +23,18 @@ button,.btn{cursor:pointer;border:0;background:none;text-decoration:none}
 /* Abertura com o tema da época (uns 2 s; um toque pula) */
 #abre{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;color:#fff;background:radial-gradient(90% 60% at 50% 38%,#ffffff2e,transparent 70%),linear-gradient(160deg,var(--a),var(--b));transition:opacity .45s}
 #abre.sai{opacity:0}
-#abre .eu{position:relative;height:min(40vh,300px);animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
-#abre .eu img{height:100%;filter:drop-shadow(0 10px 22px #0005)}
-#abre .gorro{position:absolute;left:15%;top:-17%;width:66%;aspect-ratio:40/32;transform:rotate(-13deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M5 26Q10 6 26 5Q36 5 36 18Q31 11 27 12Q30 20 33 26Z' fill='%23d62839'/%3E%3Crect x='2' y='23' width='34' height='8' rx='4' fill='%23fff'/%3E%3Ccircle cx='36' cy='19' r='4' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 3px 4px #0004);animation:pop .6s .35s cubic-bezier(.3,1.6,.5,1) both}
+#abre .eu{width:34px;height:34px;transform:scale(4.6);margin:70px 0 84px}#abre .eu .iris{animation:none}
+#abre.img{background:#0b1f4b;gap:0}#abre.img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}#abre.img.ok img{opacity:1;transition:opacity .35s;animation:aprox 3s ease-out both}@keyframes aprox{from{transform:scale(1.05)}}@media(min-aspect-ratio:9/16){#abre.img img{object-fit:contain}}
+#abre .fel{position:absolute;top:73%;left:0;right:0;text-align:center;font:700 clamp(20px,6vw,28px)/1.2 'Barlow Semi Condensed',sans-serif;color:#ffe08a;text-shadow:0 2px 10px #0006;animation:up .6s .5s both}
 #abre h1{font:700 clamp(28px,8vw,40px)/1.1 'Barlow Semi Condensed',sans-serif;text-align:center;padding:0 20px;text-shadow:0 2px 10px #0004;animation:up .6s .3s both}
-#abre .pe{display:flex;gap:16px;font-size:clamp(44px,13vw,60px);margin-top:-26px}
+#abre .pe{display:flex;gap:16px;font-size:clamp(44px,13vw,60px);}
 #abre .pe span{display:inline-block;animation:pula .9s cubic-bezier(.3,1.6,.5,1) both}
 #abre .pe span:nth-child(2){animation-delay:.12s}#abre .pe span:nth-child(3){animation-delay:.24s}
 #abre .ab-c{position:absolute;top:-40px;pointer-events:none;animation:fall linear both}
 #abre .ab-s{position:absolute;bottom:-60px;pointer-events:none;animation:sobe linear both}
-#abre svg.band{position:absolute;top:0;left:0;width:100%;height:150px;transform-origin:50% 0;animation:balanca 2.2s ease-in-out infinite alternate}
-#abre .brinde{animation:brinde .5s .7s ease-in-out 2 alternate both}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 @keyframes pula{from{transform:translateY(40px) scale(.3);opacity:0}}
 @keyframes sobe{to{transform:translateY(-120vh) rotate(25deg)}}
-@keyframes balanca{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
-@keyframes brinde{to{transform:rotate(-18deg) translateX(-6px)}}
 @media (prefers-reduced-motion:reduce){#abre *{animation:none!important}}
 /* Mensagem do Gustavo: aparece uma vez só, no primeiro uso */
 .carta{background:linear-gradient(#fffaf0,#fdf3dc);color:#3b2f1e;border-radius:22px;padding:24px 20px;margin-top:8px;box-shadow:0 8px 24px #0002;border:1.5px solid #F2C44399;animation:pop .6s cubic-bezier(.3,1.4,.5,1) both}
@@ -224,18 +220,25 @@ namorados:['Dia dos Namorados',['♥'],'💘','#96122f','#d6336c','#ff9ab5','#fb
 sjoao:['São João',['★','▲'],'🔥','#a63d12','#1d5c96','#ffb37a','#fcecdf'],
 pais:['Dia dos Pais',['★','●'],'👔','#1c3144','#3d6a80','#9fc6dc','#e8eff4'],
 cliente:['Dia do Cliente',['★','✦'],'🤝','#0f5e5a','#173F7C','#7fd6cc','#e3f3f1'],
-criancas:['Dia das Crianças',['●','★','♥'],'🎈','#1565c0','#e0602a','#9cc8ff','#e7f1fc']};
+criancas:['Dia das Crianças',['●','★','♥'],'🎈','#1565c0','#e0602a','#9cc8ff','#e7f1fc'],
+black:['Black Friday',['✦'],'⚡','#0b0b0f','#a8430f','#ffb37a','#f3ece6'],
+niver:['Aniversário',['🎈','✦','♥'],'🎂','#173F7C','#c2477f','#ffb3d1','#fbe9f1']};
+const NIVER='';// aniversário dela, 'MM-DD' (só dia e mês). Vazio = desligado
 function calendar(y){
  const D=(m,d)=>new Date(y,m-1,d,12),add=(d,n)=>new Date(y,d.getMonth(),d.getDate()+n,12);
  const sunday2=m=>D(m,1+(7-D(m,1).getDay())%7+7);
  const g=y%19,c=Math.floor(y/100),k=y%100,h=(19*g+c-Math.floor(c/4)-Math.floor((c-Math.floor((c+8)/25)+1)/3)+15)%30,l=(32+2*(c%4)+2*Math.floor(k/4)-h-k%4)%7,m=Math.floor((g+11*h+22*l)/451),n=h+l-7*m+114;
- const P=D(Math.floor(n/31),n%31+1),C=add(P,-47),M=sunday2(5),F=sunday2(8);
- return[['anonovo',D(1,1),D(1,6)],['carnaval',add(C,-14),C],['mulher',D(3,1),D(3,8)],['pascoa',add(P,-10),P],['maes',add(M,-14),M],['namorados',D(5,29),D(6,12)],['sjoao',D(6,13),D(6,30)],['pais',add(F,-14),F],['cliente',D(9,8),D(9,15)],['criancas',D(10,1),D(10,12)],['natal',D(12,1),D(12,25)],['anonovo',D(12,26),D(12,31)]];
+ const P=D(Math.floor(n/31),n%31+1),C=add(P,-47),M=sunday2(5),F=sunday2(8),BF=D(11,1+(11-D(11,1).getDay())%7+22);// Black Friday = sexta depois da 4ª quinta de novembro
+ return[['anonovo',D(1,1),D(1,6)],['carnaval',add(C,-14),C],['mulher',D(3,1),D(3,8)],['pascoa',add(P,-10),P],['maes',add(M,-14),M],['namorados',D(5,29),D(6,12)],['sjoao',D(6,13),D(6,30)],['pais',add(F,-14),F],['cliente',D(9,8),D(9,15)],['criancas',D(10,1),D(10,12)],['black',add(BF,-4),BF],['natal',D(12,1),D(12,25)],['anonovo',D(12,26),D(12,31)]];
 }
-function tema(){
- const p=S.tema||'auto';if(p!=='auto')return TEMAS[p]?p:'';
- const t=today();return calendar(t.getFullYear()).find(x=>t>=x[1]&&t<=x[2])?.[0]||'';
-}
+// Só dois jeitos: tema da época (automático) ou sem tema. Tema fixo escolhido em versão antiga vale como automático (surpresa sempre).
+function epoca(){const t=today();if(NIVER&&iso(t).slice(5)===NIVER)return ['niver',t,t];return calendar(t.getFullYear()).find(x=>t>=x[1]&&t<=x[2])}
+const tema=()=>S.tema==='nenhum'?'':epoca()?.[0]||'';
+// Imagem de abertura (abre/*.webp): as que dizem "Feliz dia..." só na última semana; antes disso, a abertura desenhada diz "chegando".
+const SPL_TUDO=['natal','anonovo','sjoao','black','cliente','niver'],SPL_ANO=[2027];// a de Ano Novo tem o ano escrito: cada ano precisa da sua
+function splash(){const e=tema()&&epoca();if(!e)return '';const [id,,fim]=e,t=today();
+ if(id==='anonovo'){const a=t.getFullYear()+(t.getMonth()===11);return SPL_ANO.includes(a)?'abre/anonovo-'+a+'.webp':''}
+ return SPL_TUDO.includes(id)||fim-t<6.5*DAY?'abre/'+id+'.webp':''}
 let shown;
 function season(){
  const id=tema(),root=document.documentElement,T=TEMAS[id];
@@ -261,7 +264,7 @@ function render(){
   const g=groups(),h=new Date().getHours(),hi=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
   const todo=new Set(Object.entries(g).filter(([k])=>k!=='completar'&&k!=='andamento').flatMap(x=>x[1]).filter(c=>c.contato!==iso(today())).map(c=>c.id)).size;
   const tile=[['Hoje',g.niver.length,'niver'],['Amanhã',g.amanha.length,'amanha'],['1 ano',g.ano.length,'ano'],['Pós-venda',g.pos.length,'pos']];
-  v.innerHTML=`<div class="hero"><img class="eu" src="tarci.webp" alt="" width="101" height="128"><h1>${hi},<br>Tarciana ${TEMAS[tema()]?.[2]||''}</h1>${tema()?`<p>Clima de ${TEMAS[tema()][0]}</p>`:''}<p>${todo?`${todo} pessoa${todo>1?'s':''} esperando um carinho seu.`:S.clients.length?'Tudo em dia por hoje! ✨ Você arrasou 💙':'Vamos começar? Toque no + 💛'}</p></div>
+  v.innerHTML=`<div class="hero"><img class="eu" src="tarci.webp" alt="" width="101" height="128"><h1>${hi},<br>Tarciana ${TEMAS[tema()]?.[2]||''}</h1>${tema()?`<p>${tema()==='niver'?'Hoje o dia é todo seu! 💖':'Clima de '+TEMAS[tema()][0]}</p>`:''}<p>${todo?`${todo} pessoa${todo>1?'s':''} esperando um carinho seu.`:S.clients.length?'Tudo em dia por hoje! ✨ Você arrasou 💙':'Vamos começar? Toque no + 💛'}</p></div>
   ${topo()}${metaCard()}
   ${S.clients.length?'':'<p class="empty" style="margin-top:14px">Para começar, toque em <b>+</b> ou traga seus clientes em <b>Clientes</b>.</p>'}
   <div class="stats">${tile.map(t=>`<button class="stat" data-go="${t[2]}"><b>${t[1]}</b>${t[0]}</button>`).join('')}</div>
@@ -281,7 +284,7 @@ function render(){
   <button class="big ghost" id="nte">Testar aviso agora</button><p id="nst" class="demo" role="status">O aviso chega a partir do horário escolhido, quando o celular acordar o app (até as 21h).</p>
   <h2>💌 Minhas mensagens</h2><p class="demo" style="text-align:left">Até 3 versões por motivo. Escreva {nome} onde entra o nome da pessoa. Vazio = mensagem padrão.</p><label for="mm">Motivo</label><select class="field" id="mm">${Object.entries(MOT).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select><div id="mmx"></div>
   <label class="row"><input type="checkbox" id="rnv" ${S.renovar?'checked':''}><span class="who"><b>Lembrar de renovar o exame</b><span>No contato de 1 ano, sugerir renovar a receita</span></span></label></details>
-  <details class="cf" data-cf="enf" ${confAb==='enf'?'open':''}><summary>🎨 Aparência</summary><label for="tm">Tema da época (toque para espiar os outros)</label><select class="field" id="tm"><option value="auto">Automático pelo calendário</option><option value="nenhum">Sem tema</option>${Object.entries(TEMAS).map(([k,t])=>`<option value="${k}" ${S.tema===k?'selected':''}>${t[0]}</option>`).join('')}</select><button class="big ghost" data-abre>🎬 Ver a abertura</button></details>
+  <details class="cf" data-cf="enf" ${confAb==='enf'?'open':''}><summary>🎨 Aparência</summary><label for="tm">Jeitinho do Íris</label><select class="field" id="tm"><option value="auto">✨ Com surpresas da época</option><option value="nenhum">Sem tema</option></select></details>
   <details class="cf" data-cf="bk" ${confAb==='bk'?'open':''}><summary>🛟 Backup${TRAVA?' e trava':''}</summary>${!DRIVE?'':`<h2>☁️ Backup automático no Drive</h2>${S.drive?.on?`<p class="demo" style="text-align:left">✅ Ligado · último: <b>${new Date(S.drive.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</b>. O Íris guarda sozinho quando você mexe em algo. Às vezes pede um toque em <b>Salvar</b> no Início.</p><button class="big" id="dsv">Salvar no Drive agora</button><details><summary>Ver a senha do backup</summary><p><b>${esc(S.bkpw)}</b><br><span class="demo">Anote fora do celular: num celular novo, é ela que abre o backup.</span></p></details><button class="big ghost" id="drs">Restaurar do Drive</button><button class="big ghost" id="dof">Desligar o backup no Drive</button>`
   :`<p>Guarda uma cópia protegida com senha no seu Google Drive, sozinho. Só o Íris mexe nesse arquivo.</p><input class="field" id="dpw" type="text" autocomplete="off" placeholder="Crie a senha do backup (8 ou mais)" value="${esc(S.bkpw||'')}"><p class="demo" style="text-align:left">📝 Anote essa senha fora do celular. Num celular novo, é ela que abre o backup.</p><button class="big" id="don">Ligar backup no Drive</button><button class="big ghost" id="drs">Já tenho backup: restaurar do Drive</button>`}<p id="dst" class="demo" role="status"></p>`}
   <p>Guarde uma cópia dos seus clientes, por exemplo numa conversa só sua no WhatsApp.</p><p class="demo" style="text-align:left">📷 As fotos ainda não vão no backup: ficam só neste celular por enquanto.</p><p class="demo" style="text-align:left">🛟 Último backup: <b>${S.backupEm?br(S.backupEm):'nenhum ainda'}</b> · ${pl(S.clients.length,'cliente','clientes')} no celular</p>
@@ -1155,7 +1158,6 @@ document.addEventListener('click',e=>{
  else if(d.xd){const k=mesK(),i=+d.xd;let x;setM(k,m=>x=m.extra.splice(i,1)[0]);metaView();render();desfaz('Lançamento apagado',()=>{setM(k,m=>m.extra.splice(i,0,x));if(sh.open)metaView();render()})}
  else if(b.id==='lk')lock();
  else if('drv' in d)driveJa(b);
- else if('abre' in d)abertura();
  else if('seg' in d){if(DRIVE)gsi().catch(()=>{});seguranca()}
  else if(b.id==='olho'){priv=!priv;sessionStorage.setItem('iris-priv',priv?'1':'');render();if(sh.open&&$('#mv'))metaView()}
  else if('osi' in d)osFoto();
@@ -1189,35 +1191,37 @@ document.addEventListener('click',e=>{
  else if(d.sale)sale(d.sale);
  else if(d.go){const s=$('#s-'+d.go);document.querySelectorAll('.stat').forEach(x=>x.classList.toggle('on',x===b));s&&s.scrollIntoView({behavior:'smooth'})}
 });
-// Abertura com o tema da época: enfeite em volta do desenho da Tarci. Sem tema: saudação pela hora.
-// [mensagem, enfeites aos pés, partículas que caem, partículas que sobem, cores das partículas, extra (gorro/bandeirinhas)]
-const ABRE={natal:['Feliz Natal, Tarci!','🎁🎄🎁','❄','','#fff','gorro'],
- anonovo:['Feliz Ano Novo, Tarci!','🍾🥂','✦★✨','','#f2d27a,#fff','brinde'],
- carnaval:['É Carnaval, Tarci!','🎭🎉','●▲■','','#ffd23f,#ff4fa3,#3ddc97,#4cc9f0'],
- mulher:['Feliz Dia da Mulher, Tarci!','🌷💐🌷','✿','','#ffc2d9,#fff'],
- pascoa:['Feliz Páscoa, Tarci!','🐰🥚🍫','✿','','#fff,#c9b3ee'],
+// Abertura: imagem da época em tela cheia; sem imagem (ou se ela não carregar), o olhinho com enfeites. SURPRESA: não citar em lugar nenhum do app.
+// [mensagem antes da semana do dia, enfeites, partículas que caem, partículas que sobem, cores das partículas]
+const ABRE={natal:['Feliz Natal, Tarci!','🎁🎄🎁','❄','','#fff'],
+ anonovo:['Feliz Ano Novo, Tarci!','🍾🥂','✦★✨','','#f2d27a,#fff'],
+ carnaval:['Carnaval chegando!','🎭🎉','●▲■','','#ffd23f,#ff4fa3,#3ddc97,#4cc9f0'],
+ mulher:['Dia da Mulher chegando!','🌷💐🌷','✿','','#ffc2d9,#fff'],
+ pascoa:['Páscoa chegando!','🐰🥚🍫','✿','','#fff,#c9b3ee'],
  maes:['Dia das Mães chegando!','💐🌹🎁','♥','','#ffadc6,#fff'],
  namorados:['Dia dos Namorados chegando!','💘🌹','','♥','#ff9ab5,#fff'],
- sjoao:['Arraiá da Tarci!','🌽🔥🌽','','','','band'],
+ sjoao:['Arraiá da Tarci!','🌽🔥🌽','★','','#ffd23f,#ffb37a'],
  pais:['Dia dos Pais chegando!','👔🎁','★','','#9fc6dc,#fff'],
  cliente:['Semana do Cliente!','🤝⭐','★✦','','#7fd6cc,#fff'],
- criancas:['Feliz Dia das Crianças!','🎈🧸🎈','','🎈','']};
-function bandeirinhas(){const C=['#e63946','#f2c443','#2a9d8f','#4cc9f0','#f4a261','#9b5de5'];let h='';
- [[18,40,11],[70,34,9]].forEach(([y0,sag,n],r)=>{h+=`<path d="M-10 ${y0} Q200 ${y0+sag*2} 410 ${y0}" stroke="#7a5230" stroke-width="2" fill="none"/>`;
-  for(let i=0;i<n;i++){const t=(i+.5)/n,x=-10+420*t,y=y0+sag*4*t*(1-t)*.98;h+=`<path d="M${x-13} ${y}L${x+13} ${y}L${x} ${y+30}Z" fill="${C[(i+r*3)%C.length]}"/>`}});
- return `<svg class="band" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`}
-function abertura(fim,id=tema()){
- const T=TEMAS[id],A=ABRE[id],h=new Date().getHours(),d=document.createElement('div');
- const msg=A?A[0]:(h<12?'Bom dia, Tarci! ☀️':h<18?'Boa tarde, Tarci! 💛':'Boa noite, Tarci! 🌙');
+ criancas:['Dia das Crianças chegando!','🎈🧸🎈','','🎈',''],
+ black:['Black Friday, Tarci!','⚡🛍⚡','✦','','#ffb37a,#fff'],
+ niver:['Parabéns, Tarci!','🎂🎁🎈','','🎈','']};
+function abertura(fim,id=tema(),img=splash()){
+ const T=TEMAS[id],A=ABRE[id],h=new Date().getHours(),d=document.createElement('div'),calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
  d.id='abre';d.setAttribute('aria-hidden','true');d.style.setProperty('--a',T?T[3]:'#173F7C');d.style.setProperty('--b',T?T[4]:'#2a5cab');
- const pe=[...(A?A[1]:'✨💙✨')].filter(c=>c.trim()&&c!=='\ufe0f');
- let parts='';const cor=(A?.[4]||'#F2C443,#fff').split(','),cai=A?A[2]:'✦✨',sobe=A?.[3]||'';
- for(let i=0;i<16;i++){const de=sobe?'s':'c',ch=[...(sobe||cai)];if(!ch.length)break;parts+=`<span class="ab-${de}" style="left:${(i*41)%96+2}%;font-size:${12+(i*7)%18}px;color:${cor[i%cor.length]};animation-duration:${1.6+(i%5)*.35}s;animation-delay:${(i%6)*.12}s">${ch[i%ch.length]}</span>`}
- d.innerHTML=`${A?.[5]==='band'?bandeirinhas():''}${parts}<div class="eu"><img src="tarci.webp" alt="">${A?.[5]==='gorro'?'<i class="gorro"></i>':''}</div><div class="pe">${pe.map((c,i)=>`<span${A?.[5]==='brinde'&&i===1?' class="brinde"':''}>${c}</span>`).join('')}</div><h1>${msg}</h1>`;
- document.body.append(d);let ok=false;
- const sai=()=>{if(ok)return;ok=true;d.classList.add('sai');setTimeout(()=>d.remove(),450);fim&&fim()};
- d.onclick=sai;setTimeout(sai,matchMedia('(prefers-reduced-motion: reduce)').matches?900:2100);
+ let ok=false;const sai=()=>{if(ok)return;ok=true;d.classList.add('sai');setTimeout(()=>d.remove(),450);fim&&fim()};
+ const desenho=()=>{const msg=A?(img&&/chegando/.test(A[0])?'Feliz '+T[0]+', Tarci!':A[0]):(h<12?'Bom dia, Tarci! ☀️':h<18?'Boa tarde, Tarci! 💛':'Boa noite, Tarci! 🌙');
+  const pe=[...(A?A[1]:'✨💙✨')].filter(c=>c.trim()&&c!=='\ufe0f');
+  let parts='';const cor=(A?.[4]||'#F2C443,#fff').split(','),cai=A?A[2]:'✦✨',sobe=A?.[3]||'';
+  for(let i=0;i<16;i++){const de=sobe?'s':'c',ch=[...(sobe||cai)];if(!ch.length)break;parts+=`<span class="ab-${de}" style="left:${(i*41)%96+2}%;font-size:${12+(i*7)%18}px;color:${cor[i%cor.length]};animation-duration:${1.6+(i%5)*.35}s;animation-delay:${(i%6)*.12}s">${ch[i%ch.length]}</span>`}
+  d.className='';d.innerHTML=`${parts}<div class="eu"><div class="iris"></div></div><div class="pe">${pe.map(c=>`<span>${c}</span>`).join('')}</div><h1>${msg}</h1>`;setTimeout(sai,calmo?900:2100)};
+ d.onclick=sai;document.body.append(d);
+ if(!img)return desenho();
+ const i=new Image();i.alt='';i.src=img;d.className='img';d.append(i);
+ Promise.race([i.decode(),new Promise((_,x)=>setTimeout(x,1800))]).then(()=>{if(ok)return;d.classList.add('ok');if(id==='natal')d.insertAdjacentHTML('beforeend','<div class="fel">✨ Feliz Natal, Tarci! 🎄</div>');setTimeout(sai,calmo?1500:2800)}).catch(()=>ok||desenho());
 }
+// Baixa antes a imagem da próxima época (até 3 dias), para abrir na hora e sem internet
+function splashAntes(){const l=new Set();try{for(let k=0;k<4;k++){SHIFT=k;const f=splash();f&&l.add(f)}}finally{SHIFT=0}l.forEach(f=>fetch(f).catch(()=>{}))}
 // Mensagem do Gustavo para a Tarci (texto dele). Aparece uma vez e nunca mais (S.carta).
 const CARTA=['O Íris foi feito com muito amor e atenção, pensando em você e na sua rotina.','Cada detalhe aqui nasceu das nossas conversas e de tudo o que eu fui absorvendo do que você sempre me contou — entre risos, desabafos e lágrimas.','Espero de verdade que ele te ajude a cuidar ainda melhor dos seus clientes e a deixar o seu dia mais leve. E, sempre que puder, me conta o que está funcionando e o que dá para melhorar, para a gente ir deixando o Íris cada vez mais com a sua cara — juntos.'];
 // No navegador, antes de instalar: só a tela "instale". A carta e o tutorial esperam o app instalado.
@@ -1233,7 +1237,10 @@ render();
 if(inst()&&!S.instalado){S.instalado=1;save()}
 const QS=new URLSearchParams(location.search),shared=['title','text','url'].map(k=>QS.get(k)).filter(Boolean).join('\n');
 if(shared){lock();viuNovidade=true;history.replaceState(null,'',location.pathname);view='list';render();uso('imp');imp(shared)}
-else abertura(()=>{lock();if(!TRAVA||!S.pin)boasVindas()});
+else{const esp=/\/teste\/|localhost/.test(location.href)&&QS.get('abre');// só no endereço de teste: ?abre=todas ou ?abre=natal
+ if(esp){const l=Object.keys(ABRE).filter(k=>esp==='todas'||k===esp),vai=()=>{const k=l.shift();k&&abertura(vai,k,'abre/'+(k==='anonovo'?'anonovo-2027':k)+'.webp')};vai()}
+ else abertura(()=>{lock();if(!TRAVA||!S.pin)boasVindas()})}
+setTimeout(splashAntes,8000);
 usoAbriu();agenda();sinc();if(DRIVE&&S.drive?.on){gsi().catch(()=>{});setTimeout(driveAuto,4000)}
 // abriu o app depois do horário do aviso: não precisa avisar de novo hoje
 if(window.caches&&new Date().toTimeString().slice(0,5)>=S.notif.hora)caches.open('iris-notif').then(c=>c.put('ultimo.txt',new Response(iso(today())))).catch(()=>{});
