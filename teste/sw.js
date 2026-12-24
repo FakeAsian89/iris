@@ -1,5 +1,5 @@
 const C='iris';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.json','icon-192.png','icon-512.png','tarci.webp','abre/normal.webp'])).then(()=>caches.open(C)).then(c=>c.add('guia.pdf').catch(()=>{})))});
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.json','icon-192.png','icon-512.png','tarci.webp','tarci/normal-parada.webp','abre/normal.webp'])).then(()=>caches.open(C)).then(c=>c.add('guia.pdf').catch(()=>{})))});
 self.addEventListener('activate',e=>e.waitUntil(clients.claim().then(novidade).catch(()=>{})));
 // Endereços do próprio app com ?parâmetros (texto compartilhado, checagem de versão) não vão para o cache.
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url),tmp=u.origin===location.origin&&u.search;
