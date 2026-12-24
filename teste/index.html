@@ -280,7 +280,7 @@ S.clients.forEach(c=>{if(/^0/.test(c.tel||'')){let t=c.tel.replace(/^0+/,'');if(
 const nvFix=v=>{v=v||'';const y=+v.slice(0,4);return y&&y>=today().getFullYear()?'1900'+v.slice(4):v};
 if(!S.nv1){S.clients.forEach(c=>{if(c.niver&&+c.niver.slice(0,4)>=2026)c.niver='1900'+c.niver.slice(4)});S.nv1=1}// v14: limpa os chutados antes da virada para 2027
 S.trava=S.trava??2;// minutos fora do app até trancar (0 = na hora). S.bio = id da digital (vazio = desligada)
-const APP_V=19,CMDV=5,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
+const APP_V=20,CMDV=5,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
 // DRIVE=false esconde o backup automático no Google Drive (volta quando o Google Cloud estiver pronto)
 // APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
 S.notif=S.notif||{on:false,hora:'14:00',dias:[1,2,3,4,5,6],tipos:{entrega:true,niver:true,tarefa:true,pos:true,ano:true,sumido:false}};
