@@ -144,7 +144,7 @@ header .ic:active{transform:scale(.94);background:#F2C44338}
 .stat b{display:block;font:700 24px/1.1 'Barlow Semi Condensed',sans-serif;color:var(--main);margin-bottom:2px}
 .stat.on{border-color:var(--gold);box-shadow:0 0 0 3px #F2C44333,0 0 20px #F2C44355}
 h2{font-size:20px;margin:20px 0 10px;display:flex;align-items:center;gap:6px}
-.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 13px;margin-bottom:10px;box-shadow:0 4px 14px #0b1f4b09;animation:up .4s both}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 13px;margin-bottom:10px;box-shadow:0 4px 14px #0b1f4b09}
 @keyframes up{from{opacity:0;transform:translateY(8px)}}
 .av{width:46px;height:46px;flex:none;border-radius:50%;background:var(--tint);color:var(--main);display:grid;place-items:center;font:700 18px 'Barlow Semi Condensed',sans-serif;box-shadow:inset 0 0 0 2px var(--gold),0 2px 8px #F2C4432e}
 .who{flex:1;text-align:left;min-width:0}
@@ -171,7 +171,11 @@ nav button{font-size:11.5px;color:#d6e2f8;padding:6px 2px;min-height:48px;border
 nav button.on{color:#ffe07d;font-weight:700;background:#F2C44326;box-shadow:inset 0 0 0 1px #F2C44355,0 0 14px #F2C44333}
 nav .plus{width:58px;height:58px;margin:-26px auto 0;border-radius:50%;background:linear-gradient(135deg,#ffe48a,#F2C443);color:#0b1f4b;font-size:32px;font-weight:700;border:2px solid #0b1f4b22;box-shadow:0 6px 20px #F2C44388,0 0 0 4px #0b1f4b33;display:grid;place-items:center;line-height:1}
 dialog{margin:auto auto 0;width:100%;max-width:480px;max-height:90vh;border:0;border-top:2px solid #F2C44366;border-radius:30px 30px 0 0;background:var(--bg);color:var(--ink);padding:22px 18px 28px;box-shadow:0 -10px 36px #07142f38}
-dialog[open]{animation:sheet .3s ease-out}
+dialog[open]{animation:sheet .26s cubic-bezier(.2,.8,.3,1)}
+/* fechar: a ficha desce inteira, a mensagem do meio some (só CSS; se o Chrome for antigo, fecha na hora). O toque já vale para a tela de trás */
+dialog{transition:transform .2s ease-in,opacity .14s ease-in,overlay .2s allow-discrete,display .2s allow-discrete}dialog:not([open]){transform:translateY(100%);pointer-events:none}dialog.cen:not([open]){transform:scale(.92);opacity:0}
+dialog::backdrop{transition:opacity .2s,overlay .2s allow-discrete,display .2s allow-discrete}dialog:not([open])::backdrop{opacity:0}
+html,body{overflow-x:clip}
 @keyframes sheet{from{transform:translateY(60px);opacity:0}}
 /* .cen = mensagens e tutorial no meio da tela (regra do Gustavo, 23/12). .fim = último passo: deixa o ? do topo à vista */
 dialog.cen{margin:auto;width:calc(100% - 24px);max-width:440px;border-radius:28px;border:1.5px solid #F2C44366;box-shadow:0 16px 44px #07142f55}dialog.cen .x{position:absolute;right:14px;top:14px}dialog.cen[open]{animation:pop .35s ease-out}dialog.fim{margin:118px auto auto;max-height:calc(100dvh - 130px)}
@@ -248,7 +252,7 @@ S.clients.forEach(c=>{if(/^0/.test(c.tel||'')){let t=c.tel.replace(/^0+/,'');if(
 const nvFix=v=>{v=v||'';const y=+v.slice(0,4);return y&&y>=today().getFullYear()?'1900'+v.slice(4):v};
 if(!S.nv1){S.clients.forEach(c=>{if(c.niver&&+c.niver.slice(0,4)>=2026)c.niver='1900'+c.niver.slice(4)});S.nv1=1}// v14: limpa os chutados antes da virada para 2027
 S.trava=S.trava??2;// minutos fora do app até trancar (0 = na hora). S.bio = id da digital (vazio = desligada)
-const APP_V=16,CMDV=5,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
+const APP_V=17,CMDV=5,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
 // DRIVE=false esconde o backup automático no Google Drive (volta quando o Google Cloud estiver pronto)
 // APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
 S.notif=S.notif||{on:false,hora:'14:00',dias:[1,2,3,4,5,6],tipos:{entrega:true,niver:true,tarefa:true,pos:true,ano:true,sumido:false}};
@@ -361,7 +365,11 @@ const age=c=>{if(!c.niver)return null;const t=iso(today()),a=+t.slice(0,4)-+c.ni
 const faixa=c=>{if(c.faixa)return c.faixa;const a=age(c);return a===null?'':a<12?'crianca':a<18?'adolescente':a>=60?'idoso':'adulto'};
 const minor=c=>['crianca','adolescente'].includes(faixa(c));
 let filt='';
-function render(){
+// Troca de aba: desliza para o lado do menu. Só quando a tela MUDA; salvar, filtrar ou digitar na mesma tela não repete.
+const ORDEM=['home','list','conf'];let telaAnt=view;
+function deslizar(){if(view===telaAnt)return;const lado=ORDEM.indexOf(view)>ORDEM.indexOf(telaAnt)?1:-1;telaAnt=view;if(tarciCalma())return;
+ const v=$('#view');v.getAnimations().forEach(a=>a.cancel());v.animate([{transform:`translateX(${lado*36}px)`,opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.8,.3,1)'})}
+function render(){deslizar();
  season();
  document.documentElement.dataset.t=S.dark?'dark':'light';$('#lk').hidden=!TRAVA||!S.pin;const ol=$('#olho');ol.textContent=priv?'🙈':'👁';ol.setAttribute('aria-label',priv?'Mostrar os valores em reais':'Esconder os valores em reais');
  document.querySelectorAll('nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
