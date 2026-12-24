@@ -334,7 +334,7 @@ function splash(){const e=tema()&&epoca();if(!e)return SPL0;const [id,,fim]=e,t=
  return SPL_TUDO.includes(id)||fim-t<6.5*DAY?'abre/'+id+'.webp':SPL0}
 // Desenho da Tarci no Início: parada primeiro, animada quando terminar de baixar (só a da época). SURPRESA: não citar no app.
 // TARCI = temas com desenho próprio: alta = com acessório na cabeça; chega = ms da entrada, que toca uma vez a cada abertura.
-const TARCI={natal:{alta:1,chega:4900},black:{chega:4900}},tarciPronta={};let tarciEnt='',tarciFoi=false;
+const TARCI={natal:{alta:1,chega:4900},black:{chega:4900},anonovo:{alta:1,chega:4900}},tarciPronta={};let tarciEnt='',tarciFoi=false;
 const tarciK=()=>TARCI[tema()]?tema():'normal',tarciCalma=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tarciSrc=k=>tarciEnt&&TARCI[k]?.chega?tarciEnt:tarciPronta[k]&&!tarciCalma()?'tarci/'+k+'.webp':'tarci/'+k+'-parada.webp';
 function tarciImg(){const k=tarciK();setTimeout(tarciViva);return `<img class="eu${TARCI[k]?.alta?' alta':''}" src="${tarciSrc(k)}" alt="" onerror="this.onerror=null;this.src='tarci.webp'">`}

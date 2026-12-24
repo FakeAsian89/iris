@@ -8,37 +8,41 @@
 <meta name="claude:search" content="Protótipo de aplicativo de celular para acompanhar clientes de ótica: aniversários, um ano de compra e pós-venda, com atalho para WhatsApp. Usa clientes fictícios, tem modo claro e escuro e cadastro rápido de venda.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@300;500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#FAF8F4;--card:#fff;--ink:#101826;--soft:#5d6880;--line:#e7e3dc;--main:#173F7C;--main2:#2a5cab;--gold:#F2C443;--tint:#E8EEF8;--on:#fff}
-:root[data-t=dark]{--bg:#0b1220;--card:#141d2f;--ink:#EEF3FB;--soft:#9fabc2;--line:#26334b;--main:#8fb0ee;--main2:#2a5cab;--gold:#F2C443;--tint:#1b2741;--on:#101826}
+:root{
+ --bg:#F8F7F3;--card:#fff;--ink:#10203b;--soft:#5a6985;--line:#e3e8f1;--main:#173F7C;--main2:#2a5cab;--gold:#F2C443;--gold2:#ffe07d;--pink:#ff8fa8;--tint:#EBF1FA;--on:#fff;
+ --night1:#0b1f4b;--night2:#173F7C;
+ --doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23d6e6ff' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.16'%3E%3Cg transform='translate(18 18) rotate(-12)'%3E%3Ccircle cx='14' cy='16' r='10'/%3E%3Ccircle cx='42' cy='16' r='10'/%3E%3Cpath d='M24 14q4-4 8 0M4 14L0 8M52 14l4-6'/%3E%3Cpath d='M46 6l5-4v6zM46 6l-5-4v6z' fill='%23d6e6ff' fill-opacity='.09'/%3E%3C/g%3E%3Cg transform='translate(148 16)'%3E%3Cpath d='M12 24h24a8 8 0 0 0 0-16 10 10 0 0 0-19-3A7 7 0 0 0 12 24z'/%3E%3Cpath d='M20 17q2-2 4 0M28 17q2-2 4 0'/%3E%3C/g%3E%3Cpath d='M108 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3Cpath d='M36 104c-4-7-12-4-10 3 2 5 10 10 10 10s8-5 10-10c2-7-6-10-10-3z'/%3E%3Cpath d='M174 96a16 16 0 0 1 32 0M180 96a10 10 0 0 1 20 0'/%3E%3Cpath d='M110 128l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z'/%3E%3Cg transform='translate(28 164) rotate(8)'%3E%3Cpath d='M10 20h20a7 7 0 0 0 0-14 8 8 0 0 0-15-2 6 6 0 0 0-5 16z'/%3E%3C/g%3E%3Cg transform='translate(138 158) rotate(12)'%3E%3Ccircle cx='12' cy='14' r='8'/%3E%3Ccircle cx='34' cy='14' r='8'/%3E%3Cpath d='M20 12q3-3 6 0'/%3E%3C/g%3E%3Cpath d='M78 72q18-10 36 0' stroke-dasharray='4 5'/%3E%3Cpath d='M140 128q20 12 40-2' stroke-dasharray='3 5'/%3E%3Ccircle cx='88' cy='158' r='1.8' fill='%23d6e6ff' fill-opacity='.24' stroke='none'/%3E%3Ccircle cx='126' cy='62' r='1.6' fill='%23F2C443' fill-opacity='.38' stroke='none'/%3E%3Ccircle cx='66' cy='198' r='1.6' fill='%23F2C443' fill-opacity='.34' stroke='none'/%3E%3Ccircle cx='194' cy='58' r='1.6' fill='%23d6e6ff' fill-opacity='.22' stroke='none'/%3E%3C/svg%3E");
+}
+:root[data-t=dark]{
+ --bg:#0b1938;--card:#13254a;--ink:#EEF4FF;--soft:#a7b8d8;--line:#263f6d;--main:#F2C443;--main2:#3b76d4;--gold:#F2C443;--tint:#1b315e;--on:#0b1f4b;
+ --wl:#1d3566;--wt:#eef4ff;
+}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);font:400 15px/1.45 'DM Sans',system-ui,sans-serif;max-width:480px;margin:0 auto;padding:18px 16px 140px;transition:background .3s}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.45 'DM Sans',system-ui,sans-serif;max-width:480px;margin:0 auto;padding:12px 14px 124px;transition:background .3s;min-height:100dvh}
+:root[data-t=dark] body{background-color:#0b1938;background-image:radial-gradient(90% 45% at 50% 0%,#1d408255,transparent 70%),linear-gradient(180deg,#0b1f4b,#0b1938 45%,#091530)}
 h1,h2,h3{font-family:'Barlow Semi Condensed','Arial Narrow',sans-serif;font-weight:700;line-height:1.15}
 button,input,select,textarea{font:inherit;color:inherit}
 button,.btn{cursor:pointer;border:0;background:none;text-decoration:none}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.flake{position:fixed;top:-20px;pointer-events:none;opacity:.45;text-shadow:0 0 3px #5b8fd0;animation:fall linear infinite;z-index:5}
+.flake{position:fixed;top:-20px;pointer-events:none;opacity:.18;text-shadow:0 0 3px #5b8fd0;animation:fall linear infinite;z-index:0}
 @keyframes fall{to{transform:translateY(110vh) rotate(220deg)}}
 @media (prefers-reduced-motion:reduce){.flake{display:none}}
 /* Abertura com o tema da época (uns 2 s; um toque pula) */
 #abre{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;color:#fff;background:radial-gradient(90% 60% at 50% 38%,#ffffff2e,transparent 70%),linear-gradient(160deg,var(--a),var(--b));transition:opacity .45s}
 #abre.sai{opacity:0}
-#abre .eu{position:relative;height:min(40vh,300px);animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
-#abre .eu img{height:100%;filter:drop-shadow(0 10px 22px #0005)}
-#abre .gorro{position:absolute;left:15%;top:-17%;width:66%;aspect-ratio:40/32;transform:rotate(-13deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M5 26Q10 6 26 5Q36 5 36 18Q31 11 27 12Q30 20 33 26Z' fill='%23d62839'/%3E%3Crect x='2' y='23' width='34' height='8' rx='4' fill='%23fff'/%3E%3Ccircle cx='36' cy='19' r='4' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 3px 4px #0004);animation:pop .6s .35s cubic-bezier(.3,1.6,.5,1) both}
+#abre .eu{width:34px;height:34px;transform:scale(4.6);margin:70px 0 84px}#abre .eu .iris{animation:none}
+#abre.img{background:#0b1f4b;gap:0}#abre.img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}#abre.img.ok img{opacity:1;transition:opacity .35s;animation:aprox 3s ease-out both}@keyframes aprox{from{transform:scale(1.05)}}@media(min-aspect-ratio:9/16){#abre.img img{object-fit:contain}}
+#abre .fel{position:absolute;top:73%;left:0;right:0;text-align:center;font:700 clamp(20px,6vw,28px)/1.2 'Barlow Semi Condensed',sans-serif;color:#ffe08a;text-shadow:0 2px 10px #0006;animation:up .6s .5s both}
 #abre h1{font:700 clamp(28px,8vw,40px)/1.1 'Barlow Semi Condensed',sans-serif;text-align:center;padding:0 20px;text-shadow:0 2px 10px #0004;animation:up .6s .3s both}
-#abre .pe{display:flex;gap:16px;font-size:clamp(44px,13vw,60px);margin-top:-26px}
+#abre .pe{display:flex;gap:16px;font-size:clamp(44px,13vw,60px);}
 #abre .pe span{display:inline-block;animation:pula .9s cubic-bezier(.3,1.6,.5,1) both}
 #abre .pe span:nth-child(2){animation-delay:.12s}#abre .pe span:nth-child(3){animation-delay:.24s}
 #abre .ab-c{position:absolute;top:-40px;pointer-events:none;animation:fall linear both}
 #abre .ab-s{position:absolute;bottom:-60px;pointer-events:none;animation:sobe linear both}
-#abre svg.band{position:absolute;top:0;left:0;width:100%;height:150px;transform-origin:50% 0;animation:balanca 2.2s ease-in-out infinite alternate}
-#abre .brinde{animation:brinde .5s .7s ease-in-out 2 alternate both}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 @keyframes pula{from{transform:translateY(40px) scale(.3);opacity:0}}
 @keyframes sobe{to{transform:translateY(-120vh) rotate(25deg)}}
-@keyframes balanca{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
-@keyframes brinde{to{transform:rotate(-18deg) translateX(-6px)}}
 @media (prefers-reduced-motion:reduce){#abre *{animation:none!important}}
 /* Mensagem do Gustavo: aparece uma vez só, no primeiro uso */
 .carta{background:linear-gradient(#fffaf0,#fdf3dc);color:#3b2f1e;border-radius:22px;padding:24px 20px;margin-top:8px;box-shadow:0 8px 24px #0002;border:1.5px solid #F2C44399;animation:pop .6s cubic-bezier(.3,1.4,.5,1) both}
@@ -47,72 +51,157 @@ button,.btn{cursor:pointer;border:0;background:none;text-decoration:none}
 </head>
 <body>
 <style>
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.logo{display:flex;gap:10px;align-items:center;font:500 26px 'Barlow Semi Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
-.iris{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#101826 0 24%,var(--gold) 26% 40%,var(--main2) 44% 68%,var(--gold) 72% 76%,transparent 78%);position:relative;animation:breathe 5s ease-in-out infinite}
-.iris:after{content:'';position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;top:9px;left:19px}
-html[data-tema=natal] .iris:before{content:'';position:absolute;width:30px;height:24px;left:3px;top:-17px;transform:rotate(-14deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M5 26Q10 6 26 5Q36 5 36 18Q31 11 27 12Q30 20 33 26Z' fill='%23d62839'/%3E%3Crect x='2' y='23' width='34' height='8' rx='4' fill='%23fff'/%3E%3Ccircle cx='36' cy='19' r='4' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain}
-@keyframes breathe{50%{box-shadow:0 0 18px var(--gold)}}
-.ic{width:40px;height:40px;border-radius:50%;background:var(--tint);font-size:18px}
+header{display:flex;justify-content:space-between;align-items:center;margin:-12px -14px 14px;padding:26px 14px 12px;min-height:82px;background:radial-gradient(ellipse 235px 96px at 88% 58%,var(--h2,var(--night2)) 62%,transparent 100%),radial-gradient(65% 130% at 22% 58%,#F2C44326,transparent 72%),var(--doodle),linear-gradient(135deg,var(--h1,var(--night1)),var(--h2,var(--night2)));background-size:auto,auto,180px 180px,auto;border-radius:0 0 26px 26px;border-bottom:1.5px solid #F2C44355;box-shadow:0 8px 24px #0b1f4b26;color:#fff;position:relative;z-index:3}
+.logo{display:flex;gap:9px;align-items:center;padding-top:2px;font:700 28px/1 'Barlow Semi Condensed',system-ui,sans-serif;letter-spacing:.02em;text-transform:lowercase;background:linear-gradient(180deg,#ffe89a,#F2C443);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 6px #F2C44344)}
+.iris{width:42px;height:42px;border-radius:50%;flex:none;position:relative;animation:breathe 5s ease-in-out infinite;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='46%25' r='50%25'%3E%3Cstop offset='0' stop-color='%23ffe48a'/%3E%3Cstop offset='.55' stop-color='%23F2C443'/%3E%3Cstop offset='1' stop-color='%23d99f18'/%3E%3C/radialGradient%3E%3CradialGradient id='b' cx='38%25' cy='30%25' r='70%25'%3E%3Cstop offset='0' stop-color='%234392ff'/%3E%3Cstop offset='.6' stop-color='%231d5bb8'/%3E%3Cstop offset='1' stop-color='%230f357a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg fill='%23fff' fill-opacity='.96'%3E%3Ccircle cx='28' cy='86' r='16'/%3E%3Ccircle cx='16' cy='92' r='11'/%3E%3Ccircle cx='92' cy='86' r='16'/%3E%3Ccircle cx='104' cy='92' r='11'/%3E%3C/g%3E%3Ccircle cx='60' cy='62' r='44' fill='url(%23b)' stroke='%230c1a3a' stroke-width='5'/%3E%3Ccircle cx='60' cy='62' r='40' fill='none' stroke='%23F2C443' stroke-width='3'/%3E%3Cpath d='M30 48a34 34 0 0 1 12-16' fill='none' stroke='%239ad0ff' stroke-width='5' stroke-linecap='round' opacity='.75'/%3E%3Ccircle cx='60' cy='62' r='26' fill='url(%23g)' stroke='%230c1a3a' stroke-width='4'/%3E%3Ccircle cx='60' cy='63' r='16' fill='%230a1529'/%3E%3Ccircle cx='54' cy='56' r='5.5' fill='%23fff'/%3E%3Ccircle cx='66' cy='69' r='2.6' fill='%23fff'/%3E%3Cellipse cx='38' cy='72' rx='6.5' ry='3.8' fill='%23ff8fa8' opacity='.9'/%3E%3Cellipse cx='82' cy='72' rx='6.5' ry='3.8' fill='%23ff8fa8' opacity='.9'/%3E%3Cg transform='translate(80 20) rotate(24)' stroke='%230c1a3a' stroke-width='3.5' stroke-linejoin='round'%3E%3Cpath d='M0 0c-9-9-19-5-16 4s11 7 16-4z' fill='%23F2C443'/%3E%3Cpath d='M0 0c9-9 19-5 16 4s-11 7-16-4z' fill='%23F2C443'/%3E%3Ccircle cx='0' cy='1' r='4.5' fill='%23ffe07d'/%3E%3C/g%3E%3Cpath d='M18 32l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' fill='%23ffe07d'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 2px 8px #F2C44366)}
+.iris:after{content:none}
+html[data-tema=natal]{--h1:#0b1f4b!important;--h2:#173F7C!important;--doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23d6e6ff' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.15'%3E%3Cg transform='translate(18 22) rotate(-10)'%3E%3Ccircle cx='14' cy='18' r='9'/%3E%3Ccircle cx='40' cy='18' r='9'/%3E%3Cpath d='M23 16q4-4 8 0M4 16L0 10M49 16l4-6'/%3E%3Cpath d='M36 9q5-10 12-5q3 2 1 6'/%3E%3C/g%3E%3Cg transform='translate(148 16)'%3E%3Ccircle cx='12' cy='22' r='11'/%3E%3Cpath d='M9 11h6M12 0v11M4 22h16'/%3E%3C/g%3E%3Cg transform='translate(106 72)'%3E%3Cpath d='M9 0v18M0 9h18M3 3l12 12M15 3L3 15'/%3E%3C/g%3E%3Cg transform='translate(28 152)'%3E%3Crect x='2' y='10' width='20' height='14' rx='2'/%3E%3Cpath d='M12 10v14M2 16h20'/%3E%3C/g%3E%3Cpath d='M78 134l1.8 4.5 4.5 1.8-4.5 1.8-1.8 4.5-1.8-4.5-4.5-1.8 4.5-1.8z' fill='%23ffe48a' fill-opacity='.5' stroke='none'/%3E%3Cpath d='M84 36c-3-5-9-3-7 2 1 4 7 8 7 8s6-4 7-8c2-5-4-7-7-2z'/%3E%3Ccircle cx='128' cy='176' r='1.6' fill='%23F2C443' fill-opacity='.45' stroke='none'/%3E%3Ccircle cx='66' cy='86' r='1.4' fill='%23F2C443' fill-opacity='.4' stroke='none'/%3E%3C/svg%3E")}
+html[data-tema=natal] header,html[data-tema=natal] nav{border-color:#F2C44388}
+html:not([data-t=dark])[data-tema=natal] .hero,html[data-t=dark][data-tema=natal] .hero{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='362' height='196' viewBox='0 0 362 196' fill='none'%3E%3Cdefs%3E%3CradialGradient id='gl' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0' stop-color='%23fff5c2' stop-opacity='1'/%3E%3Cstop offset='.32' stop-color='%23ffd970' stop-opacity='.85'/%3E%3Cstop offset='.65' stop-color='%23f2c443' stop-opacity='.25'/%3E%3Cstop offset='1' stop-color='%23f2c443' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M-2 22Q68 42 138 4Q208 26 278 4Q326 22 364 14' stroke='%23ffe39a' stroke-opacity='.52' stroke-width='1.1'/%3E%3Cpath d='M-2 6Q90 36 196 14Q286 30 364 6' stroke='%23f2c443' stroke-opacity='.34' stroke-width='.9'/%3E%3Cg%3E%3Ccircle cx='18' cy='26' r='9' fill='url(%23gl)'/%3E%3Ccircle cx='18' cy='26' r='2.3' fill='%23fff6cc'/%3E%3Ccircle cx='50' cy='29' r='9' fill='url(%23gl)'/%3E%3Ccircle cx='50' cy='29' r='2.4' fill='%23fff6cc'/%3E%3Ccircle cx='82' cy='26' r='8.5' fill='url(%23gl)'/%3E%3Ccircle cx='82' cy='26' r='2.2' fill='%23fff6cc'/%3E%3Ccircle cx='116' cy='18' r='9' fill='url(%23gl)'/%3E%3Ccircle cx='116' cy='18' r='2.3' fill='%23fff6cc'/%3E%3Ccircle cx='150' cy='12' r='8.5' fill='url(%23gl)'/%3E%3Ccircle cx='150' cy='12' r='2.2' fill='%23fff6cc'/%3E%3Ccircle cx='184' cy='19' r='9.5' fill='url(%23gl)'/%3E%3Ccircle cx='184' cy='19' r='2.5' fill='%23fff6cc'/%3E%3Ccircle cx='218' cy='20' r='9' fill='url(%23gl)'/%3E%3Ccircle cx='218' cy='20' r='2.3' fill='%23fff6cc'/%3E%3Ccircle cx='252' cy='12' r='8.5' fill='url(%23gl)'/%3E%3Ccircle cx='252' cy='12' r='2.2' fill='%23fff6cc'/%3E%3Ccircle cx='286' cy='16' r='9' fill='url(%23gl)'/%3E%3Ccircle cx='286' cy='16' r='2.3' fill='%23fff6cc'/%3E%3Ccircle cx='320' cy='19' r='8.5' fill='url(%23gl)'/%3E%3Ccircle cx='320' cy='19' r='2.2' fill='%23fff6cc'/%3E%3Ccircle cx='348' cy='16' r='8.5' fill='url(%23gl)'/%3E%3Ccircle cx='348' cy='16' r='2.2' fill='%23fff6cc'/%3E%3C/g%3E%3Cg fill='%23ffe699'%3E%3Cpath d='M12 88l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z' opacity='.85'/%3E%3Cpath d='M210 92l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z' opacity='.9'/%3E%3Cpath d='M222 114l1.3 3.7 3.7 1.3-3.7 1.3-1.3 3.7-1.3-3.7-3.7-1.3 3.7-1.3z' opacity='.75'/%3E%3Cpath d='M346 168l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' opacity='.75'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(90deg,#0b1f4b 0%,#0b1f4be0 48%,transparent 68%),radial-gradient(54% 96% at 79% 54%,#F2C44358,transparent 68%),radial-gradient(40% 55% at 10% 25%,#d6283918,transparent 72%),var(--doodle),linear-gradient(135deg,#0b1f4b,#173F7C);background-position:top center,center,center,center,0 0,center;background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,repeat,no-repeat;background-size:100% 100%,auto,auto,auto,190px 190px,auto;border-color:#F2C44399;box-shadow:0 12px 28px #0b1f4b33,inset 0 0 24px #F2C44314}
+html:not([data-tema=""]) .hero h1+p{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.10));border:1px solid #F2C443c0;border-radius:99px;padding:3px 13px;margin:7px 0 9px;font-size:12.5px;font-weight:700;color:#fff;box-shadow:0 0 14px #F2C44348,inset 0 1px 0 #fff8;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+html:not([data-tema=""]) .hero h1+p+p{margin-top:2px}
+html[data-tema=natal] .hero:before{width:190px;height:190px;right:-62px;top:-62px;border-color:#F2C44344}
+html[data-tema=natal] .hero:after{content:none}
+html[data-tema=natal] .iris:before{content:'';position:absolute;width:40px;height:30px;left:1px;top:-15px;transform:rotate(-8deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 36'%3E%3Cpath d='M6 25Q11 5 30 4Q42 5 42 18Q36 11 31 12Q35 20 38 25Z' fill='%23d62839' stroke='%230c1a3a' stroke-width='2' stroke-linejoin='round'/%3E%3Crect x='3' y='21' width='35' height='8' rx='4' fill='%23fff' stroke='%230c1a3a' stroke-width='1.8'/%3E%3Ccircle cx='42' cy='19' r='4.2' fill='%23fff' stroke='%230c1a3a' stroke-width='1.6'/%3E%3Cpath d='M29 22l4-5 3 4zM29 22l-4-5-3 4z' fill='%23258c4c' stroke='%230c1a3a' stroke-width='1.2' stroke-linejoin='round'/%3E%3Ccircle cx='29' cy='21' r='2' fill='%23d62839'/%3E%3C/svg%3E") no-repeat center/contain;z-index:2}
+/* Grupo 1: anonovo, carnaval, mulher */
+html[data-tema=anonovo]{--h1:#0b1f4b!important;--h2:#173F7C!important;--doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23ffe9a8' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.26'%3E%3Cg transform='translate(22 18)' stroke='%23ffd966'%3E%3Cpath d='M18 0v8M18 28v8M0 18h8M28 18h8M5 5l6 6M25 25l6 6M31 5l-6 6M11 25l-6 6'/%3E%3Ccircle cx='18' cy='18' r='2' fill='%23ffe89a' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(148 16)' stroke='%23ffe48a'%3E%3Cpath d='M6 4l12 2-5 15c-1.5 4-5.5 3-6-1zM10 21l-3 10M3 31h8'/%3E%3Cpath d='M28 4l-12 2 5 15c1.5 4 5.5 3 6-1zM24 21l3 10M23 31h8'/%3E%3Ccircle cx='17' cy='1' r='1.5' fill='%23ffe89a' stroke='none'/%3E%3Ccircle cx='14' cy='-2' r='1' fill='%23fff6cc' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(150 138)' stroke='%23ffcf4a'%3E%3Cpath d='M18 0v9M18 27v9M0 18h9M27 18h9M5 5l6 6M25 25l6 6M31 5l-6 6M11 25l-6 6'/%3E%3C/g%3E%3Cpath d='M110 82l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z' fill='%23ffe48a' fill-opacity='.52' stroke='none'/%3E%3Ccircle cx='66' cy='86' r='1.8' fill='%23ffe48a' fill-opacity='.42' stroke='none'/%3E%3C/svg%3E")}
+html[data-tema=anonovo] header,html[data-tema=anonovo] nav{border-color:#ffd966aa}
+html:not([data-t=dark])[data-tema=anonovo] .hero,html[data-t=dark][data-tema=anonovo] .hero{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='362' height='196' viewBox='0 0 362 196' fill='none'%3E%3Cg transform='translate(202 18)' stroke='%23ffe07d' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3l11 2-4 14c-1.5 4-5.5 3-6-1zM7 19l-3 10M0 29h8' fill='%23ffe89a' fill-opacity='.18'/%3E%3Cpath d='M25 3l-11 2 4 14c1.5 4 5.5 3 6-1zM21 19l3 10M20 29h8' fill='%23ffe89a' fill-opacity='.18'/%3E%3Ccircle cx='14' cy='-1' r='1.5' fill='%23fff6cc' stroke='none'/%3E%3C/g%3E%3Cg stroke='%23ffd966' stroke-width='1.3' stroke-linecap='round' opacity='.7'%3E%3Cpath d='M238 40l-4-6M238 40l5-6M238 40l7 1M238 40l-7 1M238 40l4 6M238 40l-4 6' transform='translate(106 -16)'/%3E%3Cpath d='M24 14l-3-5M24 14l4-5M24 14l6 1M24 14l-6 1M24 14l3 5M24 14l-3 5' opacity='.55'/%3E%3C/g%3E%3Ccircle cx='216' cy='102' r='2' fill='%23ffe89a'/%3E%3Cpath d='M202 128l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' fill='%23ffe89a' opacity='.75'/%3E%3C/svg%3E"),linear-gradient(90deg,#0b1f4b 0%,#0b1f4be0 48%,transparent 68%),radial-gradient(56% 94% at 79% 54%,#F2C44360,transparent 68%),var(--doodle),linear-gradient(135deg,#0b1f4b,#173F7C);background-position:top center,center,center,0 0,center;background-repeat:no-repeat,no-repeat,no-repeat,repeat,no-repeat;background-size:100% 100%,auto,auto,190px 190px,auto;border-color:#ffd966bb;box-shadow:0 12px 28px #0b1f4b33,inset 0 0 22px #F2C44318}
+html[data-tema=anonovo] .iris:before{content:'';position:absolute;width:30px;height:30px;left:9px;top:-18px;transform:rotate(14deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M6 29L18 6l12 23z' fill='%2328b88a' stroke='%230c1a3a' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M11 20h14M14 14h8' stroke='%23F2C443' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M8 25h20' stroke='%23ff6b6b' stroke-width='2.5'/%3E%3Ccircle cx='18' cy='5' r='3.5' fill='%23fff' stroke='%230c1a3a' stroke-width='1.5'/%3E%3Crect x='5' y='27' width='26' height='5' rx='2.5' fill='%23fff' stroke='%230c1a3a' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat center/contain;z-index:2}
+
+html[data-tema=carnaval]{--h1:#0b2152!important;--h2:#1a3d80!important;--doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 34q10-12 20 0t20 0' stroke='%23ff5da2' stroke-opacity='.52'/%3E%3Cpath d='M138 154q10-12 20 0t20 0' stroke='%232ee59d' stroke-opacity='.52'/%3E%3Cpath d='M148 56q9 10 0 20t0 20' stroke='%23ff8c42' stroke-opacity='.5'/%3E%3Cpath d='M64 166q10-8 18 2' stroke='%23ffe066' stroke-opacity='.52'/%3E%3Ccircle cx='66' cy='42' r='3' fill='%23ff5da2' fill-opacity='.58' stroke='none'/%3E%3Ccircle cx='178' cy='38' r='2.8' fill='%23ffe066' fill-opacity='.62' stroke='none'/%3E%3Crect x='116' y='18' width='6' height='3' rx='1' transform='rotate(28 116 18)' fill='%232ee59d' fill-opacity='.58' stroke='none'/%3E%3Crect x='184' y='108' width='6' height='3' rx='1' transform='rotate(-22 184 108)' fill='%23ff8c42' fill-opacity='.58' stroke='none'/%3E%3Ccircle cx='34' cy='124' r='2.6' fill='%23ffe066' fill-opacity='.55' stroke='none'/%3E%3Ccircle cx='120' cy='176' r='2.6' fill='%23ff5da2' fill-opacity='.55' stroke='none'/%3E%3C/svg%3E")}
+html[data-tema=carnaval] header,html[data-tema=carnaval] nav{border-color:#ff8c42bb}
+html:not([data-t=dark])[data-tema=carnaval] .hero,html[data-t=dark][data-tema=carnaval] .hero{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='362' height='196' viewBox='0 0 362 196' fill='none'%3E%3Cpath d='M0 16q24 14 48 0t48 0' stroke='%23ff5da2' stroke-width='2' stroke-opacity='.65'/%3E%3Cpath d='M254 12q22 14 44 0t44 0' stroke='%232ee59d' stroke-width='2' stroke-opacity='.65'/%3E%3Cpath d='M200 176q18-10 36 0' stroke='%23ffe066' stroke-width='2' stroke-opacity='.65'/%3E%3Ccircle cx='216' cy='46' r='3.2' fill='%23ff8c42' opacity='.85'/%3E%3Crect x='232' y='26' width='7' height='3.5' rx='1' transform='rotate(25 232 26)' fill='%23ff5da2' opacity='.85'/%3E%3Ccircle cx='344' cy='58' r='3' fill='%23ffe066' opacity='.85'/%3E%3Crect x='196' y='108' width='7' height='3.5' rx='1' transform='rotate(-30 196 108)' fill='%232ee59d' opacity='.85'/%3E%3Ccircle cx='348' cy='158' r='3' fill='%23ff5da2' opacity='.8'/%3E%3C/svg%3E"),linear-gradient(90deg,#0b2152 0%,#0b2152e0 48%,transparent 68%),radial-gradient(56% 94% at 79% 54%,#ffe06652,transparent 68%),radial-gradient(40% 55% at 12% 20%,#ff5da228,transparent 72%),var(--doodle),linear-gradient(135deg,#0b2152,#1a3d80);background-position:top center,center,center,center,0 0,center;background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,repeat,no-repeat;background-size:100% 100%,auto,auto,auto,190px 190px,auto;border-color:#ff8c42cc;box-shadow:0 12px 28px #0b1f4b33,inset 0 0 0 1.5px #ff5da244}
+html[data-tema=carnaval] .iris:before{content:'';position:absolute;width:44px;height:28px;left:-1px;top:-15px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 32'%3E%3Cg stroke='%230c1a3a' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M24 24C16 20 8 14 7 6c7 2 14 9 17 18z' fill='%239b5de5'/%3E%3Cpath d='M24 24C21 15 19 6 24 1c5 5 3 14 0 23z' fill='%23F2C443'/%3E%3Cpath d='M24 24c8-4 16-10 17-18-7 2-14 9-17 18z' fill='%2300bbf9'/%3E%3Cpath d='M24 24c-6-6-10-12-8-17 5 3 8 10 8 17z' fill='%23f15bb5'/%3E%3Cpath d='M24 24c6-6 10-12 8-17-5 3-8 10-8 17z' fill='%23ff5d73'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='4' fill='%23ffe07d' stroke='%230c1a3a' stroke-width='1.5'/%3E%3Ccircle cx='24' cy='24' r='1.8' fill='%23f15bb5'/%3E%3C/svg%3E") no-repeat center/contain;z-index:2}
+
+html[data-tema=mulher]{--h1:#2a1c4f!important;--h2:#4a2e78!important;--doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23e8d4ff' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.22'%3E%3Cg transform='translate(24 24)'%3E%3Ccircle cx='12' cy='12' r='3.5'/%3E%3Ccircle cx='12' cy='4' r='3.5'/%3E%3Ccircle cx='20' cy='12' r='3.5'/%3E%3Ccircle cx='12' cy='20' r='3.5'/%3E%3Ccircle cx='4' cy='12' r='3.5'/%3E%3C/g%3E%3Cg transform='translate(148 22)'%3E%3Cpath d='M12 12c-5-8-12-6-10 0 1 4 6 6 10 2 4 4 9 2 10-2 2-6-5-8-10 0z'/%3E%3Cpath d='M12 12c-4 6-8 10-2 10 2 0 2-6 2-10 0 4 0 10 2 10 6 0 2-4-2-10z'/%3E%3C/g%3E%3Cpath d='M104 76l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' fill='%23ffe48a' fill-opacity='.45' stroke='none'/%3E%3Cpath d='M42 146c-4-7-12-4-10 3 2 5 10 10 10 10s8-5 10-10c2-7-6-10-10-3z' stroke='%23ffb3d1' stroke-opacity='.26'/%3E%3Cg transform='translate(148 148)'%3E%3Ccircle cx='10' cy='10' r='3'/%3E%3Ccircle cx='10' cy='3' r='3'/%3E%3Ccircle cx='17' cy='10' r='3'/%3E%3Ccircle cx='10' cy='17' r='3'/%3E%3Ccircle cx='3' cy='10' r='3'/%3E%3C/g%3E%3Ccircle cx='122' cy='176' r='1.7' fill='%23ffb3d1' fill-opacity='.4' stroke='none'/%3E%3Ccircle cx='72' cy='102' r='1.5' fill='%23ffe48a' fill-opacity='.42' stroke='none'/%3E%3C/svg%3E")}
+html[data-tema=mulher] header,html[data-tema=mulher] nav{border-color:#F2C44377}
+html:not([data-t=dark])[data-tema=mulher] .hero,html[data-t=dark][data-tema=mulher] .hero{background-image:linear-gradient(90deg,#2a1c4f 0%,#2a1c4fe0 48%,transparent 68%),radial-gradient(56% 94% at 79% 54%,#F2C4434f,transparent 68%),radial-gradient(42% 56% at 12% 20%,#ff9ec226,transparent 72%),var(--doodle),linear-gradient(135deg,#2a1c4f,#4a2e78);background-position:center,center,center,0 0,center;background-repeat:no-repeat,no-repeat,no-repeat,repeat,no-repeat;background-size:auto,auto,auto,190px 190px,auto;border-color:#F2C44388}
+html[data-tema=mulher] .iris:before{content:'';position:absolute;width:44px;height:22px;left:-1px;top:-8px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 24'%3E%3Cg stroke='%230c1a3a' stroke-width='1.3'%3E%3Cpath d='M10 17c-4-4-2-9 2-7M38 17c4-4 2-9-2-7' fill='%2363c27c'/%3E%3Ccircle cx='12' cy='13' r='5' fill='%23ffb3c6'/%3E%3Ccircle cx='24' cy='9' r='5.5' fill='%23ffe07d'/%3E%3Ccircle cx='36' cy='13' r='5' fill='%23c8a4f5'/%3E%3Ccircle cx='12' cy='13' r='1.8' fill='%23ffe07d' stroke='none'/%3E%3Ccircle cx='24' cy='9' r='2' fill='%23ff8fa8' stroke='none'/%3E%3Ccircle cx='36' cy='13' r='1.8' fill='%23ffe07d' stroke='none'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;z-index:2}
+/* Grupo 2: pascoa, maes, namorados */
+html[data-tema=pascoa]{--h1:#2b2256!important;--h2:#463880!important;--doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23e8dcff' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.22'%3E%3Cg transform='translate(28 22)'%3E%3Cellipse cx='12' cy='18' rx='10' ry='14'/%3E%3Cpath d='M3 16q9-4 18 0M4 23q8 4 16 0'/%3E%3C/g%3E%3Cg transform='translate(148 26)'%3E%3Cpath d='M12 12c-5-8-12-6-10 0 1 4 6 6 10 2 4 4 9 2 10-2 2-6-5-8-10 0z'/%3E%3C/g%3E%3Cpath d='M104 76l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' fill='%23ffe48a' fill-opacity='.45' stroke='none'/%3E%3Cg transform='translate(34 148)'%3E%3Ccircle cx='10' cy='10' r='3'/%3E%3Ccircle cx='10' cy='3' r='3'/%3E%3Ccircle cx='17' cy='10' r='3'/%3E%3Ccircle cx='10' cy='17' r='3'/%3E%3Ccircle cx='3' cy='10' r='3'/%3E%3C/g%3E%3Cg transform='translate(146 144)'%3E%3Cellipse cx='10' cy='16' rx='9' ry='12'/%3E%3Cpath d='M3 16h14'/%3E%3C/g%3E%3Ccircle cx='122' cy='176' r='1.7' fill='%23ffb3c6' fill-opacity='.42' stroke='none'/%3E%3Ccircle cx='72' cy='102' r='1.5' fill='%23ffe48a' fill-opacity='.42' stroke='none'/%3E%3C/svg%3E")}
+html[data-tema=pascoa] header,html[data-tema=pascoa] nav{border-color:#F2C44377}
+html:not([data-t=dark])[data-tema=pascoa] .hero,html[data-t=dark][data-tema=pascoa] .hero{background-image:linear-gradient(90deg,#2b2256 0%,#2b2256e0 48%,transparent 68%),radial-gradient(56% 94% at 79% 54%,#F2C44350,transparent 68%),radial-gradient(42% 56% at 12% 20%,#c9a8ff28,transparent 72%),var(--doodle),linear-gradient(135deg,#2b2256,#463880);background-position:center,center,center,0 0,center;background-repeat:no-repeat,no-repeat,no-repeat,repeat,no-repeat;background-size:auto,auto,auto,190px 190px,auto;border-color:#F2C44388}
+html[data-tema=pascoa] .iris:before{content:'';position:absolute;width:40px;height:30px;left:1px;top:-17px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cg stroke='%230c1a3a' stroke-width='1.8' stroke-linejoin='round'%3E%3Cellipse cx='14' cy='15' rx='5.5' ry='12' transform='rotate(-12 14 15)' fill='%23fff'/%3E%3Cellipse cx='14' cy='15' rx='2.6' ry='7.5' transform='rotate(-12 14 15)' fill='%23ffb3c6' stroke='none'/%3E%3Cpath d='M25 22c-1-9 2-18 8-19 4 0 8 7 6 12-2-4-5-6-7-4-2 2-1 8-1 11z' fill='%23fff'/%3E%3C/g%3E%3Ccircle cx='12' cy='25' r='3.5' fill='%23ffb3c6' stroke='%230c1a3a' stroke-width='1.2'/%3E%3Ccircle cx='22' cy='24' r='4' fill='%23ffe07d' stroke='%230c1a3a' stroke-width='1.2'/%3E%3Ccircle cx='32' cy='25' r='3.5' fill='%23c8a4f5' stroke='%230c1a3a' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat center/contain;z-index:2}
+
+html[data-tema=maes]{--h1:#381c45!important;--h2:#632c5d!important;--doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23ffd6e6' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.22'%3E%3Cpath d='M36 38c-4-7-12-4-10 3 2 5 10 10 10 10s8-5 10-10c2-7-6-10-10-3z' stroke='%23ffb3c6' stroke-opacity='.3'/%3E%3Cg transform='translate(148 22)'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Ccircle cx='12' cy='4' r='4'/%3E%3Ccircle cx='20' cy='12' r='4'/%3E%3Ccircle cx='12' cy='20' r='4'/%3E%3Ccircle cx='4' cy='12' r='4'/%3E%3C/g%3E%3Cpath d='M104 78l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' fill='%23ffe48a' fill-opacity='.45' stroke='none'/%3E%3Cg transform='translate(28 148)'%3E%3Cpath d='M12 10c-6-6-12-2-10 3 2 4 10 7 10 7s8-3 10-7c2-5-4-9-10-3z'/%3E%3C/g%3E%3Cg transform='translate(146 146)'%3E%3Ccircle cx='10' cy='10' r='3'/%3E%3Ccircle cx='10' cy='3' r='3'/%3E%3Ccircle cx='17' cy='10' r='3'/%3E%3Ccircle cx='10' cy='17' r='3'/%3E%3Ccircle cx='3' cy='10' r='3'/%3E%3C/g%3E%3Ccircle cx='122' cy='176' r='1.7' fill='%23ffb3c6' fill-opacity='.42' stroke='none'/%3E%3Ccircle cx='72' cy='102' r='1.5' fill='%23ffe48a' fill-opacity='.42' stroke='none'/%3E%3C/svg%3E")}
+html[data-tema=maes] header,html[data-tema=maes] nav{border-color:#F2C44377}
+html:not([data-t=dark])[data-tema=maes] .hero,html[data-t=dark][data-tema=maes] .hero{background-image:linear-gradient(90deg,#381c45 0%,#381c45e0 48%,transparent 68%),radial-gradient(56% 94% at 79% 54%,#F2C44350,transparent 68%),radial-gradient(42% 56% at 12% 20%,#ff85b32a,transparent 72%),var(--doodle),linear-gradient(135deg,#381c45,#632c5d);background-position:center,center,center,0 0,center;background-repeat:no-repeat,no-repeat,no-repeat,repeat,no-repeat;background-size:auto,auto,auto,190px 190px,auto;border-color:#F2C44388}
+html[data-tema=maes] .iris:before{content:'';position:absolute;width:44px;height:24px;left:-1px;top:-10px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 26'%3E%3Cg stroke='%230c1a3a' stroke-width='1.3'%3E%3Cpath d='M9 19c-4-4-2-9 2-7M39 19c4-4 2-9-2-7' fill='%2363c27c'/%3E%3Ccircle cx='12' cy='15' r='5.5' fill='%23ff8fa8'/%3E%3Ccircle cx='24' cy='10' r='5.5' fill='%23ffb3c6'/%3E%3Ccircle cx='36' cy='15' r='5.5' fill='%23ff8fa8'/%3E%3Cpath d='M10 15q2-2 4 0M22 10q2-2 4 0M34 15q2-2 4 0' fill='none' stroke='%23fff' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='19' r='2.8' fill='%23ffe07d'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;z-index:2}
+
+html[data-tema=namorados]{--h1:#331538!important;--h2:#6a1e47!important;--doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23ffc2d6' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.24'%3E%3Cpath d='M38 38c-5-8-14-5-11 3 2 6 11 12 11 12s9-6 11-12c3-8-6-11-11-3z' stroke='%23ff8fa8' stroke-opacity='.34'/%3E%3Cg transform='translate(144 24)'%3E%3Crect x='2' y='6' width='26' height='18' rx='3'/%3E%3Cpath d='M2 8l13 10L28 8'/%3E%3C/g%3E%3Cpath d='M104 76l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' fill='%23ffe48a' fill-opacity='.45' stroke='none'/%3E%3Cpath d='M42 150c-4-7-12-4-10 3 2 5 10 10 10 10s8-5 10-10c2-7-6-10-10-3z'/%3E%3Cg transform='translate(148 148)'%3E%3Ccircle cx='8' cy='12' r='7'/%3E%3Ccircle cx='17' cy='12' r='7'/%3E%3C/g%3E%3Ccircle cx='122' cy='176' r='1.7' fill='%23ff8fa8' fill-opacity='.44' stroke='none'/%3E%3Ccircle cx='72' cy='102' r='1.5' fill='%23ffe48a' fill-opacity='.42' stroke='none'/%3E%3C/svg%3E")}
+html[data-tema=namorados] header,html[data-tema=namorados] nav{border-color:#F2C44377}
+html:not([data-t=dark])[data-tema=namorados] .hero,html[data-t=dark][data-tema=namorados] .hero{background-image:linear-gradient(90deg,#331538 0%,#331538e0 48%,transparent 68%),radial-gradient(56% 94% at 79% 54%,#F2C4434c,transparent 68%),radial-gradient(44% 58% at 12% 20%,#ff5c8a2c,transparent 72%),var(--doodle),linear-gradient(135deg,#331538,#6a1e47);background-position:center,center,center,0 0,center;background-repeat:no-repeat,no-repeat,no-repeat,repeat,no-repeat;background-size:auto,auto,auto,190px 190px,auto;border-color:#F2C44388}
+html[data-tema=namorados] .iris:before{content:'';position:absolute;width:30px;height:24px;left:6px;top:-14px;transform:rotate(-8deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 30'%3E%3Cpath d='M18 27S4 18 4 10a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 8-14 17-14 17z' fill='%23ff5d8f' stroke='%230c1a3a' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='10' r='2.2' fill='%23fff' opacity='.75'/%3E%3C/svg%3E") no-repeat center/contain;z-index:2}
+/* Grupo 3: sjoao, pais, cliente */
+html[data-tema=sjoao]{--h1:#0b2152!important;--h2:#173F7C!important;--doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23ffdda3' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.22'%3E%3Cpath d='M0 20q110 24 220 0'/%3E%3Cpath d='M24 25v18l10-7 10 7V28M84 31v18l10-7 10 7V31M144 29v18l10-7 10 7V26'/%3E%3Cg transform='translate(148 136)'%3E%3Cpath d='M14 2l10 14-10 14L4 16zM14 30v10'/%3E%3C/g%3E%3Cpath d='M42 152q8-18 16 0M36 156l28-6M36 150l28 6'/%3E%3Cpath d='M104 82l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' fill='%23ffe48a' fill-opacity='.45' stroke='none'/%3E%3Ccircle cx='72' cy='112' r='1.7' fill='%23ff9e64' fill-opacity='.44' stroke='none'/%3E%3Ccircle cx='178' cy='86' r='1.6' fill='%23ffe48a' fill-opacity='.44' stroke='none'/%3E%3C/svg%3E")}
+html[data-tema=sjoao] header,html[data-tema=sjoao] nav{border-color:#F2C44388}
+html:not([data-t=dark])[data-tema=sjoao] .hero,html[data-t=dark][data-tema=sjoao] .hero{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='362' height='196' viewBox='0 0 362 196' fill='none'%3E%3Cpath d='M-2 10Q90 36 182 12Q274 36 364 10' stroke='%23ffe39a' stroke-width='1.3' stroke-opacity='.75'/%3E%3Cpath d='M18 15v16l9-6 9 6V19' fill='%23e63946' fill-opacity='.88'/%3E%3Cpath d='M52 21v16l9-6 9 6V23' fill='%23ffbe0b' fill-opacity='.9'/%3E%3Cpath d='M86 23v16l9-6 9 6V22' fill='%232a9d8f' fill-opacity='.88'/%3E%3Cpath d='M120 20v16l9-6 9 6V18' fill='%23fb8500' fill-opacity='.9'/%3E%3Cpath d='M154 15v16l9-6 9 6V13' fill='%23e63946' fill-opacity='.88'/%3E%3Cpath d='M190 15v16l9-6 9 6V19' fill='%233a86ff' fill-opacity='.88'/%3E%3Cpath d='M224 21v16l9-6 9 6V23' fill='%23ffbe0b' fill-opacity='.9'/%3E%3Cpath d='M258 23v16l9-6 9 6V22' fill='%232a9d8f' fill-opacity='.88'/%3E%3Cpath d='M292 20v16l9-6 9 6V17' fill='%23fb8500' fill-opacity='.9'/%3E%3Cpath d='M326 14v16l9-6 9 6V11' fill='%23e63946' fill-opacity='.88'/%3E%3C/svg%3E"),linear-gradient(90deg,#0b2152 0%,#0b2152e0 48%,transparent 68%),radial-gradient(56% 94% at 79% 54%,#F2C4435a,transparent 68%),radial-gradient(40% 55% at 12% 20%,#ff7a2928,transparent 72%),var(--doodle),linear-gradient(135deg,#0b2152,#173F7C);background-position:top center,center,center,center,0 0,center;background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,repeat,no-repeat;background-size:100% 100%,auto,auto,auto,190px 190px,auto;border-color:#fb8500cc;box-shadow:0 12px 28px #0b1f4b33,inset 0 0 0 1.5px #ffbe0b44}
+html[data-tema=sjoao] .iris:before{content:'';position:absolute;width:46px;height:28px;left:-2px;top:-13px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 30'%3E%3Cg stroke='%230c1a3a' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 19L16 5h20l4 14z' fill='%23f2c46d'/%3E%3Cellipse cx='26' cy='21' rx='24' ry='5.5' fill='%23f6d38b'/%3E%3Crect x='19' y='9' width='7' height='6' rx='1' fill='%23e05a47' stroke-width='1.1'/%3E%3Cpath d='M13 17h26' stroke='%23d6453a' stroke-width='2.4'/%3E%3Ccircle cx='35' cy='18' r='4.2' fill='%23ffca3a' stroke='%230c1a3a' stroke-width='1.2'/%3E%3Ccircle cx='35' cy='18' r='1.7' fill='%236f4518' stroke='none'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;z-index:2}
+
+html[data-tema=pais]{--h1:#132a47!important;--h2:#244a73!important;--doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23cfe3ff' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.2'%3E%3Cg transform='translate(26 24)'%3E%3Cpath d='M10 0h8l-2 7 4 17-6 6-6-6 4-17z'/%3E%3C/g%3E%3Cg transform='translate(148 24)'%3E%3Cpath d='M2 16l24-12-10 24-4-8z'/%3E%3C/g%3E%3Cg transform='translate(28 148)'%3E%3Crect x='2' y='6' width='18' height='18' rx='3'/%3E%3Cpath d='M20 9h4a4 4 0 0 1 0 8h-4'/%3E%3C/g%3E%3Cpath d='M104 78l2.2 5.5 5.5 2.2-5.5 2.2-2.2 5.5-2.2-5.5-5.5-2.2 5.5-2.2z' fill='%23ffe48a' fill-opacity='.45' stroke='none'/%3E%3Cpath d='M154 148c-3-5-9-3-7 2 1 4 7 8 7 8s6-4 7-8c2-5-4-7-7-2z'/%3E%3Ccircle cx='122' cy='176' r='1.7' fill='%23ffe48a' fill-opacity='.42' stroke='none'/%3E%3Ccircle cx='72' cy='98' r='1.5' fill='%23cfe3ff' fill-opacity='.34' stroke='none'/%3E%3C/svg%3E")}
+html[data-tema=pais] header,html[data-tema=pais] nav{border-color:#F2C44377}
+html:not([data-t=dark])[data-tema=pais] .hero,html[data-t=dark][data-tema=pais] .hero{background-image:linear-gradient(90deg,#132a47 0%,#132a47e0 48%,transparent 68%),radial-gradient(56% 94% at 79% 54%,#F2C44348,transparent 68%),radial-gradient(40% 55% at 12% 20%,#5ca8ff20,transparent 72%),var(--doodle),linear-gradient(135deg,#132a47,#244a73);background-position:center,center,center,0 0,center;background-repeat:no-repeat,no-repeat,no-repeat,repeat,no-repeat;background-size:auto,auto,auto,190px 190px,auto;border-color:#F2C44388}
+html[data-tema=pais] .iris:before{content:'';position:absolute;width:44px;height:26px;left:-1px;top:-11px;transform:rotate(-6deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 28'%3E%3Cg stroke='%230c1a3a' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M5 20C5 8 18 4 33 7c6 1 10 6 10 10-8 2-20 4-38 3z' fill='%235084b8'/%3E%3Cpath d='M18 18c10-2 20-2 28 2-4 4-16 4-28-2z' fill='%233b6a9a'/%3E%3Cpath d='M14 10l1.4 3.5 3.5 1.4-3.5 1.4-1.4 3.5-1.4-3.5-3.5-1.4 3.5-1.4z' fill='%23ffe07d' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;z-index:2}
+
+html[data-tema=cliente]{--h1:#0b234e!important;--h2:#144075!important;--doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23d6ecff' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.2'%3E%3Cg transform='translate(26 24)'%3E%3Crect x='2' y='10' width='22' height='16' rx='2'/%3E%3Cpath d='M13 10v16M2 16h22M13 10c-4-6-9-4-6 0M13 10c4-6 9-4 6 0'/%3E%3C/g%3E%3Cg transform='translate(148 24)'%3E%3Crect x='4' y='10' width='20' height='20' rx='3'/%3E%3Cpath d='M9 10V7a5 5 0 0 1 10 0v3'/%3E%3C/g%3E%3Cg transform='translate(28 150)'%3E%3Ccircle cx='10' cy='12' r='8'/%3E%3Ccircle cx='30' cy='12' r='8'/%3E%3Cpath d='M18 10q2-3 4 0'/%3E%3C/g%3E%3Cpath d='M104 78l2.2 5.5 5.5 2.2-5.5 2.2-2.2 5.5-2.2-5.5-5.5-2.2 5.5-2.2z' fill='%23ffe48a' fill-opacity='.45' stroke='none'/%3E%3Cg transform='translate(146 146)'%3E%3Crect x='2' y='6' width='24' height='16' rx='3'/%3E%3Cpath d='M2 8l12 9L26 8'/%3E%3C/g%3E%3Ccircle cx='122' cy='176' r='1.7' fill='%23ffe48a' fill-opacity='.42' stroke='none'/%3E%3C/svg%3E")}
+html[data-tema=cliente] header,html[data-tema=cliente] nav{border-color:#F2C44388}
+html:not([data-t=dark])[data-tema=cliente] .hero,html[data-t=dark][data-tema=cliente] .hero{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='362' height='196' viewBox='0 0 362 196' fill='none'%3E%3Cg transform='translate(198 18)' stroke='%23ffd966' stroke-width='1.4' stroke-linejoin='round'%3E%3Crect x='2' y='10' width='22' height='15' rx='2' fill='%23F2C443' fill-opacity='.24'/%3E%3Cpath d='M13 10v15M2 16h22M13 10c-4-6-9-4-6 0M13 10c4-6 9-4 6 0'/%3E%3C/g%3E%3Cg transform='translate(198 164)' stroke='%23ffe48a' stroke-width='1.4' stroke-linejoin='round'%3E%3Cpath d='M12 10c-6-6-13-3-10 3s7 4 10-3zm0 0c6-6 13-3 10 3s-7 4-10-3z' fill='%23F2C443' fill-opacity='.35'/%3E%3Ccircle cx='12' cy='10' r='2.4' fill='%23ffe48a'/%3E%3C/g%3E%3Cg transform='translate(332 14)' stroke='%23ffd966' stroke-width='1.3'%3E%3Cpath d='M10 8c-5-5-11-2-8 3s6 3 8-3zm0 0c5-5 11-2 8 3s-6 3-8-3z' fill='%23F2C443' fill-opacity='.3'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(90deg,#0b234e 0%,#0b234ee0 48%,transparent 68%),radial-gradient(56% 94% at 79% 54%,#F2C44366,transparent 68%),var(--doodle),linear-gradient(135deg,#0b234e,#144075);background-position:top center,center,center,0 0,center;background-repeat:no-repeat,no-repeat,no-repeat,repeat,no-repeat;background-size:100% 100%,auto,auto,190px 190px,auto;border-color:#ffd24dcc;box-shadow:0 12px 28px #0b1f4b33,inset 0 0 0 1.5px #ffd24d44}
+html[data-tema=cliente] .iris:before{content:'';position:absolute;width:30px;height:30px;left:6px;top:-17px;transform:rotate(-10deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M7 28L18 7l11 21z' fill='%233d8be0' stroke='%230c1a3a' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12 19h12M10 24h16' stroke='%23ffe07d' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M18 1l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z' fill='%23ffe07d' stroke='%230c1a3a' stroke-width='1.1'/%3E%3C/svg%3E") no-repeat center/contain;z-index:2}
+/* Grupo 4: criancas, black, niver */
+html[data-tema=criancas]{--h1:#0b2454!important;--h2:#194582!important;--doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23ffe9a8' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.22'%3E%3Cg transform='translate(24 20)'%3E%3Cpath d='M12 0l10 14-10 16L2 14zM12 30q-4 10 3 16'/%3E%3C/g%3E%3Cg transform='translate(154 24)'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 22q3 10-2 16'/%3E%3C/g%3E%3Cpath d='M104 78l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' fill='%23ffe48a' fill-opacity='.45' stroke='none'/%3E%3Cg transform='translate(32 146)'%3E%3Cpath d='M2 14l22-10-8 22-4-8z'/%3E%3C/g%3E%3Ccircle cx='152' cy='154' r='2.4' fill='%23ff8fa8' fill-opacity='.42' stroke='none'/%3E%3Ccircle cx='118' cy='176' r='2' fill='%234de1b2' fill-opacity='.42' stroke='none'/%3E%3Ccircle cx='72' cy='96' r='1.8' fill='%23ffe48a' fill-opacity='.44' stroke='none'/%3E%3C/svg%3E")}
+html[data-tema=criancas] header,html[data-tema=criancas] nav{border-color:#F2C44388}
+html:not([data-t=dark])[data-tema=criancas] .hero,html[data-t=dark][data-tema=criancas] .hero{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='362' height='196' viewBox='0 0 362 196' fill='none'%3E%3Cg opacity='.78'%3E%3Ccircle cx='216' cy='28' r='10' fill='%23ff5d73'/%3E%3Cpath d='M216 38q-3 10 2 18' stroke='%23ffd6df' stroke-width='1.1'/%3E%3Ccircle cx='236' cy='40' r='9' fill='%23ffbe0b'/%3E%3Cpath d='M236 49q3 9-2 16' stroke='%23fff0b3' stroke-width='1.1'/%3E%3Ccircle cx='206' cy='172' r='8.5' fill='%234cc9f0'/%3E%3Cpath d='M206 181q-2 8 2 14' stroke='%23ccefff' stroke-width='1.1'/%3E%3Ccircle cx='344' cy='26' r='8.5' fill='%2357cc99'/%3E%3Cpath d='M344 35q2 9-2 16' stroke='%23ccf5e3' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(90deg,#0b2454 0%,#0b2454e0 48%,transparent 68%),radial-gradient(56% 94% at 79% 54%,#F2C44354,transparent 68%),var(--doodle),linear-gradient(135deg,#0b2454,#194582);background-position:top center,center,center,0 0,center;background-repeat:no-repeat,no-repeat,no-repeat,repeat,no-repeat;background-size:100% 100%,auto,auto,190px 190px,auto;border-color:#4cc9f0cc;box-shadow:0 12px 28px #0b1f4b33,inset 0 0 0 1.5px #ffbe0b44}
+html[data-tema=criancas] .iris:before{content:'';position:absolute;width:42px;height:28px;left:0;top:-15px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 30'%3E%3Cg stroke='%230c1a3a' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M8 23a15 15 0 0 1 15-15v15z' fill='%23ff6b6b'/%3E%3Cpath d='M23 8a15 15 0 0 1 15 15H23z' fill='%23ffe07d'/%3E%3Cpath d='M16 23c2-9 5-15 7-15s5 6 7 15z' fill='%234cc9f0'/%3E%3Cpath d='M23 23h20c-1 4-10 4-20 2z' fill='%2357cc99'/%3E%3Cpath d='M23 8V4' stroke-width='2'/%3E%3Cellipse cx='16' cy='4' rx='6' ry='2.2' fill='%234cc9f0'/%3E%3Cellipse cx='30' cy='4' rx='6' ry='2.2' fill='%23ff6b6b'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;z-index:2}
+
+html[data-tema=black]{--h1:#0d0e12!important;--h2:#22252e!important;--doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23ffcf66' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.22'%3E%3Cpath d='M32 22l-8 14h9l-6 14 14-18h-9l8-10z' stroke='%23ffaa2b' stroke-opacity='.34'/%3E%3Cg transform='translate(148 22)'%3E%3Crect x='2' y='8' width='24' height='16' rx='3'/%3E%3Cpath d='M9 19l10-6'/%3E%3C/g%3E%3Cg transform='translate(28 146)'%3E%3Crect x='4' y='10' width='20' height='20' rx='3'/%3E%3Cpath d='M9 10V7a5 5 0 0 1 10 0v3'/%3E%3C/g%3E%3Cpath d='M104 78l2.2 5.5 5.5 2.2-5.5 2.2-2.2 5.5-2.2-5.5-5.5-2.2 5.5-2.2z' fill='%23ffcf66' fill-opacity='.5' stroke='none'/%3E%3Cpath d='M160 144l-6 12h7l-5 12 12-16h-7l6-8z' stroke='%23ff5a3c' stroke-opacity='.28'/%3E%3Ccircle cx='122' cy='176' r='1.8' fill='%23ffaa2b' fill-opacity='.48' stroke='none'/%3E%3C/svg%3E")}
+html[data-tema=black] header,html[data-tema=black] nav{border-color:#ffbe4f88}
+html:not([data-t=dark])[data-tema=black] .hero,html[data-t=dark][data-tema=black] .hero{background-image:linear-gradient(90deg,#0d0e12 0%,#0d0e12e0 48%,transparent 68%),radial-gradient(56% 94% at 79% 54%,#ffae2b52,transparent 68%),radial-gradient(38% 52% at 12% 20%,#ff553322,transparent 72%),var(--doodle),linear-gradient(135deg,#0d0e12,#22252e);background-position:center,center,center,0 0,center;background-repeat:no-repeat,no-repeat,no-repeat,repeat,no-repeat;background-size:auto,auto,auto,190px 190px,auto;border-color:#ffbe4f99}
+html[data-tema=black] .iris:before{content:'';position:absolute;width:34px;height:28px;left:4px;top:-15px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 30'%3E%3Cpath d='M21 2L9 17h9l-3 11 14-16h-9z' fill='%23ffcf4a' stroke='%230c0e12' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M19 6l-6 8h5' fill='none' stroke='%23fff6cc' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/contain;z-index:2}
+
+html[data-tema=niver]{--h1:#0d1f4d!important;--h2:#2b245e!important;--doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23ffe6a8' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.22'%3E%3Cg transform='translate(24 24)'%3E%3Crect x='2' y='14' width='24' height='14' rx='2'/%3E%3Cpath d='M2 20q6-4 12 0t12 0M10 14V8M18 14V8'/%3E%3C/g%3E%3Cg transform='translate(152 24)'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 22q3 10-2 16'/%3E%3C/g%3E%3Cpath d='M104 78l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' fill='%23ffe48a' fill-opacity='.48' stroke='none'/%3E%3Cg transform='translate(28 148)'%3E%3Crect x='2' y='10' width='22' height='16' rx='2'/%3E%3Cpath d='M13 10v16M2 16h22M13 10c-4-6-9-4-6 0M13 10c4-6 9-4 6 0'/%3E%3C/g%3E%3Cpath d='M154 150c-4-7-12-4-10 3 2 5 10 10 10 10s8-5 10-10c2-7-6-10-10-3z' stroke='%23ffb3d1' stroke-opacity='.3'/%3E%3Ccircle cx='122' cy='176' r='1.8' fill='%23ffb3d1' fill-opacity='.44' stroke='none'/%3E%3Ccircle cx='72' cy='96' r='1.7' fill='%23ffe48a' fill-opacity='.44' stroke='none'/%3E%3C/svg%3E")}
+html[data-tema=niver] header,html[data-tema=niver] nav{border-color:#F2C44388}
+html:not([data-t=dark])[data-tema=niver] .hero,html[data-t=dark][data-tema=niver] .hero{background-image:linear-gradient(90deg,#0d1f4d 0%,#0d1f4de0 48%,transparent 68%),radial-gradient(56% 94% at 79% 54%,#F2C44358,transparent 68%),radial-gradient(42% 56% at 12% 20%,#ff85b32e,transparent 72%),var(--doodle),linear-gradient(135deg,#0d1f4d,#2b245e);background-position:center,center,center,0 0,center;background-repeat:no-repeat,no-repeat,no-repeat,repeat,no-repeat;background-size:auto,auto,auto,190px 190px,auto;border-color:#F2C44399}
+html[data-tema=niver] .iris:before{content:'';position:absolute;width:34px;height:32px;left:5px;top:-19px;transform:rotate(-8deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 36'%3E%3Cpath d='M7 29L19 6l12 23z' fill='%23ff85b3' stroke='%230c1a3a' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12 20h14M10 25h18' stroke='%23ffe07d' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='19' cy='5' r='3.6' fill='%23fff' stroke='%230c1a3a' stroke-width='1.5'/%3E%3Crect x='17' y='19' width='4' height='8' rx='1' fill='%23fff' stroke='%230c1a3a' stroke-width='1'/%3E%3Cpath d='M19 14c-2 2-2 4 0 5 2-1 2-3 0-5z' fill='%23ffca3a'/%3E%3C/svg%3E") no-repeat center/contain;z-index:2}
+@keyframes breathe{50%{filter:drop-shadow(0 0 14px #F2C443aa)}}
+header .ic{width:44px;height:44px;border-radius:50%;background:#ffffff1c;border:1px solid #ffffff2e;color:#fff;font-size:18px;display:grid;place-items:center;transition:background .2s,transform .15s}
+header .ic:active{transform:scale(.94);background:#F2C44338}
+.ic{width:44px;height:44px;border-radius:50%;background:var(--tint);font-size:18px;display:grid;place-items:center}
 .demo{font-size:12px;color:var(--soft);text-align:center;margin-bottom:12px}
 </style>
-<header><div class="logo"><span class="iris"></span>Íris</div><div style="display:flex;gap:8px"><button class="ic" data-tour aria-label="Rever o tutorial">?</button><button class="ic" id="olho" aria-label="Esconder os valores em reais">👁</button><button class="ic" id="lk" aria-label="Trancar o app agora" hidden>🔒</button><button class="ic" id="theme" aria-label="Trocar modo claro ou escuro">◐</button></div></header>
+<header><div class="logo"><span class="iris"></span>Íris</div><div style="display:flex;gap:8px"><button class="ic" data-tour aria-label="Abrir o guia do Íris">?</button><button class="ic" id="olho" aria-label="Esconder os valores em reais">👁</button><button class="ic" id="lk" aria-label="Trancar o app agora" hidden>🔒</button><button class="ic" id="theme" aria-label="Trocar modo claro ou escuro">◐</button></div></header>
 <style>
-.hero{border-radius:26px;padding:22px;background:linear-gradient(135deg,var(--h1,#173F7C),var(--h2,#2a5cab));color:#fff;position:relative;overflow:hidden}
-.hero:before,.hero:after{content:'';position:absolute;border:1.5px solid #F2C44388;border-radius:50%;width:170px;height:170px;right:-60px;top:-60px}
-.hero:after{width:110px;height:110px;right:-30px;top:-30px}
-.hero h1{font-size:28px;margin-bottom:6px}
-.hero{padding-right:112px;min-height:150px}.hero .eu{position:absolute;right:10px;bottom:0;height:128px;filter:drop-shadow(0 4px 10px #0004);pointer-events:none}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 22px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 4px;text-align:center;font-size:11px;color:var(--soft);transition:.25s}
-.stat b{display:block;font:700 22px 'Barlow Semi Condensed',sans-serif;color:var(--main)}
-.stat.on{border-color:var(--gold);box-shadow:0 0 0 3px #F2C44333,0 0 20px #F2C44366}
-h2{font-size:19px;margin:20px 0 10px}
-.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:9px;animation:up .4s both}
+.hero{border-radius:28px;padding:26px 132px 18px 20px;min-height:196px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(90deg,var(--h1,var(--night1)) 0%,color-mix(in srgb,var(--h1,var(--night1)) 88%,transparent) 48%,transparent 68%),radial-gradient(56% 96% at 79% 54%,#F2C44348,transparent 68%),var(--doodle),linear-gradient(135deg,var(--h1,var(--night1)),var(--h2,var(--night2)));background-size:auto,auto,190px 190px,auto;color:#fff;position:relative;overflow:hidden;border:1.5px solid #F2C44355;box-shadow:0 12px 28px #0b1f4b28}
+.hero:before,.hero:after{content:'';position:absolute;border:1.5px solid #F2C44333;border-radius:50%;width:185px;height:185px;right:-58px;top:-58px;pointer-events:none;z-index:0}
+.hero:after{width:125px;height:125px;right:-26px;top:-26px;border-color:#F2C44344}
+.hero h1{font-size:30px;line-height:1.08;margin-bottom:4px;text-shadow:0 2px 10px #0003;position:relative;z-index:3}
+.hero p{color:#f2f6ff;font-size:14.5px;line-height:1.32;text-shadow:0 1px 4px #0004;position:relative;z-index:3}
+.hero .eu{position:absolute;right:4px;bottom:0;height:172px;width:auto;filter:drop-shadow(0 6px 16px #0b1f4b80);pointer-events:none;z-index:2}
+.hero .eu.alta{right:0;height:100%}/* de gorro: imagem mais alta, colada no canto */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 4px;min-height:66px;text-align:center;font-size:11.5px;color:var(--soft);box-shadow:0 3px 12px #0b1f4b0a;transition:border-color .25s,box-shadow .25s,transform .15s}
+.stat:active{transform:scale(.97)}
+.stat b{display:block;font:700 24px/1.1 'Barlow Semi Condensed',sans-serif;color:var(--main);margin-bottom:2px}
+.stat.on{border-color:var(--gold);box-shadow:0 0 0 3px #F2C44333,0 0 20px #F2C44355}
+h2{font-size:20px;margin:20px 0 10px;display:flex;align-items:center;gap:6px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 13px;margin-bottom:10px;box-shadow:0 4px 14px #0b1f4b09;animation:up .4s both}
 @keyframes up{from{opacity:0;transform:translateY(8px)}}
-.av{width:44px;height:44px;flex:none;border-radius:50%;background:var(--tint);color:var(--main);display:grid;place-items:center;font:700 17px 'Barlow Semi Condensed',sans-serif;box-shadow:inset 0 0 0 1.5px var(--gold)}
+.av{width:46px;height:46px;flex:none;border-radius:50%;background:var(--tint);color:var(--main);display:grid;place-items:center;font:700 18px 'Barlow Semi Condensed',sans-serif;box-shadow:inset 0 0 0 2px var(--gold),0 2px 8px #F2C4432e}
 .who{flex:1;text-align:left;min-width:0}
-.who b{display:block}.who span{font-size:13px;color:var(--soft)}
-.wa{background:var(--main);color:var(--on);border-radius:99px;padding:9px 13px;font-weight:700;font-size:13px;white-space:nowrap}
+.who b{display:block;font-size:15.5px}.who span{font-size:13px;color:var(--soft)}
+.wa{background:var(--main);color:var(--on);border-radius:99px;padding:10px 14px;font-weight:700;font-size:13px;white-space:nowrap;transition:transform .15s,background .2s}
+.wa:active{transform:scale(.96)}
 .wa.done{background:var(--tint);color:var(--main)}
-.empty{color:var(--soft);border:1px dashed var(--line);border-radius:18px;padding:14px;text-align:center}
-.field{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin:5px 0 10px}
+.empty{color:var(--soft);background:var(--card);border:1.5px dashed var(--line);border-radius:22px;padding:16px;text-align:center}
+.field{width:100%;min-height:48px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:5px 0 10px;transition:border-color .15s,box-shadow .15s}
+:root[data-t=dark] input[type=date],:root[data-t=dark] input[type=time]{color-scheme:dark}
 .field:focus{box-shadow:0 0 0 3px #F2C44344;border-color:var(--gold);outline:0}
-.big{display:block;width:100%;text-align:center;background:var(--main);color:var(--on);font-weight:700;border-radius:16px;padding:14px;margin-top:8px}
-.ghost{background:var(--tint);color:var(--main)}
-label{font-size:13px;color:var(--soft)}
+.big{display:block;width:100%;min-height:48px;text-align:center;background:linear-gradient(135deg,var(--night1),var(--night2));color:#fff;font-weight:700;border-radius:18px;padding:13px 16px;margin:8px 0 6px;box-shadow:0 6px 16px #0b1f4b22}
+.big+label,.big+.field,.big+h2{margin-top:16px;display:block}
+:root[data-t=dark] .big:not(.ghost){background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0b1f4b;box-shadow:0 6px 18px #F2C44333}
+.ghost{background:var(--tint);color:var(--main);box-shadow:none;border:1px solid var(--line)}
+:root[data-t=dark] .ghost{color:#eef4ff;border-color:#2f4c82}
+label{font-size:13px;color:var(--soft);display:block;margin-top:4px}
+main{position:relative;z-index:2}
 </style>
 <main id="view"></main>
 <style>
-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(448px,calc(100% - 24px));display:grid;grid-template-columns:1fr 1fr 64px 1fr 1fr;align-items:center;background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:26px;padding:6px 8px;box-shadow:0 10px 30px #0002;z-index:10}
-nav button{font-size:12px;color:var(--soft);padding:6px 0;border-radius:16px}nav button i{display:block;font-style:normal;font-size:17px;line-height:1.2}
-nav button.on{color:var(--main);font-weight:700;background:var(--tint);box-shadow:0 0 14px #F2C44366}
-nav .plus{width:58px;height:58px;margin:-26px auto 0;border-radius:50%;background:linear-gradient(135deg,#F2C443,#ffda6e);color:#101826;font-size:30px;box-shadow:0 6px 18px #F2C44388}
-dialog{margin:auto auto 0;width:100%;max-width:480px;max-height:90vh;border:0;border-radius:28px 28px 0 0;background:var(--bg);color:var(--ink);padding:22px 18px 28px}
+nav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(452px,calc(100% - 20px));display:grid;grid-template-columns:1fr 1fr 66px 1fr 1fr;align-items:center;background:radial-gradient(60% 130% at 50% 0%,#F2C44324,transparent 70%),linear-gradient(135deg,var(--h1,var(--night1)),var(--h2,var(--night2)));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1.5px solid #F2C44355;border-radius:28px;padding:6px 8px;box-shadow:0 12px 30px #0b1f4b44;z-index:10}
+nav button{font-size:11.5px;color:#d6e2f8;padding:6px 2px;min-height:48px;border-radius:18px;transition:background .2s,color .2s}nav button i{display:block;font-style:normal;font-size:18px;line-height:1.25;filter:drop-shadow(0 0 3px #ffffff55)}nav button[data-v="list"] i{filter:brightness(2.2) saturate(1.1) drop-shadow(0 0 3px #ffffff66)}
+nav button.on{color:#ffe07d;font-weight:700;background:#F2C44326;box-shadow:inset 0 0 0 1px #F2C44355,0 0 14px #F2C44333}
+nav .plus{width:58px;height:58px;margin:-26px auto 0;border-radius:50%;background:linear-gradient(135deg,#ffe48a,#F2C443);color:#0b1f4b;font-size:32px;font-weight:700;border:2px solid #0b1f4b22;box-shadow:0 6px 20px #F2C44388,0 0 0 4px #0b1f4b33;display:grid;place-items:center;line-height:1}
+dialog{margin:auto auto 0;width:100%;max-width:480px;max-height:90vh;border:0;border-top:2px solid #F2C44366;border-radius:30px 30px 0 0;background:var(--bg);color:var(--ink);padding:22px 18px 28px;box-shadow:0 -10px 36px #07142f38}
 dialog[open]{animation:sheet .3s ease-out}
 @keyframes sheet{from{transform:translateY(60px);opacity:0}}
 /* .cen = mensagens e tutorial no meio da tela (regra do Gustavo, 23/12). .fim = último passo: deixa o ? do topo à vista */
-dialog.cen{margin:auto;width:calc(100% - 24px);max-width:440px;border-radius:28px}dialog.cen .x{position:absolute;right:14px;top:14px}dialog.cen[open]{animation:pop .35s ease-out}dialog.fim{margin:118px auto auto;max-height:calc(100dvh - 130px)}
-.nvl{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}.nvl li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 12px;font-size:14px;line-height:1.35}.nvl i{font-style:normal;font-size:22px;line-height:1.1}
-dialog::backdrop{background:#0008}
+dialog.cen{margin:auto;width:calc(100% - 24px);max-width:440px;border-radius:28px;border:1.5px solid #F2C44366;box-shadow:0 16px 44px #07142f55}dialog.cen .x{position:absolute;right:14px;top:14px}dialog.cen[open]{animation:pop .35s ease-out}dialog.fim{margin:118px auto auto;max-height:calc(100dvh - 130px)}
+.nvl{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}.nvl li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px;font-size:14px;line-height:1.35}.nvl i{font-style:normal;font-size:22px;line-height:1.1}
+dialog::backdrop{background:#07142f99;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.cf{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:0 14px;margin:0 0 10px;box-shadow:0 4px 14px #0b1f4b08}.cf>summary{list-style:none;padding:14px 0;min-height:48px;font-weight:700;margin:0;display:flex;align-items:center;gap:6px}.cf>summary::-webkit-details-marker{display:none}.cf>summary::after{content:'›';margin-left:auto;font-size:20px;line-height:1;color:var(--soft);transition:transform .2s}.cf[open]>summary::after{transform:rotate(90deg)}.cf>summary .demo{margin:0 8px 0 auto;font-weight:400}.cf>summary:has(.demo)::after{margin-left:0}.cf[open]{padding-bottom:14px}.cf .gbox{border:0;padding:0;margin:0;box-shadow:none}
+input[type=checkbox]{accent-color:var(--main);width:18px;height:18px;flex:none}
+.pnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0}.pnav h3{margin:0;text-align:center}.pnav .ic:disabled{opacity:.3}
+[hidden]{display:none!important}
 .lk{background:none;padding:8px 4px;color:var(--soft);text-decoration:underline;font-size:13px}
 #dedo{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:none;overflow:hidden;pointer-events:none}#dedo b{position:absolute;display:grid;place-items:center;border-radius:50%;background:#F2C443;color:#173F7C;font-size:18px;box-shadow:0 0 0 5px #F2C44366}#dedo i{position:absolute;font-style:normal;font-size:40px;line-height:1;animation:dedo .8s ease-in-out infinite alternate}@keyframes dedo{to{transform:translateY(10px)}}
 .x{float:right}.tour{clear:both}
 summary{cursor:pointer;padding:6px 0;color:var(--main)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
-.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.fotos .demo{grid-column:1/-1}.ft{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--soft);text-align:center;min-width:0}.ft img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:1px solid var(--line)}.ft span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hst{display:flex;gap:6px;align-items:baseline;font-size:14px;margin:6px 0;padding-bottom:6px;border-bottom:1px solid var(--line)}.hst b{white-space:nowrap;font-size:12px;color:var(--soft)}.hx{margin-left:auto;width:28px;height:28px;font-size:12px;flex:none}
-.gbox{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:var(--card)}
-.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 13px}
-.tour h2,.tic{text-align:center}.tic{font-size:46px;margin-top:6px}.tour p{line-height:1.45}
-.chip.on{background:var(--main);color:var(--on);border-color:var(--main)}.novo{display:block;text-align:center;color:var(--main);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase}
+.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.fotos .demo{grid-column:1/-1}.ft{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--soft);text-align:center;min-width:0}.ft img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;border:1px solid var(--line);box-shadow:0 3px 10px #0b1f4b0c}.ft span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hst{display:flex;gap:6px;align-items:baseline;font-size:14px;margin:6px 0;padding-bottom:6px;border-bottom:1px solid var(--line)}.hst b{white-space:nowrap;font-size:12px;color:var(--soft)}.hx{margin-left:auto;width:32px;height:32px;font-size:12px;flex:none}
+.gbox{border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px;background:var(--card);box-shadow:0 4px 14px #0b1f4b08}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:9px 14px;min-height:40px;font-size:13.5px;transition:background .15s,border-color .15s,transform .12s}
+.chip:active{transform:scale(.96)}
+.tour h2,.tic{text-align:center}.tour h2{justify-content:center}.tic{font-size:46px;margin-top:6px}.tour p{line-height:1.45}
+.chip.on{background:linear-gradient(135deg,var(--night1),var(--night2));color:#fff;border-color:transparent;box-shadow:0 3px 10px #0b1f4b22}
+:root[data-t=dark] .chip.on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0b1f4b}.novo{display:block;text-align:center;color:var(--main);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase}
 .wa{min-height:44px;min-width:44px;margin-left:6px}.row.feito{opacity:.55}
-.mc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin:14px 0 4px}
-.mc h3{font-size:17px;display:flex;justify-content:space-between}.mc .big{margin-top:4px}
-.bar{height:12px;border-radius:99px;background:var(--tint);overflow:hidden;margin:10px 0 8px}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--main2),var(--main));transition:width .6s}
-.bar.ok i{background:linear-gradient(90deg,#F2C443,#ffda6e)}
-.pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700;color:#fff}
-.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.kpi div{background:var(--tint);border-radius:14px;padding:10px;font-size:12px;color:var(--soft)}.kpi b{display:block;font:700 19px 'Barlow Semi Condensed',sans-serif;color:var(--ink)}
+.mc{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid #F2C44366;border-radius:24px;padding:16px 16px 14px;margin:14px 0 4px;box-shadow:0 6px 18px #0b1f4b0c}
+.mc h3{font-size:17.5px;display:flex;justify-content:space-between;align-items:center;margin:0 0 4px;line-height:1.2;text-align:left}.mc p{margin:6px 0 0;line-height:1.4;font-size:14.5px;text-align:left}.mc .big{margin-top:4px}
+.bar{height:12px;border-radius:99px;background:var(--tint);overflow:hidden;margin:10px 0 12px}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--main2),var(--gold));transition:width .6s}
+.bar.ok i{background:linear-gradient(90deg,#F2C443,#ffe48a)}
+.pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700;color:#fff;box-shadow:0 2px 8px #0b1f4b1a}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.kpi div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;font-size:12px;color:var(--soft);box-shadow:0 3px 10px #0b1f4b08}.kpi b{display:block;font:700 20px 'Barlow Semi Condensed',sans-serif;color:var(--ink);margin-top:2px}
+:root[data-t=dark] .kpi div{background:#162b54;border-color:#294578}
 .exp{font-size:12px;color:var(--soft);line-height:1.4;margin:3px 0 0}h2+.exp{margin:-6px 0 8px}
 .cvl{display:flex;gap:16px;font-size:12px;color:var(--soft)}.cvl i{display:inline-block;width:18px;border-top:3px solid var(--main);vertical-align:middle;margin-right:6px}.cvl i.an{border-top:2px dashed var(--soft)}
 #cv{display:block;width:100%;touch-action:pan-y;margin-top:4px}#cv text{font-size:11px;fill:var(--soft)}
@@ -120,19 +209,21 @@ summary{cursor:pointer;padding:6px 0;color:var(--main)}
 .meio{display:flex;gap:2px;height:12px;margin:8px 0}.meio i{background:var(--main);border-radius:4px}.meio i.b,.pt.b{background:var(--gold)}.pt{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--main);margin-right:5px}.kpi b small{font-size:12px;font-weight:500;color:var(--soft)}
 .gbox .chips{margin:4px 0 10px}.gbox [role=group]{margin-top:8px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0 4px}.cal span{font-size:11px;text-align:center;color:var(--soft)}
-.cal button{aspect-ratio:1;border-radius:10px;font-size:13px;font-weight:700;line-height:1.1;background:var(--tint);color:var(--ink);position:relative}
+.cal button{aspect-ratio:1;border-radius:12px;font-size:13px;font-weight:700;line-height:1.1;background:var(--card);border:1px solid var(--line);color:var(--ink);position:relative}
+:root[data-t=dark] .cal button{background:#162b54;border-color:#294578}
 .cal button small{display:block;font-size:9px;font-weight:500}.cal button.folga{background:transparent;border:1px dashed var(--line);color:var(--soft);text-decoration:line-through;opacity:.55}
-:root{--wl:#EBF1FA;--wt:#173F7C}:root[data-t=dark]{--wl:#1e2d4a;--wt:#dce7fa}
-.row .wa:not(.done){background:var(--wl);color:var(--wt);box-shadow:inset 0 0 0 1px #173F7C22}
+:root{--wl:#EBF1FA;--wt:#173F7C}:root[data-t=dark]{--wl:#1f386b;--wt:#f2f6ff}
+.row .wa:not(.done){background:var(--wl);color:var(--wt);box-shadow:inset 0 0 0 1px #173F7C26}
+:root[data-t=dark] .row .wa:not(.done){box-shadow:inset 0 0 0 1px #F2C44355}
 .toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:30;background:var(--card);color:var(--ink);border:1.5px solid var(--gold);border-radius:99px;padding:10px 18px;font-weight:700;box-shadow:0 8px 24px #0003;width:max-content;max-width:calc(100vw - 24px);text-align:center;animation:up .3s both}
-html:not([data-t=dark]):not([data-tema=""]) .hero{background:radial-gradient(120% 90% at 100% 0,#F2C44340,transparent 55%),linear-gradient(135deg,color-mix(in srgb,var(--h1) 80%,#fff),color-mix(in srgb,var(--h2) 76%,#fff))}
+/* Todos os 14 temas têm regra própria acima */
 .cal button.hoje{box-shadow:0 0 0 2px var(--gold)}
 input[type=range]{width:100%;accent-color:var(--gold);margin:8px 0}
-.aviso{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:10px 12px;margin:12px 0 0;font-size:14px}.aviso p{flex:1}.aviso .wa{margin:0}
-.upd{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:min(448px,calc(100% - 24px));z-index:20;display:flex;gap:10px;align-items:center;background:var(--main);color:var(--on);border-radius:18px;padding:10px 12px;box-shadow:0 8px 24px #0004}.upd:not(.err){top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 48px));flex-direction:column;text-align:center;padding:24px 20px 12px;border-radius:28px;font-size:17px;box-shadow:0 8px 40px #0008}.upd:not(.err) .lk{background:none;color:var(--on)}.upd p{flex:1}.upd button{background:var(--gold);color:#101826;border-radius:99px;padding:10px 14px;font-weight:700}
+.aviso{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:10px 12px;margin:12px 0 0;font-size:14px}.aviso p{flex:1}.fech{flex-direction:column;align-items:stretch}.fech div{display:flex;flex-wrap:wrap;gap:8px}.aviso .wa{margin:0}
+.upd{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:min(448px,calc(100% - 24px));z-index:20;display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,var(--night1),var(--night2));color:#fff;border:1.5px solid #F2C44366;border-radius:20px;padding:12px 14px;box-shadow:0 10px 28px #07142f55}.upd:not(.err){top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 48px));flex-direction:column;text-align:center;padding:24px 20px 14px;border-radius:28px;font-size:17px;box-shadow:0 14px 44px #07142f88}.upd:not(.err) .lk{background:none;color:#d6e2f8}.upd p{flex:1}.upd button{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#0b1f4b;border-radius:99px;padding:10px 16px;min-height:44px;font-weight:700}
 .dots{display:flex;gap:6px;justify-content:center;margin:16px 0 8px}.dots i{width:8px;height:8px;border-radius:99px;background:var(--line);transition:.25s}.dots i.on{width:22px;background:var(--gold)}
 </style>
-<nav aria-label="Menu"><button data-v="home"><i>🏠</i>Início</button><button data-v="list"><i>👥</i>Clientes</button><button class="plus" id="add" aria-label="Atalhos: nova venda, importar, lançar valor, lembrete">+</button><button data-meta><i>🎯</i>Meta</button><button data-v="conf"><i>⚙️</i>Ajustes</button></nav>
+<nav aria-label="Menu"><button data-v="home"><i>🏠</i>Início</button><button data-v="list"><i>👥</i>Clientes</button><button class="plus" id="add" aria-label="Atalhos: nova venda, foto da OS, lançar valor, lembrete">+</button><button data-meta><i>🎯</i>Meta</button><button data-v="conf"><i>⚙️</i>Ajustes</button></nav>
 <dialog id="sheet"></dialog>
 <script>
 const $=s=>document.querySelector(s),DAY=864e5,KEY='iris-v1';
@@ -157,12 +248,13 @@ S.clients.forEach(c=>{if(/^0/.test(c.tel||'')){let t=c.tel.replace(/^0+/,'');if(
 const nvFix=v=>{v=v||'';const y=+v.slice(0,4);return y&&y>=today().getFullYear()?'1900'+v.slice(4):v};
 if(!S.nv1){S.clients.forEach(c=>{if(c.niver&&+c.niver.slice(0,4)>=2026)c.niver='1900'+c.niver.slice(4)});S.nv1=1}// v14: limpa os chutados antes da virada para 2027
 S.trava=S.trava??2;// minutos fora do app até trancar (0 = na hora). S.bio = id da digital (vazio = desligada)
-const APP_V=15,CMDV=4,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
+const APP_V=16,CMDV=5,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
 // DRIVE=false esconde o backup automático no Google Drive (volta quando o Google Cloud estiver pronto)
 // APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
 S.notif=S.notif||{on:false,hora:'14:00',dias:[1,2,3,4,5,6],tipos:{entrega:true,niver:true,tarefa:true,pos:true,ano:true,sumido:false}};
 const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 // Modo balcão: o olhinho do topo esconde os valores da meta (vale até fechar o app)
+let confAb='',fAb={};// blocos abertos em Ajustes e na ficha
 let priv=sessionStorage.getItem('iris-priv')==='1';const mv=n=>priv?'R$ •••':money(n);
 const num=v=>{v=String(v||'').replace(/[^\d,.]/g,'');if(v.includes(',')&&v.includes('.')&&v.lastIndexOf('.')>v.lastIndexOf(','))v=v.replace(/,/g,'');else if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/\.\d{3}$/.test(v))v=v.replace(/\./g,'');return +v||0};
 // Se não conseguir salvar (memória cheia, etc.), avisa no topo em vez de ficar em silêncio; some quando voltar a salvar
@@ -220,18 +312,39 @@ namorados:['Dia dos Namorados',['♥'],'💘','#96122f','#d6336c','#ff9ab5','#fb
 sjoao:['São João',['★','▲'],'🔥','#a63d12','#1d5c96','#ffb37a','#fcecdf'],
 pais:['Dia dos Pais',['★','●'],'👔','#1c3144','#3d6a80','#9fc6dc','#e8eff4'],
 cliente:['Dia do Cliente',['★','✦'],'🤝','#0f5e5a','#173F7C','#7fd6cc','#e3f3f1'],
-criancas:['Dia das Crianças',['●','★','♥'],'🎈','#1565c0','#e0602a','#9cc8ff','#e7f1fc']};
+criancas:['Dia das Crianças',['●','★','♥'],'🎈','#1565c0','#e0602a','#9cc8ff','#e7f1fc'],
+black:['Black Friday',['✦'],'⚡','#0b0b0f','#a8430f','#ffb37a','#f3ece6'],
+niver:['Aniversário',['🎈','✦','♥'],'🎂','#173F7C','#c2477f','#ffb3d1','#fbe9f1']};
+const NIVER='10-01';// 'MM-DD', só dia e mês (autorizado pelo Gustavo)
 function calendar(y){
  const D=(m,d)=>new Date(y,m-1,d,12),add=(d,n)=>new Date(y,d.getMonth(),d.getDate()+n,12);
  const sunday2=m=>D(m,1+(7-D(m,1).getDay())%7+7);
  const g=y%19,c=Math.floor(y/100),k=y%100,h=(19*g+c-Math.floor(c/4)-Math.floor((c-Math.floor((c+8)/25)+1)/3)+15)%30,l=(32+2*(c%4)+2*Math.floor(k/4)-h-k%4)%7,m=Math.floor((g+11*h+22*l)/451),n=h+l-7*m+114;
- const P=D(Math.floor(n/31),n%31+1),C=add(P,-47),M=sunday2(5),F=sunday2(8);
- return[['anonovo',D(1,1),D(1,6)],['carnaval',add(C,-14),C],['mulher',D(3,1),D(3,8)],['pascoa',add(P,-10),P],['maes',add(M,-14),M],['namorados',D(5,29),D(6,12)],['sjoao',D(6,13),D(6,30)],['pais',add(F,-14),F],['cliente',D(9,8),D(9,15)],['criancas',D(10,1),D(10,12)],['natal',D(12,1),D(12,25)],['anonovo',D(12,26),D(12,31)]];
+ const P=D(Math.floor(n/31),n%31+1),C=add(P,-47),M=sunday2(5),F=sunday2(8),BF=D(11,1+(11-D(11,1).getDay())%7+22);// Black Friday = sexta depois da 4ª quinta de novembro
+ return[['anonovo',D(1,1),D(1,6)],['carnaval',add(C,-14),C],['mulher',D(3,1),D(3,8)],['pascoa',add(P,-10),P],['maes',add(M,-14),M],['namorados',D(5,29),D(6,12)],['sjoao',D(6,13),D(6,30)],['pais',add(F,-14),F],['cliente',D(9,8),D(9,15)],['criancas',D(10,1),D(10,12)],['black',add(BF,-4),BF],['natal',D(12,1),D(12,25)],['anonovo',D(12,26),D(12,31)]];
 }
-function tema(){
- const p=S.tema||'auto';if(p!=='auto')return TEMAS[p]?p:'';
- const t=today();return calendar(t.getFullYear()).find(x=>t>=x[1]&&t<=x[2])?.[0]||'';
-}
+// Só dois jeitos: tema da época (automático) ou sem tema. Tema fixo escolhido em versão antiga vale como automático (surpresa sempre).
+function epoca(){const t=today();if(NIVER&&iso(t).slice(5)===NIVER)return ['niver',t,t];return calendar(t.getFullYear()).find(x=>t>=x[1]&&t<=x[2])}
+const tema=()=>S.tema==='nenhum'?'':epoca()?.[0]||'';
+// Imagem de abertura (abre/*.webp): as que dizem "Feliz dia..." só na última semana; antes disso, a imagem sem tema diz "chegando".
+const SPL_TUDO=['natal','anonovo','sjoao','black','cliente','niver'],SPL_ANO=[2027];// a de Ano Novo tem o ano escrito: cada ano precisa da sua
+const SPL0='abre/normal.webp';// dias sem tema e épocas ainda "chegando"
+function splash(){const e=tema()&&epoca();if(!e)return SPL0;const [id,,fim]=e,t=today();
+ if(id==='anonovo'){const a=t.getFullYear()+(t.getMonth()===11);return SPL_ANO.includes(a)?'abre/anonovo-'+a+'.webp':SPL0}
+ return SPL_TUDO.includes(id)||fim-t<6.5*DAY?'abre/'+id+'.webp':SPL0}
+// Desenho da Tarci no Início: parada primeiro, animada quando terminar de baixar (só a da época). SURPRESA: não citar no app.
+// TARCI = temas com desenho próprio: alta = com acessório na cabeça; chega = ms da entrada, que toca uma vez a cada abertura.
+const TARCI={natal:{alta:1,chega:4900},black:{chega:4900},anonovo:{alta:1,chega:4900}},tarciPronta={};let tarciEnt='',tarciFoi=false;
+const tarciK=()=>TARCI[tema()]?tema():'normal',tarciCalma=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tarciSrc=k=>tarciEnt&&TARCI[k]?.chega?tarciEnt:tarciPronta[k]&&!tarciCalma()?'tarci/'+k+'.webp':'tarci/'+k+'-parada.webp';
+function tarciImg(){const k=tarciK();setTimeout(tarciViva);return `<img class="eu${TARCI[k]?.alta?' alta':''}" src="${tarciSrc(k)}" alt="" onerror="this.onerror=null;this.src='tarci.webp'">`}
+function tarciTroca(){const k=tarciK(),e=$('.hero .eu'),n=tarciSrc(k);if(e&&e.getAttribute('src')!==n)e.src=n}
+function tarciViva(){const k=tarciK();if(tarciCalma()||k in tarciPronta)return;tarciPronta[k]=false;
+ const i=new Image();i.onload=()=>{tarciPronta[k]=true;tarciTroca()};i.onerror=()=>{delete tarciPronta[k]};i.src='tarci/'+k+'.webp';
+ const c=TARCI[k]?.chega;if(!c||tarciFoi)return;tarciFoi=true;
+ fetch('tarci/'+k+'-chegada.webp').then(r=>r.ok?r.blob():Promise.reject()).then(b=>{const t0=Date.now(),v=setInterval(()=>{const a=document.querySelector('#abre');
+  if(Date.now()-t0>6e4)return clearInterval(v);if((a&&!a.classList.contains('sai'))||document.querySelector('dialog[open]')||!$('.hero .eu')||tarciK()!==k)return;
+  clearInterval(v);const u=URL.createObjectURL(b);tarciEnt=u;tarciTroca();setTimeout(()=>{tarciEnt='';tarciTroca();setTimeout(()=>URL.revokeObjectURL(u),1e3)},c)},80)}).catch(()=>{})}
 let shown;
 function season(){
  const id=tema(),root=document.documentElement,T=TEMAS[id];
@@ -257,7 +370,7 @@ function render(){
   const g=groups(),h=new Date().getHours(),hi=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
   const todo=new Set(Object.entries(g).filter(([k])=>k!=='completar'&&k!=='andamento').flatMap(x=>x[1]).filter(c=>c.contato!==iso(today())).map(c=>c.id)).size;
   const tile=[['Hoje',g.niver.length,'niver'],['Amanhã',g.amanha.length,'amanha'],['1 ano',g.ano.length,'ano'],['Pós-venda',g.pos.length,'pos']];
-  v.innerHTML=`<div class="hero"><img class="eu" src="tarci.webp" alt="" width="101" height="128"><h1>${hi},<br>Tarciana ${TEMAS[tema()]?.[2]||''}</h1>${tema()?`<p>Clima de ${TEMAS[tema()][0]}</p>`:''}<p>${todo?`${todo} pessoa${todo>1?'s':''} esperando um carinho seu.`:S.clients.length?'Tudo em dia por hoje! ✨ Você arrasou 💙':'Vamos começar? Toque no + 💛'}</p></div>
+  v.innerHTML=`<div class="hero">${tarciImg()}<h1>${hi},<br>Tarciana ${TEMAS[tema()]?.[2]||''}</h1>${tema()?`<p>${tema()==='niver'?'Hoje o dia é todo seu! 💖':'Clima de '+TEMAS[tema()][0]}</p>`:''}<p>${todo?`${todo} pessoa${todo>1?'s':''} esperando um carinho seu.`:S.clients.length?'Tudo em dia por hoje! ✨ Você arrasou 💙':'Vamos começar? Toque no + 💛'}</p></div>
   ${topo()}${metaCard()}
   ${S.clients.length?'':'<p class="empty" style="margin-top:14px">Para começar, toque em <b>+</b> ou traga seus clientes em <b>Clientes</b>.</p>'}
   <div class="stats">${tile.map(t=>`<button class="stat" data-go="${t[2]}"><b>${t[1]}</b>${t[0]}</button>`).join('')}</div>
@@ -265,22 +378,26 @@ function render(){
   <button class="big ghost" data-task>Novo lembrete</button></section>
   ${SECT.map(([k,t])=>g[k].length?`<section id="s-${k}"><h2>${t}</h2>${[...g[k]].sort((a,b)=>(a.contato===iso(today()))-(b.contato===iso(today()))).map(c=>row(c,k==='entrega'?ent(c):k==='andamento'?andamento(c):buy(c),k==='completar'||k==='andamento'?null:k)).join('')}</section>`:'').join('')}`;
  }else if(view==='list'){
-  v.innerHTML=`<h2>Minha gente</h2><input class="field" id="q" type="search" placeholder="Buscar por nome ou telefone" value="${esc(q)}"><button class="big" data-book>Trazer da agenda</button><button class="big ghost" data-import>Importar da caderneta ou da OS</button><label for="fl">Filtrar</label><select class="field" id="fl"><option value="">Todos</option>${Object.entries({...FAIXA,...NOTA}).map(([k,t])=>`<option value="${k}" ${filt===k?'selected':''}>${t}</option>`).join('')}</select><div id="rows">${listRows()}</div>`;
+  v.innerHTML=`<h2>Minha gente</h2><input class="field" id="q" type="search" placeholder="Buscar por nome ou telefone" value="${esc(q)}"><button class="big" data-book>Trazer da agenda</button><label for="fl">Filtrar</label><select class="field" id="fl"><option value="">Todos</option>${Object.entries({...FAIXA,...NOTA}).map(([k,t])=>`<option value="${k}" ${filt===k?'selected':''}>${t}</option>`).join('')}</select><div id="rows">${listRows()}</div>`;
   $('#fl').onchange=e=>{filt=e.target.value;$('#rows').innerHTML=listRows()};
   $('#q').oninput=e=>{q=e.target.value;$('#rows').innerHTML=listRows()};
  }else{
-  v.innerHTML=`<h2>💬 Falar com o Gustavo</h2><p>Algo deu preguiça, travou ou podia ser mais fácil? Conta pra ele na hora.</p><button class="big" id="gus">💬 Mandar ideia pro Gustavo</button>${S.gus?'<button class="big ghost" id="gust">Trocar o número dele</button>':''}<button class="big ghost" data-uso>📊 Mandar resumo de uso</button><p class="demo" style="text-align:left">Só quais botões você usa e quantas vezes. Nada das suas clientes. Você vê tudo no WhatsApp antes de enviar.</p>${!DRIVE?'':`<h2>☁️ Backup automático no Drive</h2>${S.drive?.on?`<p class="demo" style="text-align:left">✅ Ligado · último: <b>${new Date(S.drive.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</b>. O Íris guarda sozinho quando você mexe em algo. Às vezes pede um toque em <b>Salvar</b> no Início.</p><button class="big" id="dsv">Salvar no Drive agora</button><details><summary>Ver a senha do backup</summary><p><b>${esc(S.bkpw)}</b><br><span class="demo">Anote fora do celular: num celular novo, é ela que abre o backup.</span></p></details><button class="big ghost" id="drs">Restaurar do Drive</button><button class="big ghost" id="dof">Desligar o backup no Drive</button>`
-  :`<p>Guarda uma cópia protegida com senha no seu Google Drive, sozinho. Só o Íris mexe nesse arquivo.</p><input class="field" id="dpw" type="text" autocomplete="off" placeholder="Crie a senha do backup (8 ou mais)" value="${esc(S.bkpw||'')}"><p class="demo" style="text-align:left">📝 Anote essa senha fora do celular. Num celular novo, é ela que abre o backup.</p><button class="big" id="don">Ligar backup no Drive</button><button class="big ghost" id="drs">Já tenho backup: restaurar do Drive</button>`}<p id="dst" class="demo" role="status"></p>`}
-  <h2>Backup</h2><p>Guarde uma cópia dos seus clientes, por exemplo numa conversa só sua no WhatsApp.</p><p class="demo" style="text-align:left">📷 As fotos ainda não vão no backup: ficam só neste celular por enquanto.</p><p class="demo" style="text-align:left">🛟 Último backup: <b>${S.backupEm?br(S.backupEm):'nenhum ainda'}</b> · ${pl(S.clients.length,'cliente','clientes')} no celular</p>
-  <input class="field" id="pw" type="password" placeholder="Senha do backup (não esqueça)" value="${esc(S.bkpw||'')}"><button class="big" id="exp">Copiar backup protegido</button><button class="big ghost" id="drv">📤 Enviar arquivo de backup</button><label for="bf" class="big ghost" style="cursor:pointer">📂 Escolher arquivo de backup</label><input id="bf" type="file" accept=".txt,text/plain" hidden><textarea class="field" id="bk" rows="5" placeholder="Para restaurar, cole o backup aqui"></textarea>
-  <button class="big ghost" id="imp">Restaurar o que colei</button><p id="st" class="demo" role="status"></p><div id="rcf"></div>${snapAntes()?`<button class="big ghost" id="undo">↩️ Desfazer a restauração de ${new Date(snapAntes().em).toLocaleDateString('pt-BR')}</button>`:''}<h2>Enfeites</h2><label for="tm">Tema da época (toque para espiar os outros)</label><select class="field" id="tm"><option value="auto">Automático pelo calendário</option><option value="nenhum">Sem tema</option>${Object.entries(TEMAS).map(([k,t])=>`<option value="${k}" ${S.tema===k?'selected':''}>${t[0]}</option>`).join('')}</select><button class="big ghost" data-abre>🎬 Ver a abertura</button>${!TRAVA?'':`<h2>Trava do app</h2><p class="demo" style="text-align:left">${S.pin?'🔒 Trava ligada. Toque no cadeado lá em cima para trancar na hora.':'Trava desligada.'}</p><input class="field" id="pin" type="password" inputmode="numeric" placeholder="${S.pin?'Nova senha numérica (vazio desliga)':'Senha numérica'}"><button class="big ghost" id="sp">Salvar trava</button>
-  <label for="tt">Trancar quando sair do app</label><select class="field" id="tt">${[[0,'Na hora'],[2,'Depois de 2 minutos fora'],[5,'Depois de 5 minutos fora']].map(([v,t])=>`<option value="${v}" ${S.trava===v?'selected':''}>${t}</option>`).join('')}</select><div id="bio"></div>`}<h2>🔔 Avisos</h2><label class="row"><input type="checkbox" id="non" ${S.notif.on?'checked':''}><span class="who"><b>Um resumo por dia</b><span>Só quando houver alguém para chamar</span></span></label>
+  v.innerHTML=`<h2>Ajustes</h2><details class="cf" data-cf="gus" ${confAb==='gus'?'open':''}><summary>💬 Falar com o Gustavo</summary><p>Algo deu preguiça, travou ou podia ser mais fácil? Conta pra ele na hora.</p><button class="big" id="gus">💬 Mandar ideia pro Gustavo</button>${S.gus?'<button class="big ghost" id="gust">Trocar o número dele</button>':''}<button class="big ghost" data-uso>📊 Mandar resumo de uso</button><p class="demo" style="text-align:left">Só quais botões você usa e quantas vezes. Nada das suas clientes. Você vê tudo no WhatsApp antes de enviar.</p></details>
+  <details class="cf" data-cf="av" ${confAb==='av'?'open':''}><summary>🔔 Avisos e mensagens</summary><label class="row"><input type="checkbox" id="non" ${S.notif.on?'checked':''}><span class="who"><b>Um resumo por dia</b><span>Só quando houver alguém para chamar</span></span></label>
   <label for="nh">A partir de que horas</label><input class="field" type="time" id="nh" value="${S.notif.hora}">
   <label>Em quais dias</label><div class="chips">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((x,i)=>`<button type="button" class="chip${S.notif.dias.includes(i)?' on':''}" data-dia="${i}">${x}</button>`).join('')}</div>
-  <label>O que avisar</label>${Object.entries(NTIPO).map(([k,t])=>`<label class="row"><input type="checkbox" data-nt="${k}" ${S.notif.tipos[k]?'checked':''}><span class="who">${t}</span></label>`).join('')}
+  <label>O que avisar</label>${Object.entries(NTIPO).map(([k,t])=>`<label class="row"><input type="checkbox" data-nt="${k}" ${S.notif.tipos[k]??(k==='rel')?'checked':''}><span class="who">${t}</span></label>`).join('')}
   <button class="big ghost" id="nte">Testar aviso agora</button><p id="nst" class="demo" role="status">O aviso chega a partir do horário escolhido, quando o celular acordar o app (até as 21h).</p>
   <h2>💌 Minhas mensagens</h2><p class="demo" style="text-align:left">Até 3 versões por motivo. Escreva {nome} onde entra o nome da pessoa. Vazio = mensagem padrão.</p><label for="mm">Motivo</label><select class="field" id="mm">${Object.entries(MOT).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select><div id="mmx"></div>
-  <label class="row"><input type="checkbox" id="rnv" ${S.renovar?'checked':''}><span class="who"><b>Lembrar de renovar o exame</b><span>No contato de 1 ano, sugerir renovar a receita</span></span></label>`;
+  <label class="row"><input type="checkbox" id="rnv" ${S.renovar?'checked':''}><span class="who"><b>Lembrar de renovar o exame</b><span>No contato de 1 ano, sugerir renovar a receita</span></span></label></details>
+  <details class="cf" data-cf="enf" ${confAb==='enf'?'open':''}><summary>🎨 Aparência</summary><label for="tm">Jeitinho do Íris</label><select class="field" id="tm"><option value="auto">✨ Com surpresas da época</option><option value="nenhum">Sem tema</option></select></details>
+  <details class="cf" data-cf="bk" ${confAb==='bk'?'open':''}><summary>🛟 Backup${TRAVA?' e trava':''}</summary>${!DRIVE?'':`<h2>☁️ Backup automático no Drive</h2>${S.drive?.on?`<p class="demo" style="text-align:left">✅ Ligado · último: <b>${new Date(S.drive.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</b>. O Íris guarda sozinho quando você mexe em algo. Às vezes pede um toque em <b>Salvar</b> no Início.</p><button class="big" id="dsv">Salvar no Drive agora</button><details><summary>Ver a senha do backup</summary><p><b>${esc(S.bkpw)}</b><br><span class="demo">Anote fora do celular: num celular novo, é ela que abre o backup.</span></p></details><button class="big ghost" id="drs">Restaurar do Drive</button><button class="big ghost" id="dof">Desligar o backup no Drive</button>`
+  :`<p>Guarda uma cópia protegida com senha no seu Google Drive, sozinho. Só o Íris mexe nesse arquivo.</p><input class="field" id="dpw" type="text" autocomplete="off" placeholder="Crie a senha do backup (8 ou mais)" value="${esc(S.bkpw||'')}"><p class="demo" style="text-align:left">📝 Anote essa senha fora do celular. Num celular novo, é ela que abre o backup.</p><button class="big" id="don">Ligar backup no Drive</button><button class="big ghost" id="drs">Já tenho backup: restaurar do Drive</button>`}<p id="dst" class="demo" role="status"></p>`}
+  <p>Guarde uma cópia dos seus clientes, por exemplo numa conversa só sua no WhatsApp.</p><p class="demo" style="text-align:left">📷 As fotos ainda não vão no backup: ficam só neste celular por enquanto.</p><p class="demo" style="text-align:left">🛟 Último backup: <b>${S.backupEm?br(S.backupEm):'nenhum ainda'}</b> · ${pl(S.clients.length,'cliente','clientes')} no celular</p>
+  <input class="field" id="pw" type="password" placeholder="Senha do backup (não esqueça)" value="${esc(S.bkpw||'')}"><button class="big" id="exp">Copiar backup protegido</button><button class="big ghost" id="drv">📤 Enviar arquivo de backup</button><label for="bf" class="big ghost" style="cursor:pointer">📂 Escolher arquivo de backup</label><input id="bf" type="file" accept=".txt,text/plain" hidden><textarea class="field" id="bk" rows="5" placeholder="Para restaurar, cole o backup aqui"></textarea>
+  <button class="big ghost" id="imp">Restaurar o que colei</button><p id="st" class="demo" role="status"></p><div id="rcf"></div>${snapAntes()?`<button class="big ghost" id="undo">↩️ Desfazer a restauração de ${new Date(snapAntes().em).toLocaleDateString('pt-BR')}</button>`:''}${!TRAVA?'':`<h2>Trava do app</h2><p class="demo" style="text-align:left">${S.pin?'🔒 Trava ligada. Toque no cadeado lá em cima para trancar na hora.':'Trava desligada.'}</p><input class="field" id="pin" type="password" inputmode="numeric" placeholder="${S.pin?'Nova senha numérica (vazio desliga)':'Senha numérica'}"><button class="big ghost" id="sp">Salvar trava</button>
+  <label for="tt">Trancar quando sair do app</label><select class="field" id="tt">${[[0,'Na hora'],[2,'Depois de 2 minutos fora'],[5,'Depois de 5 minutos fora']].map(([v,t])=>`<option value="${v}" ${S.trava===v?'selected':''}>${t}</option>`).join('')}</select><div id="bio"></div>`}</details>`;
+  v.querySelectorAll('.cf').forEach(x=>x.ontoggle=()=>{if(x.open){confAb=x.dataset.cf;v.querySelectorAll('.cf').forEach(y=>{if(y!==x)y.open=false})}else if(confAb===x.dataset.cf)confAb=''});
   $('#non').onchange=async e=>{if(e.target.checked){const r=await ligar();$('#nst').textContent=r;e.target.checked=S.notif.on}else{S.notif.on=false;save();sinc();$('#nst').textContent='Avisos desligados.'}};
   $('#nh').onchange=e=>{if(e.target.value){S.notif.hora=e.target.value;save()}};
   document.querySelectorAll('[data-nt]').forEach(x=>x.onchange=()=>{S.notif.tipos[x.dataset.nt]=x.checked;save()});
@@ -336,18 +453,21 @@ function msg(id,k){
  $('#go').onclick=()=>{c.contato=iso(today());if((k==='pos'||k==='ano')&&c.compras.length)last(c)[k+'Em']=iso(today());save();uso('wa_s');uso('m_'+k);toast('Mensagem a caminho 💌');setTimeout(()=>{sh.close();render()},300)};
 }
 function card(id){
- const c=get(id);ids(c);limpaUrls();
- open(`<h2>${esc(c.nome)}</h2><p>📱 +${esc(c.tel)}<br>🎂 ${c.niver?br(c.niver).slice(0,5):'não informado'}<br></p><label><input type="checkbox" id="okc" ${c.ok?'checked':''}> Autorizou meu contato e promoções</label>
+ const c=get(id);if(fAb.id!==id)fAb={id};ids(c);limpaUrls();
+ open(`<h2>${esc(c.nome)}</h2><p>📱 +${esc(c.tel)}<br>🎂 ${c.niver?br(c.niver).slice(0,5):'não informado'}<br></p>
  ${(()=>{const v=c.compras.map(p=>p.valor).filter(Boolean),t=v.reduce((a,b)=>a+b,0);return v.length?`<p>💰 Ticket médio <b>${money(t/v.length)}</b> · total ${money(t)}</p>`:''})()}
  ${age(c)!==null?`<p>🎈 ${age(c)} anos</p>`:''}
- <label>Como é atender (só você vê)<select class="field" id="nt"><option value="">Sem avaliação</option>${Object.entries(NOTA).map(([k,t])=>`<option value="${k}" ${c.nota===k?'selected':''}>${t}</option>`).join('')}</select></label>
- <label>Faixa de idade<select class="field" id="fx"><option value="">Pelo aniversário</option>${Object.entries(FAIXA).map(([k,t])=>`<option value="${k}" ${c.faixa===k?'selected':''}>${t}</option>`).join('')}</select></label>
- ${minor(c)?`<label>Responsável (o WhatsApp deve ser dele)<input class="field" id="rp" value="${esc(c.resp||'')}"></label>`:''}
- <label>Aniversário${c.niver&&c.niver.startsWith('1900')?' <span class="demo">(ano não informado)</span>':''}<input class="field" type="date" id="nv" value="${esc(c.niver||'')}"></label>
+ <button class="big" data-msg="${c.id}" data-k="oi">Chamar no WhatsApp</button><button class="big ghost" data-sale="${c.id}">Registrar nova compra</button>
  <h2>Compras</h2>${[...c.compras].sort((a,b)=>b.data.localeCompare(a.data)).map(p=>`<div class="row"><span class="av">👓</span><div class="who"><b>${esc(p.marca)}</b><span>${[p.modelo,p.lente,lenteTxt(p),p.os&&'OS '+p.os,br(p.data),p.valor&&money(p.valor),p.itens&&itxt(p),p.entrega&&!p.etapa&&(p.entregue?'entregue':'entrega '+br(p.entrega)),p.etapa&&'📋 '+etNome(p.etapa),garAb(p).length&&'🛡️ garantia aberta'].filter(Boolean).map(esc).join(' · ')}</span><button type="button" class="chip" style="margin-top:6px" data-ped="${c.id}:${p.id}">📋 Pedido, garantia e fotos</button> <button type="button" class="chip" style="margin-top:6px" data-edc="${c.id}:${c.compras.indexOf(p)}">✏️ Corrigir</button>${p.grau?`<details><summary>Mostrar grau</summary><span style="white-space:pre-wrap">${esc(p.grau)}</span></details>`:''}</div>${(p.entrega||p.etapa==='pronto')&&!p.entregue?`<button class="wa" data-ent="${c.id}:${c.compras.indexOf(p)}">Entregue</button>`:''}</div>`).join('')}
  <h2>📷 Fotos</h2><div class="fotos" id="cfo"></div><button class="big ghost" data-fadd="${c.id}">📷 Adicionar foto</button>
  <label for="ob">Anotações</label><textarea class="field" id="ob" rows="3">${esc(c.obs)}</textarea>
- <button class="big" data-msg="${c.id}" data-k="oi">Chamar no WhatsApp</button>${c.ok?`<button class="big ghost" data-msg="${c.id}" data-k="promo">Enviar promoção</button>`:''}<button class="big ghost" data-sale="${c.id}">Registrar nova compra</button><details><summary>✏️ Corrigir nome ou telefone</summary><label>Nome<input class="field" id="en" value="${esc(c.nome)}"></label><label>WhatsApp com DDD<input class="field" id="et" inputmode="numeric" value="${esc(c.tel)}"></label><button class="big" id="esv">Salvar correção</button><p id="eer" role="alert"></p></details><button class="big ghost" id="cdl" style="color:#b3261e">🗑 Apagar esta cliente</button>`);
+ <details class="cf" id="fsb" ${fAb.sb||minor(c)&&!c.resp?'open':''}><summary>💛 Sobre a cliente</summary><label><input type="checkbox" id="okc" ${c.ok?'checked':''}> Autorizou meu contato e promoções</label>
+<label>Como é atender (só você vê)<select class="field" id="nt"><option value="">Sem avaliação</option>${Object.entries(NOTA).map(([k,t])=>`<option value="${k}" ${c.nota===k?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label>Faixa de idade<select class="field" id="fx"><option value="">Pelo aniversário</option>${Object.entries(FAIXA).map(([k,t])=>`<option value="${k}" ${c.faixa===k?'selected':''}>${t}</option>`).join('')}</select></label>
+ ${minor(c)?`<label>Responsável (o WhatsApp deve ser dele)<input class="field" id="rp" value="${esc(c.resp||'')}"></label>`:''}
+ <label>Aniversário${c.niver&&c.niver.startsWith('1900')?' <span class="demo">(ano não informado)</span>':''}<input class="field" type="date" id="nv" value="${esc(c.niver||'')}"></label></details>
+ <details class="cf" id="fmo"><summary>⋯ Mais opções</summary>${c.ok?`<button class="big ghost" data-msg="${c.id}" data-k="promo">Enviar promoção</button>`:''}<details><summary>✏️ Corrigir nome ou telefone</summary><label>Nome<input class="field" id="en" value="${esc(c.nome)}"></label><label>WhatsApp com DDD<input class="field" id="et" inputmode="numeric" value="${esc(c.tel)}"></label><button class="big" id="esv">Salvar correção</button><p id="eer" role="alert"></p></details><button class="big ghost" id="cdl" style="color:#b3261e">🗑 Apagar esta cliente</button></details>`);
+ $('#fsb').ontoggle=e=>fAb.sb=e.target.open;
  $('#esv').onclick=()=>{const n=$('#en').value.trim(),t=phone($('#et').value);if(!n)return $('#eer').textContent='Escreva o nome.';if(!t)return $('#eer').textContent='Confira o telefone: com DDD, só números.';const o=S.clients.find(x=>x!==c&&x.tel===t);if(o)return $('#eer').textContent='Esse telefone já é de '+o.nome+'.';c.nome=n;c.tel=t;save();render();card(c.id);toast('Corrigido 💛')};
  $('#cdl').onclick=()=>{if(!confirm('Apagar '+c.nome+' e todas as compras dela?'))return;const i=S.clients.indexOf(c);S.clients.splice(i,1);save();sh.close();render();let volta=false;desfaz(first(c)+' apagada',()=>{volta=true;S.clients.splice(i,0,c);save();render();card(c.id)});setTimeout(()=>{if(!volta&&!get(c.id))fotosDe(c.id).then(l=>l.forEach(f=>fotoTira(f.id)))},6500)};
  $('#okc').onchange=e=>{c.ok=e.target.checked;save();card(c.id)};
@@ -384,7 +504,7 @@ const lenteBts=p=>{
  const meus=(k,sel)=>{const l=jaUsou(k).slice(0,8);sel.forEach(v=>{if(v&&v!=='Outra'&&v!=='Outro'&&!LM.includes(v)&&!LT[v]&&!LA[v]&&!MT[v]&&!l.includes(v))l.push(v)});return l.map(v=>[v,v])};
  const g=(t,k,l,extra='')=>`<div role="group" aria-label="${t}"><span class="demo">${t}</span><div class="chips">${l.map(([v,n])=>{const on=k==='la'?(p.la||[]).includes(v):p[k]===v;return `<button type="button" class="chip${on?' on':''}" aria-pressed="${on}" data-lc="${k}:${esc(v)}">${esc(n)}</button>`}).join('')}</div>${extra}</div>`;
  const outro=(k,on,ph)=>`<input class="field" name="${k}_o" ${on?'':'hidden'} placeholder="${ph}" aria-label="${ph}" autocomplete="off">`;
- return `<div id="lbt" class="gbox"><b>🔎 Lente</b> <span class="demo">tudo opcional, toque só no que quiser</span>
+ return `<div id="lbt" class="gbox"><span class="demo">Toque só no que quiser.</span>
  ${g('Tipo','lt',[...Object.entries(LT),...meus('lt',[p.lt]),['Outra','Outra']],outro('lt',p.lt==='Outra','Qual tipo? Ex.: plana, estética'))}
  ${g('Marca da lente','lm',[...LM.map(m=>[m,m]),...meus('lm',[p.lm]),['Outra','Outra']],outro('lm',p.lm==='Outra','Qual marca?'))}
  <label>Nome da lente<input class="field" name="lente" placeholder="Escreva ou toque numa sugestão" autocomplete="off" style="margin-bottom:4px"></label><div class="chips" id="lsg"></div>
@@ -429,11 +549,12 @@ function marcaLiga(f){
 }
 function sale(id,ei){
  const c=id?get(id):null,ed=c&&ei!=null?c.compras[ei]:null;
- open(`<h2>${ed?'Corrigir compra de '+esc(first(c)):c?'Nova compra de '+esc(first(c)):'Nova venda'}</h2>${ed?'':`<button type="button" class="big ghost" data-osi>📸 Importar da OS</button><p class="demo" style="margin-top:0">Mande a foto no chat Íris e volte por <b>Compartilhar → Íris</b>.<br><button type="button" class="lk" data-colar>Colar resposta</button>${chatLink()?' · <button type="button" class="lk" data-chat="troca">Trocar o chat</button>':''}</p>`}<form id="f">
- ${c?'':`<label>Nome<input class="field" name="nome" required autocomplete="off"></label><label>WhatsApp com DDD<input class="field" name="tel" inputmode="numeric" required placeholder="85 9 9999-9999"></label><label>Aniversário (opcional)<input class="field" name="niver" type="date"></label>`}
+ open(`<h2>${ed?'Corrigir compra de '+esc(first(c)):c?'Nova compra de '+esc(first(c)):'Nova venda'}</h2>${ed?'':`<button type="button" class="big ghost" data-osi>📸 Preencher com a foto da OS</button>`}<form id="f">
+ ${c?'':`<label>Nome<input class="field" name="nome" required autocomplete="off"></label><label>WhatsApp com DDD<input class="field" name="tel" inputmode="numeric" required placeholder="85 9 9999-9999"></label>`}
  <label>Marca da armação (opcional)<input class="field" name="marca" id="marca" placeholder="Digite para buscar" autocomplete="off" style="margin-bottom:4px"></label><div class="chips" id="msg"></div>
- <label>Modelo<input class="field" name="modelo"></label><label>Número da OS<input class="field" name="os" inputmode="numeric"></label>${lenteBts(ed||{})}<label>Valor da compra (R$)<input class="field" name="valor" inputmode="decimal"></label><details><summary>Valor por item (para a comissão)</summary>${G().cats.map(c=>`<label>${esc(c.nome)}${c.pct?` (${pct(c.pct)})`:''}<input class="field" name="it_${c.id}" inputmode="decimal"></label>`).join('')}<p class="demo" style="text-align:left">Se deixar o valor da compra vazio, ele vira a soma dos itens.</p></details><label>Previsão de entrega (opcional)<input class="field" name="entrega" type="date"></label>
- <details><summary>Grau (opcional)</summary><textarea class="field" name="grau" rows="3" placeholder="OD / OE / adição"></textarea></details><label>Data<input class="field" name="data" type="date" value="${iso(today())}" required></label>
+ <label>Número da OS<input class="field" name="os" inputmode="numeric"></label><label>Valor da compra (R$)<input class="field" name="valor" inputmode="decimal"></label><label>Previsão de entrega (opcional)<input class="field" name="entrega" type="date"></label><label>Data<input class="field" name="data" type="date" value="${iso(today())}" required></label>
+ <details class="cf" ${ed&&(ed.lente||ed.lt||ed.lm||ed.mt||ed.la)?'open':''}><summary>🔎 Lente <span class="demo">opcional</span></summary>${lenteBts(ed||{})}</details>
+ <details class="cf"><summary>＋ Mais detalhes <span class="demo">opcional</span></summary>${c?'':'<label>Aniversário<input class="field" name="niver" type="date"></label>'}<label>Modelo da armação<input class="field" name="modelo"></label><details><summary>Valor por item (para a comissão)</summary>${G().cats.map(c=>`<label>${esc(c.nome)}${c.pct?` (${pct(c.pct)})`:''}<input class="field" name="it_${c.id}" inputmode="decimal"></label>`).join('')}<p class="demo" style="text-align:left">Se deixar o valor da compra vazio, ele vira a soma dos itens.</p></details><details><summary>Grau (opcional)</summary><textarea class="field" name="grau" rows="3" placeholder="OD / OE / adição"></textarea></details></details>
  ${c?'':'<label><input type="checkbox" name="ok" required> A pessoa autorizou que eu entre em contato</label>'}
  <button class="big">Salvar</button>${ed?'<button type="button" class="big ghost" id="cpd" style="color:#b3261e">🗑 Apagar esta compra</button>':''}<p id="err" role="alert"></p></form>`);
  if(ed){const f=$('#f');['marca','modelo','os','lente','entrega','grau','data'].forEach(k=>{if(f[k])f[k].value=ed[k]||''});if(nk(ed.marca||'')==='oculos')f.marca.value='';f.valor.value=ed.valor?String(ed.valor).replace('.',','):'';Object.entries(ed.itens||{}).forEach(([k,v])=>{if(f['it_'+k])f['it_'+k].value=String(v).replace('.',',')});
@@ -470,7 +591,7 @@ const FDB=()=>fdb||(fdb=new Promise((ok,no)=>{const r=indexedDB.open('iris-fotos
 const fx=async(m,fn)=>{const d=await FDB();return new Promise((ok,no)=>{const t=d.transaction('f',m),r=fn(t.objectStore('f'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)})};
 const fotosDe=cli=>fx('readonly',s=>s.index('cli').getAll(cli)).catch(()=>[]),fotoPoe=f=>fx('readwrite',s=>s.put(f)),fotoTira=id=>fx('readwrite',s=>s.delete(id));
 const limpaUrls=()=>{furls.forEach(u=>URL.revokeObjectURL(u));furls=[]};
-async function encolhe(f){try{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(x=>ok(x||f),'image/jpeg',.82))}catch(e){return f}}
+async function encolhe(f,max=1600){try{const b=await createImageBitmap(f),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(x=>ok(x||f),'image/jpeg',.82))}catch(e){return f}}
 function fotoAdd(cli,ped,gar,depois){const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;
  i.onchange=async()=>{let n=0;for(const f of i.files){try{await fotoPoe({id:Date.now()+n,cli,ped:ped||0,gar:gar||0,em:new Date().toISOString(),leg:'',blob:await encolhe(f)});n++}catch(e){}}
   if(n){navigator.storage?.persist?.();toast(n>1?n+' fotos guardadas 📷💛':'Foto guardada 📷💛')}else if(i.files.length)toast('Não deu para guardar a foto');depois()};i.click()}
@@ -507,7 +628,7 @@ function pedido(cid,pidv){const c=get(cid),p=c&&c.compras.find(x=>x.id===+pidv);
  $('#gab').onclick=e=>{e.stopPropagation();const m=$('#gmo').value.trim();if(!m){$('#gmo').focus();return}const g={id:Date.now(),em:iso(today()),motivo:m,fim:'',hist:[]};nota(g.hist,'Garantia aberta: '+m);p.gar.push(g);save();render();re()};
  $('#pdv').onclick=e=>{e.stopPropagation();card(c.id)}}
 // Comando do ChatGPT. Mudou campo ou formato? Atualize aqui e em K/read, e suba CMDV (regra do CLAUDE.md).
-const PROMPT=`Você vai me ajudar no Íris, o app de clientes de uma vendedora de ótica. A partir de agora, em TODA foto que eu mandar neste chat (OS, receita, caderneta, nota ou print), leia tudo e responda SOMENTE com um bloco de código, sem nenhum texto antes ou depois, exatamente neste formato:
+const PROMPT=`Leia a foto ou as fotos deste chat (OS, receita, caderneta, nota ou print de uma ótica) e responda SOMENTE com um bloco de código, sem nenhum texto antes ou depois, exatamente neste formato:
 
 ÍRIS v${CMDV}
 Nome:
@@ -530,9 +651,9 @@ Grau: (tudo em uma linha, ex.: OD -1,25 -0,50 x180 | OE -1,00 -0,25 x10 | Adiç�
 Regras:
 - Mais de uma venda ou cliente na foto: repita os campos para cada um, separando com uma linha só com ---.
 - Deixe vazio o que não aparecer ou não der para ler. Não invente nada.
-- Ignore CPF, RG e endereço.
+- Ignore CPF, RG, endereço e tudo o que não tiver campo acima. Não comente nem repita esses dados.
 - Datas sempre dd/mm/aaaa. Se o ano não aparecer, use o ano atual.
-Agora responda só: "Pronto! Pode mandar as fotos 📸"`;
+- Se ainda não houver foto, responda só: "Pode mandar as fotos 📸". Vale também para as próximas fotos deste chat.`;
 const K={nome:'nome',telefone:'tel',whatsapp:'tel',celular:'tel',aniversario:'niver',data:'data',os:'os',marca:'marca',modelo:'modelo',lente:'lente','tipo de lente':'lt','marca da lente':'lm',indice:'mt',material:'mt',adicionais:'la',valor:'valor',itens:'itens',entrega:'entrega','previsao de entrega':'entrega',grau:'grau',receita:'grau'};
 const nvDe=v=>{const m=String(v||'').match(/^\s*(\d{1,2})\/(\d{1,2})\s*$/);return m?date(m[1]+'/'+m[2]+'/1900'):nvFix(date(v))};
 const date=v=>{const m=String(v||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(!m)return'';const x=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`,d=parse(x);return !isNaN(d)&&iso(d)===x?x:''};
@@ -541,56 +662,60 @@ const csv=t=>{const L=t.trim().split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split
  return L.map(r=>{const o={};h.forEach((k,i)=>{if(K[k]&&r[i])o[K[k]]=r[i]});return o}).filter(o=>Object.values(o).some(Boolean))};
 const read=t=>{t=t.replace(/```\w*/g,'');if(!/^[\s*-]*[A-Za-zÀ-ú ]+:/m.test(t)&&/;|\t/.test(t))return csv(t);
  return t.split(/^\s*-{3,}\s*$/m).map(b=>{const o={};b.split('\n').forEach(l=>{const m=l.replace(/\*/g,'').match(/^[\s-]*([^:]+):(.*)$/);if(!m)return;const k=K[nk(m[1])];if(k)o[k]=m[2].trim()});return o}).filter(o=>Object.values(o).some(Boolean))};
-const cmdVer=t=>{const m=nk(t).match(/iris v(\d+)/);return m?+m[1]:0};
-// 📸 Importar da OS: abre o chat fixo "Íris". O link fica só neste celular ('iris-chat', fora do iris-v1 e do backup). '-' = ela preferiu abrir sem link.
-// Só vale o endereço do chat (/c/...). O link de "Compartilhar" (/share/) é uma cópia pública da conversa: recusado.
-const chatK='iris-chat',chatLink=()=>localStorage.getItem(chatK)||'';
-const chatOk=t=>(String(t||'').match(/https:\/\/(?:www\.)?(?:chatgpt\.com|chat\.openai\.com)\/(?:g\/[\w-]+\/)?c\/[\w-]+/)||[''])[0];
-function osAbre(){const l=chatLink();if(!l||S.cmdV&&S.cmdV<CMDV)return osChat();window.open(l==='-'?'https://chatgpt.com/':l,'_blank','noopener')}
-function osChat(){
- const velho=S.cmdV&&S.cmdV<CMDV,feito=S.cmdV===CMDV;
- open(`<h2>📸 Seu chat Íris</h2><p>É só desta vez. Depois, o botão abre direto o seu chat.</p>
- <div class="mc"><h3>1. ${velho?'O comando mudou: crie um chat novo':feito?'Comando copiado ✓':'Ainda não tem o chat?'}</h3><p>Toque no botão, comece um <b>chat novo</b> no ChatGPT, cole e envie. Dê o nome <b>Íris</b> e fixe.</p>${CMDBTN}</div>
- <div class="mc"><h3>2. Cole aqui o link do chat</h3><p>Abra <b>chatgpt.com</b> no Chrome, entre no chat <b>Íris</b> e copie o endereço lá de cima. Não use o link de "Compartilhar": ele deixa a conversa pública.</p>
- <input class="field" id="chl" type="url" inputmode="url" placeholder="https://chatgpt.com/c/..." aria-label="Link do chat Íris" autocomplete="off" value="${esc(chatLink().replace(/^-$/,''))}"><button class="big" data-chat="link">Guardar e abrir o chat</button><p id="che" role="alert"></p></div>
- <button class="big ghost" data-chat="sem">Continuar sem o link</button><p class="demo">Sem o link, o botão abre o ChatGPT e você toca no chat Íris.</p>`)}
-function chatSalva(modo){
- let l='-';if(modo==='link'){const t=$('#chl').value;l=chatOk(t);if(!l){$('#che').textContent=/\/share\//.test(t)?'Esse é o link de compartilhar, que é público. Copie o endereço do chat, que tem /c/ no meio.':'Não reconheci o link. Ele começa com https://chatgpt.com/c/';return}}
- else if(S.cmdV!==CMDV){cmd();localStorage.setItem(chatK,'-');sh.close();return}// sem chat com o comando atual: copia o comando e abre
- localStorage.setItem(chatK,l);S.cmdV=CMDV;save();sh.close();osAbre()}
-async function cmd(){localStorage.removeItem(chatK);try{await navigator.clipboard.writeText(PROMPT)}catch(e){}S.cmdV=CMDV;save();window.open('https://chatgpt.com/','_blank','noopener')}
-const CMDBTN='<button class="big" data-cmd>Copiar comando e abrir o ChatGPT</button>';
-// imp(texto) = volta do Compartilhar → Íris: mostra a venda para conferir. imp('',1) = Colar resposta (reserva).
-function imp(pre,reserva){
- const novo=S.cmdV!==CMDV;
- if(pre||reserva)open(`<h2>${pre?'Confira a venda 💙':'Colar resposta'}</h2>${pre?'<p>Veja se o ChatGPT leu tudo certinho. Só entra no Íris quando você tocar em <b>Salvar</b>.</p>':'<p>No chat Íris, copie a resposta e toque no botão.</p><button class="big" id="pg">📋 Colar resposta</button>'}
+// 📸 Foto da OS: ela tira a foto aqui e o Íris manda para o ChatGPT junto com o comando (Compartilhar do Android). Sem chat fixo, sem link.
+// O comando vai também copiado: se o ChatGPT receber só a foto, é segurar e colar. A foto não é guardada no Íris.
+let osF=[];
+function osFoto(){osF=[];open(`<h2>📸 Foto da OS</h2><p>Tire a foto e o Íris manda para o ChatGPT ler. Pode mandar <b>várias OS de uma vez</b>.</p>
+ <div class="fotos" id="osp"></div>
+ <button type="button" class="big" data-osf="cam">📷 Tirar foto</button><button type="button" class="big ghost" data-osf="gal">🖼️ Escolher da galeria</button>
+ <button type="button" class="big" data-osf="vai" hidden>✨ Mandar para o ChatGPT</button><p id="ose" role="status" class="demo" style="text-align:left"></p>
+ <details><summary>Não deu certo? Outro jeito</summary><p>Abre um <b>chat temporário</b> no ChatGPT, que não fica no histórico, já com o comando. Lá, anexe a foto e envie.</p><button type="button" class="big ghost" data-osf="tmp">Abrir chat temporário</button></details>
+ <p style="text-align:center"><button type="button" class="lk" data-colar>Já tenho a resposta: colar</button></p>`)}
+const osCopia=async()=>{try{await navigator.clipboard.writeText(PROMPT);return true}catch(e){return false}};
+function osPinta(){limpaUrls();$('#osp').innerHTML=osF.map((f,i)=>{const u=URL.createObjectURL(f);furls.push(u);return `<button type="button" class="ft" data-osx="${i}" aria-label="Tirar a foto ${i+1} da lista"><img src="${u}" alt="Foto ${i+1}"><span>✕ tirar</span></button>`}).join('');
+ const v=sh.querySelector('[data-osf=vai]');v.hidden=!osF.length;v.textContent=`✨ Mandar ${osF.length>1?osF.length+' fotos':'a foto'} para o ChatGPT`;sh.querySelector('[data-osf=cam]').classList.toggle('ghost',!!osF.length)}
+async function osFaz(k){
+ if(k==='tmp'){await osCopia();window.open('https://chatgpt.com/?temporary-chat=true&q='+encodeURIComponent(PROMPT),'_blank','noopener');return}
+ if(k==='vai'){const files=osF,ok=await osCopia();
+  const d=[{files,text:PROMPT},{files}].find(x=>navigator.canShare?.(x));
+  if(!d){$('#ose').textContent='Este aparelho não manda foto direto. Use o "Outro jeito" aqui embaixo.';sh.querySelector('details').open=true;return}
+  try{await navigator.share(d);uso('osimp_s');$('#ose').innerHTML=`No ChatGPT: ${ok?'se o texto não aparecer junto da foto, segure o dedo na caixa e toque em <b>Colar</b>. Depois ':''}envie e traga a resposta por <b>Compartilhar → Íris</b> ou copiando.`}
+  catch(e){if(e.name!=='AbortError')$('#ose').textContent='Não consegui mandar agora. Tente de novo ou use o "Outro jeito".'}return}
+ const i=document.createElement('input');i.type='file';i.accept='image/*';if(k==='cam')i.capture='environment';else i.multiple=true;
+ i.onchange=async()=>{for(const f of i.files)osF.push(new File([await encolhe(f,2200)],`os-${osF.length+1}.jpg`,{type:'image/jpeg'}));if($('#osp'))osPinta()};i.click()}
+// imp(texto) = volta do Compartilhar → Íris: mostra a venda para conferir. imp() = Colar resposta (reserva).
+function imp(pre){
+ open(`<h2>${pre?'Confira a venda 💙':'Colar resposta'}</h2>${pre?'<p>Veja se está tudo certinho e complete o que faltou.</p>':'<p>No ChatGPT, copie a resposta e toque no botão.</p><button class="big" id="pg">📋 Colar resposta</button>'}
  <div id="pv" role="status"></div>
- <details id="cdt"${pre?'':' open'}><summary>✏️ Corrigir o texto ou escolher a cliente</summary>
- <label for="cl">De quem é? (se o nome ficou tapado)</label><select class="field" id="cl"><option value="">Usar o nome do texto</option>${S.clients.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select>
+ <details id="cdt"${pre?'':' open'}><summary>✏️ Corrigir o texto</summary>
  <label for="tx">Resposta do ChatGPT</label><textarea class="field" id="tx" rows="9"></textarea><button class="big ghost" id="rv">Conferir</button></details>`);
- else open(`<h2>Importar com o ChatGPT</h2>${novo?`<div class="mc"><h3>⚙️ Configure uma vez</h3><p>1. Toque no botão: ele copia o comando e abre o ChatGPT.<br>2. Comece um <b>chat novo</b>, cole e envie.<br>3. Dê o nome <b>Íris</b> ao chat e fixe.<br>Depois é só mandar as fotos nesse chat.</p>${CMDBTN}</div>`
- :'<p>No seu chat <b>Íris</b> do ChatGPT, mande a foto da OS, receita ou caderneta. Na resposta, toque em <b>Compartilhar → Íris</b>, ou copie e toque em <b>Colar resposta</b>.</p>'}
- <p class="demo" style="text-align:left">Se tiver grau, tape nome, CPF e telefone antes da foto. A foto que você manda ao ChatGPT não fica no Íris. Quer guardar a OS ou a receita? Na ficha da cliente, toque em <b>📷 Adicionar foto</b>.</p>
- <button class="big" id="pg">📋 Colar resposta</button>
- <label for="cl">De quem é? (se o nome ficou tapado)</label><select class="field" id="cl"><option value="">Usar o nome do texto</option>${S.clients.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select>
- <label for="tx">Resposta do ChatGPT (ou lista: data;nome;telefone;OS;marca;valor;entrega)</label><textarea class="field" id="tx" rows="6"></textarea><button class="big ghost" id="rv">Conferir</button><div id="pv" role="status"></div>
- ${novo?'':`<details><summary>Configurar o chat de novo</summary>${CMDBTN}</details>`}`);
- $('#tx').oninput=$('#cl').onchange=()=>$('#pv').innerHTML='';
+ $('#tx').oninput=()=>$('#pv').innerHTML='';
  $('#rv').onclick=()=>{
-  const raw=$('#tx').value,sel=get($('#cl').value),all=read(raw),out=$('#pv');
-  const find=o=>{if(sel)return sel;let t=phone(o.tel);o.t=t;return S.clients.find(c=>t&&c.tel===t)||S.clients.find(c=>o.nome&&c.nome.toLowerCase()===o.nome.toLowerCase())};
-  const velho=all.length&&/:/.test(raw)&&cmdVer(raw)<CMDV?`<div class="aviso"><p>⚠️ Seu chat do ChatGPT está com o comando antigo.</p><button class="wa" data-cmd>Atualizar</button></div>`:'';
-  const bad=all.filter(o=>!date(o.data)||(!find(o)&&(!o.nome||(o.t||'').length<12)));
-  if(!all.length||bad.length){out.innerHTML=velho+`<p>${all.length?bad.length+' bloco(s) sem data válida, ou cliente novo sem nome e telefone. Complete no texto.':/https?:\/\/\S*(chatgpt|openai)/.test(raw)?'Veio só o link da conversa, sem os dados. No ChatGPT, toque em <b>Copiar</b> embaixo da resposta e, aqui, em <b>Colar resposta</b>.</p><button class="big" data-colar>Colar resposta</button><p>':'Não encontrei dados no texto.'}</p>`;if($('#cdt'))$('#cdt').open=true;return}
+  const raw=$('#tx').value,all=read(raw),out=$('#pv');
+  // Cliente que já está no Íris: pelo telefone ou pelo nome igual (aí o telefone vem do cadastro). Nome igual com outro telefone, ou só parecido: ela confirma.
+  const find=o=>{if(o.cid)return get(o.cid);const t=o.t=phone(o.tel)||'',p=t&&S.clients.find(c=>c.tel===t);if(p)return p;const l=o.nome?S.clients.filter(c=>nk(c.nome)===nk(o.nome)):[];return l.length===1&&!t?l[0]:null};
+  const pal=x=>nk(x||'').split(/\s+/).filter(w=>w&&!/^(de|da|do|das|dos|e)$/.test(w));
+  const parec=o=>{const a=pal(o.nome);return a.length?S.clients.filter(c=>{const b=pal(c.nome),[m,g]=a.length<b.length?[a,b]:[b,a];return a[0]===b[0]&&m.every(w=>g.includes(w))}).slice(0,3):[]};
+  if(!all.length){out.innerHTML=`<p>${/https?:\/\/\S*(chatgpt|openai)/.test(raw)?'Veio só o link da conversa, sem os dados. No ChatGPT, toque em <b>Copiar</b> embaixo da resposta e, aqui, em <b>Colar resposta</b>.</p><button class="big" data-colar>Colar resposta</button><p>':'Não encontrei dados no texto.'}</p>`;if($('#cdt'))$('#cdt').open=true;return}
+  all.forEach(o=>{o.semData=!date(o.data);o.dt=date(o.data)||iso(today());o.semValor=!num(o.valor);o.semOs=!o.os;o.semNome=!o.nome;o.semTel=!phone(o.tel)});
+  // Só o que faltou na foto vira campo para digitar
+  const falta=(o,i)=>{const c=find(o),f=(k,t,x)=>`<label>${t}<input class="field" data-fi="${i}:${k}" value="${esc(o[k]||'')}" ${x}></label>`,q=c?[]:parec(o);
+   return (q.length?`<div class="chips">${q.map(c=>`<button type="button" class="chip" data-fc="${i}:${c.id}">É ${esc(c.nome)}, final ${esc(c.tel.slice(-4))}?</button>`).join('')}</div>`:'')
+   +(o.semNome&&!o.cid?f('nome','Nome','list="fcl" autocomplete="off"'):'')+(!c&&o.semTel?f('tel','WhatsApp com DDD','inputmode="numeric" placeholder="85 9 9999-9999"'):'')
+   +(o.semData?f('dt','Data da venda','type="date"'):'')+(o.semOs&&!o.grau?f('os','Número da OS (opcional)','inputmode="numeric"'):'')+(o.semValor&&!(o.grau&&!o.os)?f('valor','Valor (R$), para contar na meta','inputmode="decimal"'):'')};
   const rep=all.filter(o=>osDup(o.os)).length;
-  out.innerHTML=velho+all.map(o=>{const du=osDup(o.os);return `<p class="row"><span class="who"><b>${esc(find(o)?.nome||o.nome)}</b><span>${['data','os','marca','modelo','lente','lt','lm','mt','la','valor','itens','entrega','grau'].filter(k=>o[k]).map(k=>esc(({os:'OS',marca:'armação',lt:'tipo de lente',lm:'marca da lente',mt:'índice',la:'adicionais'}[k]||k)+': '+o[k])).join(' · ')}${du?`<br>⚠️ <b>OS já cadastrada para ${esc(du.c.nome)}</b>`:''}</span></span></p>`}).join('')+(rep?`<label><input type="checkbox" id="c3" checked> Pular as OS que já estão cadastradas (${rep})</label><br>`:'')+`<label><input type="checkbox" id="c1"> Autorizaram meu contato</label><br><button class="big" id="sv">Salvar</button><p id="er"></p>`;
+  const lista=()=>{$('#pvl').innerHTML=all.map((o,i)=>{const du=osDup(o.os),fx=falta(o,i);return `<div class="row" style="margin-bottom:6px"><span class="who"><b>${esc(find(o)?.nome||o.nome||'Cliente sem nome na foto')}</b><span>${find(o)?'✓ já está no Íris · ':''}${['data','os','marca','modelo','lente','lt','lm','mt','la','valor','itens','entrega','grau'].filter(k=>o[k]).map(k=>esc(({os:'OS',marca:'armação',lt:'tipo de lente',lm:'marca da lente',mt:'índice',la:'adicionais'}[k]||k)+': '+o[k])).join(' · ')}${du?`<br>⚠️ <b>OS já cadastrada para ${esc(du.c.nome)}</b>`:''}</span></span></div>${fx?`<div class="gbox"><span class="demo" style="display:block;text-align:left">Faltou na foto:</span>${fx}</div>`:''}`}).join('');
+   $('#pvl').querySelectorAll('[data-fi]').forEach(x=>{const [i,k]=x.dataset.fi.split(':');x.oninput=()=>all[i][k]=x.value;if(k==='nome'||k==='tel')x.onchange=()=>{all[i][k]=x.value;setTimeout(lista,150)}});
+   $('#pvl').querySelectorAll('[data-fc]').forEach(x=>x.onclick=e=>{e.stopPropagation();const [i,id]=x.dataset.fc.split(':');all[i].cid=+id;lista()})};
+  out.innerHTML=`<datalist id="fcl">${S.clients.map(c=>`<option value="${esc(c.nome)}">`).join('')}</datalist><div id="pvl"></div>`+(rep?`<label><input type="checkbox" id="c3" checked> Pular as OS que já estão cadastradas (${rep})</label><br>`:'')+`<label><input type="checkbox" id="c1"> Autorizaram meu contato</label><br><button class="big" id="sv">Salvar</button><p id="er" role="alert"></p>`;lista();
   $('#sv').onclick=()=>{const antes=conta().pct;
+   const fal=all.find(o=>!($('#c3')?.checked&&osDup(o.os))&&(!o.dt||!find(o)&&(!o.nome?.trim()||o.t.length<12)));if(fal){$('#er').textContent=!fal.dt?'Falta a data da venda.':!fal.nome?.trim()?'Falta o nome da cliente.':`Falta o WhatsApp de ${fal.nome} (com DDD).`;return}
    if(!$('#c1').checked){$('#er').textContent='Marque a autorização de contato para salvar.';return}
-   let n=0;all.forEach((o,i)=>{if($('#c3')?.checked&&osDup(o.os))return;n++;const p={data:date(o.data),marca:maDe(o.marca)||(o.grau&&!o.os&&!o.valor?'Receita':'Óculos'),modelo:o.modelo||'',os:o.os||'',lente:o.lente||'',valor:num(o.valor),grau:o.grau||'',entrega:date(o.entrega)};
+   let n=0;all.forEach((o,i)=>{if($('#c3')?.checked&&osDup(o.os))return;n++;const p={data:o.dt,marca:maDe(o.marca)||(o.grau&&!o.os&&!o.valor?'Receita':'Óculos'),modelo:o.modelo||'',os:o.os||'',lente:o.lente||'',valor:num(o.valor),grau:o.grau||'',entrega:date(o.entrega)};
     const lt=lerLente(o.lt).lt||(/^\s*(sem|nao|nenhum)|^[\s\-–—.]*$/.test(nk(o.lt||''))?'':ltDe(o.lt)),lm=lmDe(o.lm),mt=mtDe(o.mt),la=[...new Set(String(o.la||'').split(/[|;,]/).flatMap(t=>{const l=lerLente(t).la;return l.length?l:/^\s*(sem|nao|nenhum)/.test(nk(t))?[]:[laDe(t)]}).filter(Boolean))];
     if(lt)p.lt=lt;if(lm)p.lm=lm;if(mt)p.mt=mt;if(la.length)p.la=la;
     const it=lerItens(o.itens),soma=Object.values(it).reduce((a,b)=>a+b,0);if(soma){p.itens=it;if(p.valor<soma)p.valor=soma}
-    const c=find(o);if(c){c.compras.push(p);c.ok=true}else S.clients.push({id:Date.now()+i,nome:o.nome,tel:o.t,niver:nvDe(o.niver),compras:[p],contato:null,obs:'',ok:true})});
+    const c=find(o);if(c){c.compras.push(p);c.ok=true}else S.clients.push({id:Date.now()+i,nome:o.nome.trim(),tel:o.t,niver:nvDe(o.niver),compras:[p],contato:null,obs:'',ok:true})});
    if(!n){$('#er').textContent='Nada novo: todas as OS já estavam cadastradas.';return}
    save();uso('imp_s');sh.close();render();festa(antes,n>1?n+' vendas importadas 💙':'Importado com carinho 💙')};
  };
@@ -671,7 +796,7 @@ function metaView(){
  <div class="cal">${['D','S','T','Q','Q','S','S'].map(x=>`<span>${x}</span>`).join('')}${'<span></span>'.repeat(w0)}${r.dias.map(d=>{const f=r.m.folgas.includes(d),val=r.v[d]||0;return `<button type="button" data-fd="${d}" aria-label="Dia ${+d.slice(8)}${f?', folga':''}" class="${f?'folga':''}${d===h?' hoje':''}" style="${val&&!f?`background:color-mix(in srgb,var(--gold) ${Math.round(25+75*val/mx)}%,var(--tint))`:''}">${+d.slice(8)}${val?`<small>${priv?'•':kf(val)}</small>`:''}</button>`}).join('')}</div>
  <p class="demo">${pl(r.trab.length,'dia de trabalho','dias de trabalho')} · ${pl(r.dias.length-r.trab.length,'folga','folgas')}</p>
  <h2>🔮 E se eu vender…</h2>${r.pc&&r.m.valor?'':'<p class="demo" style="text-align:left">Defina a meta e a sua comissão acima para ver quanto você ganharia.</p>'}<input type="range" id="sr" min="0" max="${sMax}" step="100" value="${sIni}" aria-label="Quanto vender por dia"><div id="so"></div>
- <h2>➕ Lançar valor</h2><p class="demo" style="text-align:left">Para venda sem cliente cadastrada. O que você cadastra no + ou importa do ChatGPT já entra sozinho.</p>
+ <h2>➕ Lançar valor</h2><p class="demo" style="text-align:left">Para venda sem cliente cadastrada. O que você cadastra no + ou traz pela foto da OS já entra sozinho.</p>
  <form id="xf" class="kpi"><input class="field" type="date" name="data" value="${h}" required aria-label="Data"><input class="field" name="valor" inputmode="decimal" placeholder="Valor R$" required aria-label="Valor"><select class="field" name="cat" aria-label="Tipo"><option value="">Comissão geral</option>${g.cats.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select><input class="field" name="obs" placeholder="OS ou anotação" aria-label="Anotação"><button class="big" style="grid-column:1/-1;margin:0">Lançar</button></form>
  ${r.m.extra.map((x,i)=>`<div class="row"><div class="who"><b>${mv(x.valor)}</b><span>${br(x.data)}${x.cat?' · '+esc(catNome(x.cat)):''}${x.obs?' · '+esc(x.obs):''}</span></div><button class="wa done" data-xd="${i}">Apagar</button></div>`).join('')}
  ${hist.length?`<h2>📚 Meses anteriores</h2>${hist.map(x=>{const c=conta(x);return `<div class="row"><div class="who"><b>${nomeMes(x)}</b><span>${mv(c.vendido)}${c.m.valor?` de ${mv(c.m.valor)} (${Math.round(c.pct*100)}%)`:''}${c.pc?' · ganhou '+mv(c.gA.tot):''}</span></div></div>`}).join('')}`:''}`);
@@ -696,9 +821,16 @@ function metaView(){
 }
 // 📈 Meu desempenho: tudo calculado na hora, a partir das compras e dos lançamentos. Nada é salvo.
 // Período em andamento compara com o MESMO TRECHO do anterior (ex.: 1 a 23/dez com 1 a 23/nov), senão o atual sempre pareceria pior.
-const PER={mes:['Mês',1],tri:['Trimestre',3],sem:['Semestre',6],ano:['Ano',12]};let desP='mes';
-function periodo(p){
- const n=PER[p][1],t=today(),y=t.getFullYear(),i=Math.floor(t.getMonth()/n),m0=i*n,D=(m,d)=>new Date(y,m,d,12),fim=D(m0+n,0),antFim=D(m0,0);
+const PER={mes:['Mês',1],tri:['Trimestre',3],sem:['Semestre',6],ano:['Ano',12]};let desP='mes',desOff=0;// desOff = quantos períodos para trás (0 = o atual)
+// 📄 Relatório pronto: do dia 1 ao 15, os períodos que fecharam no mês passado, têm venda e ela ainda não abriu (S.relV = {período: fim já visto})
+function relProntos(){const t=today();if(t.getDate()>15)return [];const f=iso(new Date(t.getFullYear(),t.getMonth(),0,12));return Object.keys(PER).map(k=>[k,periodo(k,1)]).filter(([k,P])=>P.ate===f&&S.relV?.[k]!==f&&desemp(P.de,P.ate).n)}
+const relNome=(k,P)=>k==='mes'?parse(P.de).toLocaleDateString('pt-BR',{month:'long'}):k==='ano'?'ano de '+P.nome:P.nome.replace(/ de \d+$/,'');
+// 💛 Fim do mês: no último dia do mês em que os avisos funcionam (domingo fica para o sábado) até o dia 31. S.fechoOk = mês que ela já conferiu
+function fimMes(){const t=today(),d=new Date(t.getFullYear(),t.getMonth()+1,0,12),D=S.notif.dias.length?S.notif.dias:[0,1,2,3,4,5,6];while(!D.includes(d.getDay()))d.setDate(d.getDate()-1);
+ return iso(t)>=iso(d)&&S.clients.length&&S.fechoOk!==mesK()?iso(t)===iso(d)?2:1:0}// 2 = dia do aviso no celular
+const FECHO='Já preencheu todas as suas vendas no Íris? Seu relatório mensal está te esperando...';
+function periodo(p,back=0){
+ const n=PER[p][1],t0=today(),t=back?new Date(t0.getFullYear(),(Math.floor(t0.getMonth()/n)-back+1)*n,0,12):t0,y=t.getFullYear(),i=Math.floor(t.getMonth()/n),m0=i*n,D=(m,d)=>new Date(y,m,d,12),fim=D(m0+n,0),antFim=D(m0,0);
  const ma=t.getMonth()-n,corte=iso(t)===iso(fim)?antFim:D(ma,Math.min(t.getDate(),D(ma+1,0).getDate()));
  const nome=p==='mes'?t.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}):p==='ano'?String(y):`${i+1}º ${PER[p][0].toLowerCase()} de ${y}`;
  return {nome,de:iso(D(m0,1)),ate:iso(fim),aDe:iso(D(m0-n,1)),aAte:iso(corte),aFim:iso(antFim),n};
@@ -793,7 +925,8 @@ function relPdf(P,a,b,cv){
  return new File([d.blob()],`iris-desempenho-${nk(P.nome).replace(/[^a-z0-9]+/g,'-')}.pdf`,{type:'application/pdf'});
 }
 function desView(){
- const P=periodo(desP),a=desemp(P.de,P.ate),b=desemp(P.aDe,P.aAte),cv=a.total?curva(P,a,desemp(P.aDe,P.aFim)):null;
+ const P=periodo(desP,desOff),prim=S.clients.flatMap(c=>c.compras.map(p=>p.data)).filter(Boolean).sort()[0],a=desemp(P.de,P.ate),b=desemp(P.aDe,P.aAte),cv=a.total?curva(P,a,desemp(P.aDe,P.aFim)):null;
+ if(desOff===1&&S.relV?.[desP]!==P.ate){S.relV={...S.relV,[desP]:P.ate};save()}
  const dif=(x,y,din)=>{if(!b.n)return '';if(Math.abs(x-y)<.005)return 'igual ao anterior';
   const q=din?(y?Math.round(Math.abs(x-y)/y*100)+'%':''):Math.abs(x-y);return `<span class="pill" style="background:${x>y?'#23804e':'#c2452f'};font-size:12px;padding:1px 8px">${x>y?'▲':'▼'} ${q}</span> antes ${din?mv(y):y}`};
  const exp=t=>`<p class="exp">${t}</p>`;
@@ -807,7 +940,7 @@ function desView(){
  const falta='Marque na Nova venda para ver aqui.';
  open(`<h2>📈 Meu desempenho</h2>
  <div class="chips" role="group" aria-label="Período">${Object.entries(PER).map(([k,x])=>`<button type="button" class="chip${k===desP?' on':''}" data-dp="${k}" aria-pressed="${k===desP}">${x[0]}</button>`).join('')}</div>
- <h3>${P.nome[0].toUpperCase()+P.nome.slice(1)}</h3>
+ <div class="pnav"><button type="button" class="ic" data-dof="1" aria-label="Período anterior" ${prim&&prim<P.de?'':'disabled'}>‹</button><h3>${P.nome[0].toUpperCase()+P.nome.slice(1)}</h3><button type="button" class="ic" data-dof="-1" aria-label="Período seguinte" ${desOff?'':'disabled'}>›</button></div>
  ${exp(b.n?`Comparando com o período anterior: ${br(P.aDe)} a ${br(P.aAte)}.`:`Sem vendas registradas de ${br(P.aDe)} a ${br(P.aAte)} para comparar.`)}
  ${a.n?`<div class="kpi"><div style="grid-column:1/-1">💰 Total vendido<b>${mv(a.total)}</b>${dif(a.total,b.total,1)}${exp('Tudo o que você vendeu no período. A curva vai somando dia a dia: quanto mais sobe, mais você vendeu.')}</div></div>${recado}${cv?cv.html:''}
  <div class="kpi"><div>🛍️ Número de vendas<b>${a.n}</b>${dif(a.n,b.n)}${caiu(a.n,b.n,'Quantas vendas você fechou.','Tudo bem oscilar: uma mensagem para quem já gosta de você pode ajudar.')}</div><div>🎟️ Ticket médio<b>${a.comV?mv(a.ticket):'sem valor'}</b>${a.comV&&b.comV?dif(a.ticket,b.ticket,1):''}${caiu(a.comV&&b.comV?a.ticket:0,a.comV&&b.comV?b.ticket:0,'Quanto cada venda rende, em média.','Com jeitinho, mostre um antirreflexo ou filtro azul na próxima.')}</div></div>
@@ -832,78 +965,63 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(view==
 addEventListener('appinstalled',()=>{S.instalado=1;save();render();convite.x?.()});
 const inst=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function topo(){
- let h='';
+ let h='';const rp=relProntos();
+ if(fimMes())h+=`<div class="aviso fech"><p><b>Ei, gatinha 💛</b><br>${FECHO}</p><div><button class="wa" data-q="sale">Falta uma venda</button><button class="wa done" data-fecho>Já preenchi tudo</button></div></div>`;
+ if(rp.length)h+=`<div class="aviso fech"><p><b>📄 ${rp.length>1?'Seus relatórios estão prontos':'Seu relatório está pronto'}! 💛</b><br>É só tocar para ver, imprimir ou guardar.</p><div>${rp.map(([k,P])=>`<button class="wa" data-rel="${k}">${relNome(k,P)[0].toUpperCase()+relNome(k,P).slice(1)}</button>`).join('')}<button class="wa done" data-relx>Depois eu vejo</button></div></div>`;
+ const h0=h;
  if(!S.instalado&&!inst())h+=`<div class="aviso"><p>📲 <b>Instale o Íris</b> para abrir como app e receber os avisos.${instEv?'':' No Chrome: ⋮ → Instalar app.'}</p>${instEv?'<button class="wa" data-inst>Instalar</button>':''}</div>`;
  const b=days(S.backupEm||S.desde);
  if(DRIVE?!S.drive?.on:TRAVA&&!S.pin)h+=`<div class="aviso"><p>🛟 <b>Proteja seus clientes</b> com ${DRIVE?'senha e cópia no Drive':'uma senha no app'}. É só uma vezinha!</p><button class="wa" data-seg>Configurar</button></div>`;
  if(DRIVE&&S.drive?.on&&drvPede)h+=encolheu()?`<div class="aviso"><p>⚠️ O celular tem bem menos clientes (${S.clients.length}) que o backup do Drive (${S.drive.n}). Não salvei por cima. Se foi de propósito, salve em Ajustes.</p><button class="wa" data-v="conf">Ver</button></div>`:`<div class="aviso"><p>☁️ Tem novidade para guardar no Drive.</p><button class="wa" data-drv>Salvar</button></div>`;
  else if(!DRIVE&&S.clients.length>=10&&b>=15&&!(S.bkAdia&&days(S.bkAdia)<5))h+=`<div class="aviso"><p>🛟 ${S.backupEm?`Faz ${b} dias do último backup.`:'Que tal guardar uma cópia dos seus clientes?'} Se o celular quebrar, a cópia salva tudo.</p><button class="wa" data-v="conf">Fazer agora</button><button class="wa done" data-bkd>Depois</button></div>`;
  else if(DRIVE&&S.drive?.on&&S.clients.length&&b>20)h+=`<div class="aviso"><p>🛟 ${S.backupEm?`Faz ${b} dias do último backup.`:'Você ainda não fez nenhum backup.'}</p><button class="wa" data-v="conf">Fazer agora</button></div>`;
- if(!h&&usoHora())h=`<div class="aviso"><p>📊 Ajuda o Gustavo a melhorar o Íris? Manda o resumo de uso: só números, nada das suas clientes.</p><button class="wa" data-uso>Mandar</button><button class="wa done" data-usod>Agora não</button></div>`;
+ if(h===h0&&!h0&&usoHora())h=`<div class="aviso"><p>📊 Ajuda o Gustavo a melhorar o Íris? Manda o resumo de uso: só números, nada das suas clientes.</p><button class="wa" data-uso>Mandar</button><button class="wa done" data-usod>Agora não</button></div>`;
  return h;
 }
 let updX=false;// "Agora não": não insiste até abrir de novo
 async function novaVersao(){try{const t=await(await fetch('./?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/APP_V=(\d+)/);
  if(m&&+m[1]>APP_V&&!updX&&!$('.upd:not(.err)')){const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');d.innerHTML='<p>Psiu... 💛<br>Tem novidade e melhoria no Íris pra você!</p><button data-reload>Atualizar</button><button class="lk" data-updx>Agora não</button>';document.body.append(d)}}catch(e){}}
 // Tutorial. Cada passo: [ícone, título, texto, versão em que entrou, botões extras].
-// Função nova = passo novo com a versão TV+1 e subir TV: quem já usa o app vê só a novidade.
-const TV=12;
+// Tutorial curto do 1º uso. O completo é o guia em PDF (guia.pdf, feito em ../guia/), aberto pelo ? do topo.
+const TV=13;
 // número do Gustavo: só no celular (S.gus), nunca no código (repositório público)
 function gusNum(troca){const t=prompt('WhatsApp do Gustavo, com DDD:',S.gus||'');if(t==null)return false;const d=phone(t);if(!d){toast('Número incompleto. Tente de novo com o DDD.');return false}S.gus=d;save();toast('Número guardado 💛');if(troca)render();return true}
 const TOUR=[
-['👋','Bem-vinda ao Íris!','Aqui você guarda quem comprou com você, e o Íris lembra a hora certa de chamar cada pessoa: aniversário, óculos prontos, pós-venda, 1 ano dos óculos e quem sumiu.<br><br>Vamos ver por onde começar? Leva 1 minuto.',1],
-['➕','Vendeu? Toque no +','O botão amarelo no meio do menu abre os atalhos. Em <b>Nova venda</b>: nome, WhatsApp, marca, número da OS, lente, valor e previsão de entrega.<br><br>A <b>receita</b> (o grau) é opcional e fica escondida: só aparece ao tocar em <b>Mostrar grau</b>.',1],
-['⚡','O + ficou mais esperto','Toque no <b>+</b> amarelo e escolha: <b>Nova venda</b>, <b>Importar do ChatGPT</b>, <b>Lançar valor na meta</b> ou <b>Novo lembrete</b>.<br><br>No menu de baixo agora tem a <b>🎯 Meta</b>, sempre à mão.',4],
-['📦','Óculos prontos','Preencha a <b>previsão de entrega</b> na venda. No dia, a pessoa aparece no Início em <b>Óculos prontos</b>, com o WhatsApp avisando que pode buscar.<br><br>Quando ela buscar, abra a ficha e toque em <b>Entregue</b>.',1],
-['📒','Traga quem você já atende','Em <b>Clientes</b>, toque em <b>Trazer da agenda</b> e marque só quem é cliente. As compras você completa depois, na ficha de cada pessoa.',1],
-['🤖','Importar da OS','Na <b>Nova venda</b>, toque em <b>📸 Importar da OS</b>: abre o seu chat <b>Íris</b> no ChatGPT. Mande a <b>foto</b> e, na resposta, toque em <b>Compartilhar → Íris</b>. A venda aparece para você <b>conferir</b> antes de salvar.<br><br>Na primeira vez, toque no botão abaixo, comece um <b>chat novo</b>, cole e envie. Dê o nome <b>Íris</b> e fixe. O Íris pede o link desse chat uma vez só, e ele fica só no seu celular.<br><br>Se tiver grau, tape nome, CPF e telefone. A foto que você manda ao ChatGPT não fica no Íris. Quer guardar a OS ou a receita? Na ficha da cliente, toque em <b>📷 Adicionar foto</b>.',12,CMDBTN],
-['↩️','Trazer a resposta para o Íris','O ChatGPT respondeu? Tem dois jeitos de trazer:<br><br><b>Jeito 1: Compartilhar</b><br>1. Segure o dedo no texto da resposta e selecione tudo.<br>2. Toque em <b>Compartilhar</b> e escolha o <b>Íris</b>.<br><br><b>Jeito 2: Copiar e colar</b><br>1. Toque em <b>Copiar</b>, embaixo da resposta.<br>2. Volte ao Íris, toque no <b>+</b> → <b>Nova venda</b> → <b>Colar resposta</b>.<br>3. Toque em <b>📋 Colar resposta</b>.<br><br>Aí é só <b>conferir</b> e tocar em <b>Salvar</b>. 💛<br><br>Veio só um link? Use o jeito 2: compartilhar o link deixa a conversa pública.',12],
-['✍️','Prefere digitar?','Dá para fazer tudo à mão: toque no nome da cliente para abrir a ficha e use <b>Registrar nova compra</b> para cada OS antiga, com a data em que ela comprou.',1],
-['🎯','Meta do mês','Toque em <b>Meta</b> no menu de baixo (ou no card do Início) e digite quanto quer vender. Tudo o que você cadastra no <b>+</b> ou importa do ChatGPT entra na conta sozinho.<br><br>No calendário, toque nos seus dias de <b>folga</b> da escala: o Íris calcula quanto vender por dia nos dias que faltam.',2],
-['💰','Seus ganhos','Coloque a sua <b>% de comissão</b> e veja quanto já ganhou no mês, quanto vai ganhar no seu ritmo e quanto ganha se bater a meta.<br><br>Arraste a régua <b>E se eu vender…</b> para simular. Venda sem cliente cadastrada? Use <b>Lançar valor</b>.',2],
-['⚙️','Sua comissão do seu jeito','Toque em <b>Meta</b> no menu de baixo e abra <b>Minha comissão</b>: coloque a <b>% de cada tipo de item</b> (armação, lentes, óculos de sol…), a comissão geral, o salário fixo (se quiser), as <b>faixas</b> da meta e o <b>bônus</b>.<br><br>Na venda, separe o valor de cada item em <b>Valor por item</b> (o ChatGPT já separa sozinho).<br><br>Pronto: o <b>E se eu vender…</b> mostra exatamente quanto você ganharia.',3],
-['📈','Meu desempenho','Em <b>Meta</b>, toque em <b>📈 Meu desempenho</b> e escolha <b>Mês, Trimestre, Semestre ou Ano</b>.<br><br>Você vê a <b>curva</b> do que vendeu, o número de vendas, o ticket médio, os clientes novos e os que voltaram, os tipos de lente, as marcas e os adicionais, sempre comparando com o período anterior. Se algo cair, o Íris sugere um próximo passo.<br><br>O Íris calcula tudo com as vendas que você já cadastrou. 💛',12],
-['📄','Relatório em PDF','No fim de <b>📈 Meu desempenho</b>, toque em <b>📥 Salvar o PDF</b>: o Íris monta uma <b>folha A4</b> com os números, a curva e os mais vendidos do período que você escolheu.<br><br>Em <b>📤 Enviar ou imprimir</b>, você manda para onde quiser: Drive, WhatsApp, e-mail ou impressora.<br><br>O relatório <b>não leva nome de cliente</b>. 💛',12],
-['👓','Marca da armação','Na <b>Nova venda</b>, digite o começo da <b>marca da armação</b> e toque na sugestão. As que você mais vende aparecem primeiro, e em <b>Ver todas</b> está a lista inteira.<br><br>Não achou? Toque em <b>Outra</b> e escreva: na próxima venda, ela já aparece.<br><br>É <b>opcional</b>. As mais vendidas ficam em <b>Meta → 📈 Meu desempenho</b>.',12],
-['🔎','A lente em um toque','Na <b>Nova venda</b>, toque no <b>tipo</b>, na <b>marca</b>, no <b>índice</b> e nos <b>adicionais</b> da lente. No <b>nome da lente</b>, o Íris sugere os que você já escreveu.<br><br>Não achou (ex.: lente <b>plana</b> ou <b>estética</b>)? Toque em <b>Outra</b> ou <b>Outro</b> e escreva: na próxima venda, já vira <b>botão</b>.<br><br>É tudo <b>opcional</b>, e tocar de novo desmarca. As vendas antigas continuam como estão, e dá para completar em <b>✏️ Corrigir</b>.',12],
-['🎆','Festa na meta','Quando você <b>bater a meta</b> do mês, o Íris solta fogos com aplausos e assobios. Na <b>super meta</b> a festa é bem maior! 🏆<br><br>A super meta é a maior faixa acima de 100% em <b>Meta → Minha comissão</b> (sem faixa, vale 120%). Deixe o volume ligado pra ouvir.',5,'<button class="big ghost" data-fogos>Ver a festa da meta 🎆</button><button class="big ghost" data-fogos="1">Ver a festa da super meta 🏆</button>'],
-['🔐','Trava mais esperta','Em <b>Ajustes → Trava do app</b>, escolha quando o Íris tranca: <b>na hora</b> ou depois de <b>2 ou 5 minutos fora</b>. Assim, mandar um WhatsApp não tranca o app.<br><br>Dá para <b>abrir com a digital</b>, e o <b>🔒 cadeado</b> lá em cima tranca na hora, se precisar deixar o celular no balcão.',6],
-['☁️','Backup sozinho no Drive','Em <b>Ajustes → Backup automático no Drive</b>, crie uma senha e toque em <b>Ligar</b>. O Íris guarda uma cópia protegida no seu Google Drive sempre que você mexe em algo.<br><br>Às vezes ele pede um toque em <b>Salvar</b> no Início. Celular novo? Toque em <b>Restaurar do Drive</b> e use a mesma senha. <b>Anote essa senha fora do celular.</b>',6],
-['🙈','Modo balcão','Vai mostrar a tela para alguém? Toque no <b>👁 olhinho</b> lá em cima e os valores da meta viram <b>R$ •••</b>. Toque de novo para ver.<br><br>E mais: se uma <b>OS já estiver cadastrada</b>, o Íris avisa antes de lançar de novo. Apagou um valor da meta sem querer? Toque em <b>Desfazer</b>. Restaurar um backup agora pede confirmação e também tem <b>Desfazer</b>.',6],
-['🎬','Abertura com festa','Agora o Íris abre com você enfeitada para a data: <b>gorrinho e presentes</b> no Natal, <b>champanhe</b> no Ano Novo, <b>bandeirinhas</b> no São João e muito mais.<br><br>Para espiar as outras, troque o tema em <b>Ajustes → Enfeites</b> e toque em <b>Ver a abertura</b>.',7,'<button class="big ghost" data-abre>Ver a abertura 🎬</button>'],
-['💬','Todo dia, no Início','O Início mostra quem chamar hoje. Toque no botão ao lado do nome: o WhatsApp abre com uma mensagem pronta, você ajusta do seu jeito e envia.',1],
-['💌','Mensagens do seu jeito','Em <b>Ajustes → Minhas mensagens</b>, salve até 3 versões para cada motivo (amiga, formal, curta). Na hora de enviar, é só tocar na versão.<br><br>Quem você já chamou hoje desce para o fim da lista, mais clarinho. Lá em Ajustes também dá para lembrar de <b>renovar o exame</b> no contato de 1 ano.',2],
-['🔔','Um aviso por dia','O Íris pode te mandar <b>um resumo por dia, a partir das 14h</b>, de segunda a sábado, e só quando houver alguém para chamar: óculos prontos, aniversários, lembretes, pós-venda e 1 ano da compra.<br><br>Em <b>Ajustes → Avisos</b> você muda o horário, os dias e o que quer receber, ou desliga.',1,'<button class="big" data-nlig>Ligar os avisos</button><p class="demo" id="tst" role="status"></p>'],
-['✏️','Errou? Dá para corrigir','Na ficha da cliente, toque em <b>✏️ Corrigir nome ou telefone</b>. Em cada compra tem <b>✏️ Corrigir</b>, para mudar valor, OS, data… ou <b>apagar a compra</b>.<br><br>Lá embaixo da ficha também dá para <b>apagar a cliente</b>. Apagou sem querer? Toque em <b>Desfazer</b> logo em seguida.',10],
-['💬','Fale com o Gustavo','Algo deu preguiça, travou ou podia ser mais fácil? Em <b>Ajustes</b>, toque em <b>Mandar ideia pro Gustavo</b>: o WhatsApp abre com ele e você conta na hora.<br><br>É assim que o Íris vai ficando do seu jeito. 💛',9],
-['📊','Ajude o Íris a melhorar','O Íris agora conta <b>quais botões você usa</b> e quantas vezes, para o Gustavo saber o que ajuda e o que só atrapalha.<br><br>São <b>só números</b>: nenhum nome, telefone, valor ou mensagem. A contagem fica no seu celular e só chega ao Gustavo se você tocar em <b>Ajustes → Mandar resumo de uso</b> e enviar no WhatsApp. De 15 em 15 dias o Íris lembra, e você pode dizer que não. 💛',11],
-['📋','Acompanhe cada pedido','Na ficha da cliente, toque em <b>📋 Pedido, garantia e fotos</b>: marque a <b>etapa</b> (Laboratório, Montagem, Pronto…), anote cada novidade com data e guarde <b>fotos</b> da OS, da receita ou da armação.<br><br>Deu problema? Abra uma <b>🛡️ garantia</b> e registre tudo com fotos. O que está parado aparece no Início em <b>Pedidos em andamento</b>.',8],
-[DRIVE||TRAVA?'🔒':'❓',DRIVE||TRAVA?'Guarde uma cópia':'Ficou alguma dúvida?',(DRIVE||TRAVA?'Os clientes ficam só neste celular. Por isso, logo depois deste tutorial, o Íris te ajuda a pôr <b>senha no app</b> e ligar o <b>backup no Drive</b>. É só uma vezinha!':'Pronto, agora é só usar! 💛<br><br>Se um dia quiser guardar uma cópia dos seus clientes, fica em <b>Ajustes → Backup</b>. Sem pressa: só se e quando você quiser.')+'<br><br>👆 Este tutorial fica guardado no botão <b>?</b> lá em cima. É só tocar quando quiser rever.',1]].filter(s=>(TRAVA||s[0]!=='🔐')&&(DRIVE||s[0]!=='☁️'));
-let TL=TOUR;const CHAT=TOUR.find(s=>s[0]==='🤖'),CMDNOVO=['🤖','O comando do ChatGPT mudou','Para o Íris entender tudo certinho, comece um <b>chat novo</b> no ChatGPT, cole o comando novo e fixe esse chat no lugar do antigo.',0,CMDBTN];
+['👋','Bem-vinda ao Íris!','Aqui você guarda quem comprou com você, e o Íris lembra a hora certa de chamar cada pessoa: aniversário, óculos prontos, pós-venda, 1 ano dos óculos e quem sumiu.<br><br>Vamos ver o básico? Leva 1 minutinho.',1],
+['➕','Vendeu? Toque no +','Em <b>📸 Foto da OS</b>, você tira a foto e o ChatGPT lê para você. Prefere digitar? Toque em <b>🛍️ Nova venda</b>.<br><br>Já atende muita gente? Em <b>Clientes → Trazer da agenda</b>, marque quem é cliente.',1],
+['💬','Todo dia, no Início','O Início mostra quem chamar hoje. Toque em <b>WhatsApp</b> ao lado do nome: a mensagem já vem pronta, você ajusta do seu jeito e envia.',1],
+['🎯','Sua meta','Toque em <b>Meta</b> e digite quanto quer vender no mês. Cada venda entra na conta sozinha, e o Íris mostra quanto falta e quanto você já ganhou.',1],
+['🔔','Um aviso por dia','O Íris pode te mandar <b>um resumo por dia, a partir das 14h</b>, de segunda a sábado, e só quando houver novidade: óculos prontos, aniversários, lembretes, pós-venda, 1 ano da compra e relatório do mês.<br><br>Em <b>Ajustes → Avisos e mensagens</b> você muda o horário, os dias e o que quer receber, ou desliga.',1,'<button class="big" data-nlig>Ligar os avisos</button><p class="demo" id="tst" role="status"></p>'],
+[DRIVE||TRAVA?'🔒':'❓',DRIVE||TRAVA?'Guarde uma cópia':'Ficou alguma dúvida?',(DRIVE||TRAVA?'Os clientes ficam só neste celular. Por isso, logo depois deste tutorial, o Íris te ajuda a pôr <b>senha no app</b> e ligar o <b>backup no Drive</b>. É só uma vezinha!':'Pronto, agora é só usar! 💛<br><br>Se um dia quiser guardar uma cópia dos seus clientes, fica em <b>Ajustes → Backup</b>. Sem pressa: só se e quando você quiser.')+'<br><br>👆 O <b>guia completo</b>, com fotos das telas, fica no botão <b>?</b> lá em cima. É só tocar.',1]];
+// Passos das novidades, por versão (só mudança significativa). Quem já usa vê os que são mais novos que S.tour.
+const NOVP=[
+['📸','Foto da OS','Toque no <b>+</b> → <b>Foto da OS</b>, tire a foto e toque em <b>Mandar para o ChatGPT</b>. Na lista de apps, escolha o <b>ChatGPT</b> e envie.<br><br>O comando já vai junto. Se aparecer só a foto, segure o dedo na caixa de texto e toque em <b>Colar</b>.<br><br>Dá para mandar <b>várias OS de uma vez</b>, e não precisa mais de um chat só para o Íris.',13],
+['↩️','Trazer a resposta para o Íris','O ChatGPT respondeu? Tem dois jeitos de trazer:<br><br><b>Jeito 1: Compartilhar</b><br>1. Segure o dedo no texto da resposta e selecione tudo.<br>2. Toque em <b>Compartilhar</b> e escolha o <b>Íris</b>.<br><br><b>Jeito 2: Copiar e colar</b><br>1. Toque em <b>Copiar</b>, embaixo da resposta.<br>2. Volte ao Íris, toque no <b>+</b> → <b>Foto da OS</b> → <b>Já tenho a resposta</b>.<br>3. Toque em <b>📋 Colar resposta</b>.<br><br>Aí é só <b>conferir</b>, completar o que a foto não tinha e tocar em <b>Salvar</b>. Se a cliente já está no Íris, o telefone vem sozinho. 💛<br><br>Veio só um link? Use o jeito 2: compartilhar o link deixa a conversa pública.',13]];
+let TL=TOUR;
 // Último passo: 👆 apontando para o ? do topo (popover: fica por cima da janela aberta)
 function dedo(liga){$('#dedo')?.remove();if(!liga)return;scrollTo(0,0);const r=$('header [data-tour]').getBoundingClientRect(),e=document.createElement('div');if(!e.showPopover)return;
  e.id='dedo';e.setAttribute('aria-hidden','true');e.innerHTML=`<b style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px">?</b><i style="left:${r.left+r.width/2-20}px;top:${r.bottom+6}px">👆</i>`;e.popover='manual';document.body.append(e);e.showPopover()}
 sh.addEventListener('close',()=>sh.open||dedo(false));
 // ✨ Telinha "o que mudou": aparece uma vez por versão (S.novV), antes dos passos novos do tutorial. A cada publicação: trocar v e l.
-const NOVO={v:15,l:[
-['📸','<b>Importar da OS:</b> um botão na Nova venda abre o seu chat do ChatGPT.'],
-['🔎','<b>Lente em um toque:</b> tipo, marca, índice e adicionais, tudo opcional.'],
-['👓','<b>Marca da armação com busca:</b> comece a digitar e toque.'],
-['📈','<b>Meu desempenho:</b> suas vendas por mês, trimestre, semestre ou ano, lá na Meta.'],
-['📄','<b>Relatório em PDF</b> para imprimir ou guardar.'],
-['💛','<b>Melhoria:</b> as mensagens e o tutorial agora aparecem no meio da tela.']]};
+const NOVO={v:16,l:[
+ ['🎨','<b>Íris de cara nova!</b> Tudo mais bonito e gostoso de usar, no claro e no escuro.'],
+['📖','<b>Guia novinho:</b> toque no <b>?</b> lá em cima para abrir, com fotos das telas.'],
+['📸','<b>Foto da OS:</b> tire a foto aqui e mande direto para o ChatGPT, já com o comando. Sem chat fixo e sem link.'],
+['🛍️','<b>Nova venda mais curtinha:</b> o que é opcional fica guardado em Lente e Mais detalhes.'],
+['📄','<b>Relatório pronto:</b> o Íris te avisa no fim do mês e quando fechar mês, trimestre, semestre ou ano.'],
+['💛','<b>Ficha e Ajustes mais limpos:</b> o importante em cima, o resto a um toque.']]};
 let novT=[];
 function novTela(n){novT=n;S.novV=NOVO.v;S.tour=TV;save();
- open(`<div class="tour"><div class="tic">💛</div><h2>Psiu...</h2><p style="text-align:center">Tem novidade e melhoria no Íris pra você!</p><ul class="nvl">${NOVO.l.map(([i,t])=>`<li><i>${i}</i><span>${t}</span></li>`).join('')}</ul>${n.length?'<button class="big" data-nov>Ver como funciona</button>':''}<button class="big ghost" data-tgo="fim">Fechar</button><p class="demo">Para ver depois, é só tocar no <b>?</b> lá em cima.</p></div>`,'cen')}
+ open(`<div class="tour"><div class="tic">💛</div><h2>Psiu...</h2><p style="text-align:center">Tem novidade e melhoria no Íris pra você!</p><ul class="nvl">${NOVO.l.map(([i,t])=>`<li><i>${i}</i><span>${t}</span></li>`).join('')}</ul>${n.length?'<button class="big" data-nov>Ver como funciona</button>':''}<button class="big ghost" data-tgo="fim">Fechar</button><p class="demo">O guia completo fica no <b>?</b> lá em cima.</p></div>`,'cen')}
 function tour(i=0,lista){
  if(lista)TL=lista;S.tour=TV;save();
  const [ic,t,x,,extra]=TL[i],full=TL===TOUR,end=i===TL.length-1;
  open(`<div class="tour">${full?'':'<span class="novo">✨ Novidade no Íris</span>'}<div class="tic">${ic}</div><h2>${t}</h2><p>${x}</p>${extra||''}${TL.length>1?`<div class="dots">${TL.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>`:''}
- ${end&&!full?'<p>👆 O tutorial completo fica sempre no botão <b>?</b> lá em cima.</p>':''}${end?(full?'<p><b>Por onde quer começar?</b></p><button class="big" data-tgo="sale">Cadastrar uma venda</button><button class="big ghost" data-tgo="book">Trazer da agenda</button><button class="big ghost" data-tgo="imp">Importar com o ChatGPT</button><button class="big ghost" data-tgo="fim">Explorar sozinha</button>':'<button class="big" data-tgo="fim">Entendi</button>')
+ ${end&&!full?'<p>👆 O guia completo fica sempre no botão <b>?</b> lá em cima.</p>':''}${end?(full?'<p><b>Por onde quer começar?</b></p><button class="big" data-tgo="sale">Cadastrar uma venda</button><button class="big ghost" data-tgo="book">Trazer da agenda</button><button class="big ghost" data-tgo="osi">📸 Foto da OS</button><button class="big ghost" data-tgo="fim">Explorar sozinha</button>':'<button class="big" data-tgo="fim">Entendi</button>')
  :`<button class="big" data-step="${i+1}">Próximo</button>${i?`<button class="big ghost" data-step="${i-1}">Voltar</button>`:''}<p style="text-align:center;margin:4px 0 0"><button class="lk" data-tgo="fim">Fechar tutorial</button></p>`}</div>`,end?'cen fim':'cen');dedo(end);
 }
 // Avisos: o app monta o resumo dos próximos 14 dias e guarda no cache; o sw.js mostra no horário.
-const NTIPO={entrega:'📦 Óculos prontos para entregar',niver:'🎂 Aniversários do dia',tarefa:'📌 Meus lembretes',pos:'💙 Pós-venda (7 a 15 dias)',ano:'👓 1 ano da compra',sumido:'🕊 Quem sumiu há mais de 6 meses'};
+const NTIPO={entrega:'📦 Óculos prontos para entregar',niver:'🎂 Aniversários do dia',tarefa:'📌 Meus lembretes',pos:'💙 Pós-venda (7 a 15 dias)',ano:'👓 1 ano da compra',sumido:'🕊 Quem sumiu há mais de 6 meses',rel:'📄 Fim do mês e relatório pronto'};
 const pl=(n,s,p)=>n+' '+(n>1?p:s);
 function resumo(){
  const g=groups(),T=S.notif.tipos,h=iso(today()),tk=S.tasks.filter(t=>!t.feito&&t.data<=h).length,L=[];
@@ -913,6 +1031,10 @@ function resumo(){
  if(T.pos&&g.pos.length)L.push('💙 '+pl(g.pos.length,'pós-venda','pós-vendas'));
  if(T.ano&&g.ano.length)L.push('👓 '+pl(g.ano.length,'pessoa fazendo','pessoas fazendo')+' 1 ano da compra');
  if(T.sumido&&g.sumido.length)L.push('🕊 '+pl(g.sumido.length,'pessoa sumida','pessoas sumidas')+' há mais de 6 meses');
+ // Aviso do mês (T.rel, ligado por padrão): fim do mês e, no 1º dia de aviso do mês seguinte, relatório pronto
+ if(T.rel??true){const t=today(),rp=relProntos(),p1=S.notif.dias.length&&new Date(t.getFullYear(),t.getMonth(),1,12);while(p1&&!S.notif.dias.includes(p1.getDay()))p1.setDate(p1.getDate()+1);
+  if(fimMes()===2)return {t:'Ei, gatinha 💛',b:[FECHO,...L].join('\n')};
+  if(rp.length&&p1&&iso(p1)===h)return {t:rp.length>1?'Seus relatórios estão prontos! 💛':'Seu relatório está pronto! 💛',b:['📄 '+rp.map(([k,P])=>relNome(k,P)).join(', '),...L].join('\n')}}
  return L.length?{t:'Íris: quem chamar hoje 💙',b:L.join('\n')}:null;
 }
 function agenda(){
@@ -945,11 +1067,11 @@ const UKEY='iris-uso';let U;try{U=JSON.parse(localStorage.getItem(UKEY))}catch(e
 if(!U||typeof U!=='object')U={};U.c=U.c||{};U.desde=U.desde||iso(today());
 const usoSalva=()=>{try{localStorage.setItem(UKEY,JSON.stringify(U))}catch(e){}};
 const uso=k=>{if(!k)return;const h=iso(today()),x=U.c[k]=U.c[k]||{n:0,d:0,u:''};x.n++;if(x.u!==h){x.d++;x.u=h}usoSalva()};
-const PAR={venda:'Nova venda',imp:'Importar do ChatGPT',valor:'Lançar valor',lemb:'Lembrete',agenda:'Trazer da agenda',wa:'WhatsApp',corr:'Corrigir compra'};// abriu (k) → concluiu (k_s)
-const USO={cli:'Clientes',meta:'Meta',conf:'Ajustes',ficha:'Ficha da cliente',busca:'Busca',filtro:'Filtro',resumo:'Atalhos do topo do Início',lembok:'Lembrete feito',entr:'Entregue',pedido:'Pedido/garantia/fotos',etapa:'Mudar etapa',anota:'Anotar no pedido',foto:'Adicionar foto',gar:'Abrir garantia',aval:'Avaliar cliente',obs:'Anotações da ficha',dados:'Corrigir nome/telefone',metadef:'Definir meta',desemp:'Meu desempenho',desfil:'Filtro do desempenho',pdf:'Relatório em PDF',osimp:'Importar da OS',nov:'Novidades: ver o tutorial',chat:'Link do chat Íris',lbtn:'Botões da lente',mabtn:'Botões da marca da armação',folga:'Folgas',simul:'E se eu vender',olho:'Olhinho',modelos:'Minhas mensagens',avisos:'Avisos (liga/desliga)',backup:'Backup',tema:'Trocar tema',escuro:'Claro/escuro',tour:'Rever tutorial',ideia:'Ideia pro Gustavo'};
+const PAR={venda:'Nova venda',osimp:'Foto da OS',imp:'Colar/receber resposta',valor:'Lançar valor',lemb:'Lembrete',agenda:'Trazer da agenda',wa:'WhatsApp',corr:'Corrigir compra'};// abriu (k) → concluiu (k_s)
+const USO={cli:'Clientes',meta:'Meta',conf:'Ajustes',ficha:'Ficha da cliente',busca:'Busca',filtro:'Filtro',resumo:'Atalhos do topo do Início',lembok:'Lembrete feito',entr:'Entregue',pedido:'Pedido/garantia/fotos',etapa:'Mudar etapa',anota:'Anotar no pedido',foto:'Adicionar foto',gar:'Abrir garantia',aval:'Avaliar cliente',obs:'Anotações da ficha',dados:'Corrigir nome/telefone',metadef:'Definir meta',desemp:'Meu desempenho',desfil:'Filtro do desempenho',relp:'Relatório pronto: abriu',fecho:'Fim do mês: já preenchi',pdf:'Relatório em PDF',nov:'Novidades: ver o tutorial',osf:'Foto da OS: botões',lbtn:'Botões da lente',mabtn:'Botões da marca da armação',folga:'Folgas',simul:'E se eu vender',olho:'Olhinho',modelos:'Minhas mensagens',avisos:'Avisos (liga/desliga)',backup:'Backup',tema:'Trocar tema',escuro:'Claro/escuro',tour:'Abrir o guia',ideia:'Ideia pro Gustavo'};
 const CAMPO={marca:'marca da armação',modelo:'modelo',os:'OS',lente:'nome da lente',lt:'tipo de lente',lm:'marca da lente',mt:'índice',la:'adicionais',valor:'valor',itens:'valor por item',entrega:'entrega',grau:'grau'};
-const usoBtn=b=>{const d=b.dataset,A={sale:'venda',imp:'imp',valor:'valor',task:'lemb',book:'agenda'};
- return d.v?{list:'cli',conf:'conf'}[d.v]:d.q||d.tgo?A[d.q||d.tgo]:'meta' in d?'meta':'des' in d?'desemp':d.dp?'desfil':d.pdf?'pdf':'osi' in d?'osimp':'nov' in d?'nov':'colar' in d?'imp':d.chat?'chat':d.lc||d.ls?'lbtn':d.ma?'mabtn':d.sale?'venda':'import' in d?'imp':'book' in d?'agenda':'task' in d?'lemb':d.msg?'wa':d.open?'ficha':d.ped?'pedido':d.edc?'corr':d.ent?'entr':d.et?'etapa':d.gph||d.fadd?'foto':d.gok?'anota':d.fd?'folga':d.mq?'metadef':d.ok?'lembok':d.go?'resumo':'tour' in d?'tour'
+const usoBtn=b=>{const d=b.dataset,A={sale:'venda',osi:'osimp',valor:'valor',task:'lemb',book:'agenda'};
+ return d.v?{list:'cli',conf:'conf'}[d.v]:d.q||d.tgo?A[d.q||d.tgo]:'meta' in d?'meta':'des' in d?'desemp':d.dp||d.dof?'desfil':d.rel?'relp':'fecho' in d?'fecho':d.pdf?'pdf':'osi' in d?'osimp':'nov' in d?'nov':'colar' in d?'imp':d.osf?'osf':d.lc||d.ls?'lbtn':d.ma?'mabtn':d.sale?'venda':'book' in d?'agenda':'task' in d?'lemb':d.msg?'wa':d.open?'ficha':d.ped?'pedido':d.edc?'corr':d.ent?'entr':d.et?'etapa':d.gph||d.fadd?'foto':d.gok?'anota':d.fd?'folga':d.mq?'metadef':d.ok?'lembok':d.go?'resumo':'tour' in d?'tour'
  :b.id==='gab'?$('#gmo').value.trim()&&'gar':{pdph:'foto',pdok:'anota',esv:'dados',olho:'olho',theme:'escuro',exp:'backup',drv:'backup',gus:'ideia'}[b.id]};
 document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b)try{uso(usoBtn(b))}catch(x){}},true);
 document.addEventListener('change',e=>{const t=e.target;uso(t.dataset.mi?'modelos':{q:'busca',fl:'filtro',sr:'simul',nt:'aval',ob:'obs',mv:'metadef',tm:'tema',non:'avisos'}[t.id])},true);
@@ -1027,7 +1149,7 @@ function fogos(sup){
    if(q.y>H+20){CF.splice(i,1);continue}y2.save();y2.translate(q.x,q.y);y2.rotate(q.r);y2.scale(1,Math.cos(q.fase*1.7));y2.fillStyle=q.cor;y2.fillRect(-q.w/2,-q.h/2,q.w,q.h);y2.restore()}
   if(t<dur+600||P.length||CF.length)requestAnimationFrame(frame);else c.remove()};
  requestAnimationFrame(frame)}
-function quick(){open('<h2>O que vamos fazer? 💛</h2><button class="big" data-q="sale">🛍 Nova venda</button><button class="big ghost" data-q="imp">📸 Importar do ChatGPT</button><button class="big ghost" data-q="valor">💰 Lançar valor na meta</button><button class="big ghost" data-q="task">📌 Novo lembrete</button>')}
+function quick(){open('<h2>O que vamos fazer? 💛</h2><button class="big" data-q="sale">🛍️ Nova venda</button><button class="big ghost" data-q="osi">📸 Foto da OS</button><button class="big ghost" data-q="valor">💰 Lançar valor na meta</button><button class="big ghost" data-q="task">📌 Novo lembrete</button>')}
 function task(){
  open(`<h2>Novo lembrete</h2><form id="tf"><label>O que fazer<input class="field" name="texto" required></label><label>Quando<input class="field" type="date" name="data" value="${iso(today())}" required></label><button class="big">Salvar</button></form>`);
  $('#tf').onsubmit=e=>{e.preventDefault();S.tasks.push({id:Date.now(),...Object.fromEntries(new FormData(e.target)),feito:false});save();uso('lemb_s');sh.close();render()};
@@ -1129,28 +1251,30 @@ function book(){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.v){view=d.v;render();scrollTo(0,0)}
+ if(d.v){view=d.v;if(!b.closest('nav'))confAb='bk';render();scrollTo(0,0)}
  else if(d.step)tour(+d.step);
  else if('meta' in d)metaView();
- else if('des' in d)desView();
- else if(d.dp){desP=d.dp;desView()}
+ else if('des' in d){desOff=0;desView()}
+ else if(d.dof){desOff=Math.max(0,desOff+ +d.dof);desView()}
+ else if(d.rel){desP=d.rel;desOff=1;desView()}
+ else if('relx' in d){S.relV={...S.relV};relProntos().forEach(([k,P])=>S.relV[k]=P.ate);save();render()}
+ else if('fecho' in d){S.fechoOk=mesK();save();render();toast('Que orgulho de você, gatinha! 💛')}
+ else if(d.dp){desP=d.dp;desOff=0;desView()}
  else if(d.fd){setM(mesK(),m=>{const i=m.folgas.indexOf(d.fd);i<0?m.folgas.push(d.fd):m.folgas.splice(i,1)});metaView();render()}
  else if(d.xd){const k=mesK(),i=+d.xd;let x;setM(k,m=>x=m.extra.splice(i,1)[0]);metaView();render();desfaz('Lançamento apagado',()=>{setM(k,m=>m.extra.splice(i,0,x));if(sh.open)metaView();render()})}
  else if(b.id==='lk')lock();
  else if('drv' in d)driveJa(b);
- else if('abre' in d)abertura();
  else if('seg' in d){if(DRIVE)gsi().catch(()=>{});seguranca()}
  else if(b.id==='olho'){priv=!priv;sessionStorage.setItem('iris-priv',priv?'1':'');render();if(sh.open&&$('#mv'))metaView()}
- else if('cmd' in d)cmd();
- else if('osi' in d)osAbre();
- else if('colar' in d)imp('',1);
- else if(d.chat)d.chat==='troca'?osChat():chatSalva(d.chat);
+ else if('osi' in d)osFoto();
+ else if(d.osf)osFaz(d.osf);
+ else if(d.osx){osF.splice(+d.osx,1);osPinta()}
+ else if('colar' in d)imp();
  else if('inst' in d&&instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;render()})}
  else if('reload' in d)location.reload();
  else if('updx' in d){updX=true;$('.upd')?.remove()}
  else if('nov' in d)tour(0,novT);
- else if('fogos' in d)fogos(!!d.fogos);
- else if('tour' in d)tour(0,TOUR);
+ else if('tour' in d)window.open('guia.pdf?v='+APP_V,'_blank');
  else if('nlig' in d)ligar().then(t=>$('#tst').textContent=t);
  else if('dia' in d){const i=+d.dia,l=S.notif.dias;l.includes(i)?l.splice(l.indexOf(i),1):l.push(i);b.classList.toggle('on');save()}
  else if('uso' in d)usoManda();
@@ -1158,51 +1282,53 @@ document.addEventListener('click',e=>{
  else if('bkd' in d){S.bkAdia=iso(today());save();render()}
  else if(d.edc){const [id,i]=d.edc.split(':');sale(id,+i)}
  else if(d.ent){const [id,i]=d.ent.split(':'),p=get(id).compras[+i];p.entregue=true;p.entEm=p.entEm||iso(today());if(p.etapa){p.etapa='entregue';nota(p.hist=p.hist||[],'Etapa: Entregue')}save();card(id);render();toast('Mais um sorriso entregue! 👓💛')}
- else if(d.tgo){sh.close();if(d.tgo!=='sale'&&d.tgo!=='fim')view='list';render();const f={sale,book,imp}[d.tgo]||(()=>{});if(!S.seg&&(DRIVE||TRAVA)){segDepois=f;if(DRIVE)gsi().catch(()=>{});seguranca()}else f()}
+ else if(d.tgo){sh.close();if(d.tgo==='book')view='list';render();const f={sale,book,osi:osFoto}[d.tgo]||(()=>{});if(!S.seg&&(DRIVE||TRAVA)){segDepois=f;if(DRIVE)gsi().catch(()=>{});seguranca()}else f()}
  else if(b.id==='add')quick();
- else if(d.q){({sale,imp,task,valor:()=>{metaView();const x=$('#xf [name=valor]');x.scrollIntoView({block:'center'});x.focus()}})[d.q]()}
+ else if(d.q){({sale,osi:osFoto,task,valor:()=>{metaView();const x=$('#xf [name=valor]');x.scrollIntoView({block:'center'});x.focus()}})[d.q]()}
  else if(b.id==='theme'){S.dark=!S.dark;save();render()}
  else if('close' in d){sh.close();render()}
  else if(d.msg)msg(d.msg,d.k);
  else if(d.open)card(d.open);
  else if(d.ped){const [c,i]=d.ped.split(':');pedido(c,i)}
  else if(d.fadd)fotoAdd(+d.fadd,0,0,()=>card(d.fadd));
- else if('import' in d)imp();
  else if('task' in d)task();
  else if('book' in d)book();
  else if(d.ok){S.tasks.find(t=>t.id===+d.ok).feito=true;save();render()}
  else if(d.sale)sale(d.sale);
  else if(d.go){const s=$('#s-'+d.go);document.querySelectorAll('.stat').forEach(x=>x.classList.toggle('on',x===b));s&&s.scrollIntoView({behavior:'smooth'})}
 });
-// Abertura com o tema da época: enfeite em volta do desenho da Tarci. Sem tema: saudação pela hora.
-// [mensagem, enfeites aos pés, partículas que caem, partículas que sobem, cores das partículas, extra (gorro/bandeirinhas)]
-const ABRE={natal:['Feliz Natal, Tarci!','🎁🎄🎁','❄','','#fff','gorro'],
- anonovo:['Feliz Ano Novo, Tarci!','🍾🥂','✦★✨','','#f2d27a,#fff','brinde'],
- carnaval:['É Carnaval, Tarci!','🎭🎉','●▲■','','#ffd23f,#ff4fa3,#3ddc97,#4cc9f0'],
- mulher:['Feliz Dia da Mulher, Tarci!','🌷💐🌷','✿','','#ffc2d9,#fff'],
- pascoa:['Feliz Páscoa, Tarci!','🐰🥚🍫','✿','','#fff,#c9b3ee'],
+// Abertura: imagem em tela cheia (da época ou a sem tema, com a frase por cima). Se não carregar, o olhinho desenhado. SURPRESA: não citar em lugar nenhum do app.
+// [mensagem antes da semana do dia, enfeites, partículas que caem, partículas que sobem, cores das partículas]
+const ABRE={natal:['Feliz Natal, Tarci!','🎁🎄🎁','❄','','#fff'],
+ anonovo:['Feliz Ano Novo, Tarci!','🍾🥂','✦★✨','','#f2d27a,#fff'],
+ carnaval:['Carnaval chegando!','🎭🎉','●▲■','','#ffd23f,#ff4fa3,#3ddc97,#4cc9f0'],
+ mulher:['Dia da Mulher chegando!','🌷💐🌷','✿','','#ffc2d9,#fff'],
+ pascoa:['Páscoa chegando!','🐰🥚🍫','✿','','#fff,#c9b3ee'],
  maes:['Dia das Mães chegando!','💐🌹🎁','♥','','#ffadc6,#fff'],
  namorados:['Dia dos Namorados chegando!','💘🌹','','♥','#ff9ab5,#fff'],
- sjoao:['Arraiá da Tarci!','🌽🔥🌽','','','','band'],
+ sjoao:['Arraiá da Tarci!','🌽🔥🌽','★','','#ffd23f,#ffb37a'],
  pais:['Dia dos Pais chegando!','👔🎁','★','','#9fc6dc,#fff'],
  cliente:['Semana do Cliente!','🤝⭐','★✦','','#7fd6cc,#fff'],
- criancas:['Feliz Dia das Crianças!','🎈🧸🎈','','🎈','']};
-function bandeirinhas(){const C=['#e63946','#f2c443','#2a9d8f','#4cc9f0','#f4a261','#9b5de5'];let h='';
- [[18,40,11],[70,34,9]].forEach(([y0,sag,n],r)=>{h+=`<path d="M-10 ${y0} Q200 ${y0+sag*2} 410 ${y0}" stroke="#7a5230" stroke-width="2" fill="none"/>`;
-  for(let i=0;i<n;i++){const t=(i+.5)/n,x=-10+420*t,y=y0+sag*4*t*(1-t)*.98;h+=`<path d="M${x-13} ${y}L${x+13} ${y}L${x} ${y+30}Z" fill="${C[(i+r*3)%C.length]}"/>`}});
- return `<svg class="band" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`}
-function abertura(fim,id=tema()){
- const T=TEMAS[id],A=ABRE[id],h=new Date().getHours(),d=document.createElement('div');
- const msg=A?A[0]:(h<12?'Bom dia, Tarci! ☀️':h<18?'Boa tarde, Tarci! 💛':'Boa noite, Tarci! 🌙');
+ criancas:['Dia das Crianças chegando!','🎈🧸🎈','','🎈',''],
+ black:['Black Friday, Tarci!','⚡🛍⚡','✦','','#ffb37a,#fff'],
+ niver:['Parabéns, Tarci!','🎂🎁🎈','','🎈','']};
+function abertura(fim,id=tema(),img=splash()){
+ const T=TEMAS[id],A=ABRE[id],h=new Date().getHours(),d=document.createElement('div'),calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
  d.id='abre';d.setAttribute('aria-hidden','true');d.style.setProperty('--a',T?T[3]:'#173F7C');d.style.setProperty('--b',T?T[4]:'#2a5cab');
- const pe=[...(A?A[1]:'✨💙✨')].filter(c=>c.trim()&&c!=='\ufe0f');
- let parts='';const cor=(A?.[4]||'#F2C443,#fff').split(','),cai=A?A[2]:'✦✨',sobe=A?.[3]||'';
- for(let i=0;i<16;i++){const de=sobe?'s':'c',ch=[...(sobe||cai)];if(!ch.length)break;parts+=`<span class="ab-${de}" style="left:${(i*41)%96+2}%;font-size:${12+(i*7)%18}px;color:${cor[i%cor.length]};animation-duration:${1.6+(i%5)*.35}s;animation-delay:${(i%6)*.12}s">${ch[i%ch.length]}</span>`}
- d.innerHTML=`${A?.[5]==='band'?bandeirinhas():''}${parts}<div class="eu"><img src="tarci.webp" alt="">${A?.[5]==='gorro'?'<i class="gorro"></i>':''}</div><div class="pe">${pe.map((c,i)=>`<span${A?.[5]==='brinde'&&i===1?' class="brinde"':''}>${c}</span>`).join('')}</div><h1>${msg}</h1>`;
- document.body.append(d);let ok=false;
- const sai=()=>{if(ok)return;ok=true;d.classList.add('sai');setTimeout(()=>d.remove(),450);fim&&fim()};
- d.onclick=sai;setTimeout(sai,matchMedia('(prefers-reduced-motion: reduce)').matches?900:2100);
+ let ok=false;const sai=()=>{if(ok)return;ok=true;d.classList.add('sai');setTimeout(()=>d.remove(),450);fim&&fim()};
+ const msg=A?(img!==SPL0&&/chegando/.test(A[0])?'Feliz '+T[0]+', Tarci!':A[0]):(h<12?'Bom dia, Tarci! ☀️':h<18?'Boa tarde, Tarci! 💛':'Boa noite, Tarci! 🌙');
+ const desenho=()=>{
+  const pe=[...(A?A[1]:'✨💙✨')].filter(c=>c.trim()&&c!=='\ufe0f');
+  let parts='';const cor=(A?.[4]||'#F2C443,#fff').split(','),cai=A?A[2]:'✦✨',sobe=A?.[3]||'';
+  for(let i=0;i<16;i++){const de=sobe?'s':'c',ch=[...(sobe||cai)];if(!ch.length)break;parts+=`<span class="ab-${de}" style="left:${(i*41)%96+2}%;font-size:${12+(i*7)%18}px;color:${cor[i%cor.length]};animation-duration:${1.6+(i%5)*.35}s;animation-delay:${(i%6)*.12}s">${ch[i%ch.length]}</span>`}
+  d.className='';d.innerHTML=`${parts}<div class="eu"><div class="iris"></div></div><div class="pe">${pe.map(c=>`<span>${c}</span>`).join('')}</div><h1>${msg}</h1>`;setTimeout(sai,calmo?900:2100)};
+ d.onclick=sai;document.body.append(d);
+ const i=new Image();i.alt='';i.src=img;d.className='img';d.append(i);
+ Promise.race([i.decode(),new Promise((_,x)=>setTimeout(x,1800))]).then(()=>{if(ok)return;d.classList.add('ok');if(id==='natal'||img===SPL0)d.insertAdjacentHTML('beforeend',`<div class="fel">${msg}${T?' '+T[2]:''}</div>`);// as outras já têm a frase na imagem
+  setTimeout(sai,calmo?1500:2800)}).catch(()=>ok||desenho());
 }
+// Baixa antes a imagem da próxima época (até 3 dias), para abrir na hora e sem internet
+function splashAntes(){const l=new Set();try{for(let k=0;k<4;k++){SHIFT=k;const f=splash();f&&l.add(f)}}finally{SHIFT=0}l.forEach(f=>fetch(f).catch(()=>{}))}
 // Mensagem do Gustavo para a Tarci (texto dele). Aparece uma vez e nunca mais (S.carta).
 const CARTA=['O Íris foi feito com muito amor e atenção, pensando em você e na sua rotina.','Cada detalhe aqui nasceu das nossas conversas e de tudo o que eu fui absorvendo do que você sempre me contou — entre risos, desabafos e lágrimas.','Espero de verdade que ele te ajude a cuidar ainda melhor dos seus clientes e a deixar o seu dia mais leve. E, sempre que puder, me conta o que está funcionando e o que dá para melhorar, para a gente ir deixando o Íris cada vez mais com a sua cara — juntos.'];
 // No navegador, antes de instalar: só a tela "instale". A carta e o tutorial esperam o app instalado.
@@ -1213,12 +1339,15 @@ function convite(){open(`<div class="tour"><div class="tic">📲</div><h2>Bem-vi
 function boasVindas(){viuNovidade=true;if(!S.carta&&!inst()&&!sessionStorage.getItem('iris-espiar'))return convite();if(S.carta)return novidades();S.carta=1;save();
  open(`<div class="carta"><h2>Oi Amorzinho! 💙</h2>${CARTA.map(t=>`<p>${t}</p>`).join('')}<p class="ass">Com todo o meu amor,<br><b>Gustavo ✨</b></p></div><button class="big" id="cok" style="margin-top:16px">Começar 💙</button>`,'cen');
  $('#cok').onclick=e=>{e.stopPropagation();sh.close();novidades()}}
-function novidades(){viuNovidade=true;if(!S.tour){S.novV=NOVO.v;tour(0,TOUR)}else{const n=TOUR.filter(s=>s[3]>S.tour);if(S.cmdV&&S.cmdV<CMDV&&(S.cmdAv||0)<CMDV&&!n.includes(CHAT))n.push(CMDNOVO);S.cmdAv=CMDV;if((S.novV||0)<NOVO.v)novTela(n);else n.length&&tour(0,n)}}
+function novidades(){viuNovidade=true;if(!S.tour){S.novV=NOVO.v;tour(0,TOUR)}else{const n=NOVP.filter(s=>s[3]>S.tour);if((S.novV||0)<NOVO.v)novTela(n);else n.length&&tour(0,n)}}
 render();
 if(inst()&&!S.instalado){S.instalado=1;save()}
 const QS=new URLSearchParams(location.search),shared=['title','text','url'].map(k=>QS.get(k)).filter(Boolean).join('\n');
 if(shared){lock();viuNovidade=true;history.replaceState(null,'',location.pathname);view='list';render();uso('imp');imp(shared)}
-else abertura(()=>{lock();if(!TRAVA||!S.pin)boasVindas()});
+else{const esp=/\/teste\/|localhost/.test(location.href)&&QS.get('abre');// só no endereço de teste: ?abre=todas ou ?abre=natal
+ if(esp){const l=['normal',...Object.keys(ABRE)].filter(k=>esp==='todas'||k===esp),vai=()=>{const k=l.shift();k&&abertura(vai,k==='normal'?'':k,'abre/'+(k==='anonovo'?'anonovo-2027':k)+'.webp')};vai()}
+ else abertura(()=>{lock();if(!TRAVA||!S.pin)boasVindas()})}
+setTimeout(splashAntes,8000);
 usoAbriu();agenda();sinc();if(DRIVE&&S.drive?.on){gsi().catch(()=>{});setTimeout(driveAuto,4000)}
 // abriu o app depois do horário do aviso: não precisa avisar de novo hoje
 if(window.caches&&new Date().toTimeString().slice(0,5)>=S.notif.hora)caches.open('iris-notif').then(c=>c.put('ultimo.txt',new Response(iso(today())))).catch(()=>{});
