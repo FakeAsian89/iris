@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Íris da Tarciana</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#173F7C">
 <meta name="claude:search" content="Protótipo de aplicativo de celular para acompanhar clientes de ótica: aniversários, um ano de compra e pós-venda, com atalho para WhatsApp. Usa clientes fictícios, tem modo claro e escuro e cadastro rápido de venda.">
@@ -18,7 +18,7 @@
  --wl:#1d3566;--wt:#eef4ff;--del:#ff9a90;
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);font:400 15px/1.45 'DM Sans',system-ui,sans-serif;max-width:480px;margin:0 auto;padding:12px 14px 124px;transition:background .3s;min-height:100dvh}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.45 'DM Sans',system-ui,sans-serif;max-width:480px;margin:0 auto;padding:12px 14px calc(124px + env(safe-area-inset-bottom,0px));transition:background .3s;min-height:100dvh}
 :root[data-t=dark] body{background-color:#0b1938;background-image:radial-gradient(90% 45% at 50% 0%,#1d408255,transparent 70%),linear-gradient(180deg,#0b1f4b,#0b1938 45%,#091530)}
 h1,h2,h3{font-family:'Barlow Semi Condensed','Arial Narrow',sans-serif;font-weight:700;line-height:1.15}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -114,6 +114,11 @@ html[data-tema=criancas] header,html[data-tema=criancas] nav{border-color:#F2C44
 html:not([data-t=dark])[data-tema=criancas] .hero,html[data-t=dark][data-tema=criancas] .hero{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='362' height='196' viewBox='0 0 362 196' fill='none'%3E%3Cg opacity='.78'%3E%3Ccircle cx='216' cy='28' r='10' fill='%23ff5d73'/%3E%3Cpath d='M216 38q-3 10 2 18' stroke='%23ffd6df' stroke-width='1.1'/%3E%3Ccircle cx='236' cy='40' r='9' fill='%23ffbe0b'/%3E%3Cpath d='M236 49q3 9-2 16' stroke='%23fff0b3' stroke-width='1.1'/%3E%3Ccircle cx='206' cy='172' r='8.5' fill='%234cc9f0'/%3E%3Cpath d='M206 181q-2 8 2 14' stroke='%23ccefff' stroke-width='1.1'/%3E%3Ccircle cx='344' cy='26' r='8.5' fill='%2357cc99'/%3E%3Cpath d='M344 35q2 9-2 16' stroke='%23ccf5e3' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(90deg,#0b2454 0%,#0b2454e0 48%,transparent 68%),radial-gradient(56% 94% at 79% 54%,#F2C44354,transparent 68%),var(--doodle),linear-gradient(135deg,#0b2454,#194582);background-position:top center,center,center,0 0,center;background-repeat:no-repeat,no-repeat,no-repeat,repeat,no-repeat;background-size:100% 100%,auto,auto,190px 190px,auto;border-color:#4cc9f0cc;box-shadow:0 12px 28px #0b1f4b33,inset 0 0 0 1.5px #ffbe0b44}
 html[data-tema=criancas] .iris:before{content:'';position:absolute;width:42px;height:28px;left:0;top:-15px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 30'%3E%3Cg stroke='%230c1a3a' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M8 23a15 15 0 0 1 15-15v15z' fill='%23ff6b6b'/%3E%3Cpath d='M23 8a15 15 0 0 1 15 15H23z' fill='%23ffe07d'/%3E%3Cpath d='M16 23c2-9 5-15 7-15s5 6 7 15z' fill='%234cc9f0'/%3E%3Cpath d='M23 23h20c-1 4-10 4-20 2z' fill='%2357cc99'/%3E%3Cpath d='M23 8V4' stroke-width='2'/%3E%3Cellipse cx='16' cy='4' rx='6' ry='2.2' fill='%234cc9f0'/%3E%3Cellipse cx='30' cy='4' rx='6' ry='2.2' fill='%23ff6b6b'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;z-index:2}
 
+/* Halloween: roxo da noite e laranja de abóbora */
+html[data-tema=halloween]{--h1:#1d0b33!important;--h2:#46206b!important;--doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23ffb866' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.26'%3E%3Cpath transform='translate(22 30)' d='M0 0q5-7 10-1l2-3 2 3 2-3 2 3q5-6 10 1-5-1-7 4-3-2-7 4-4-6-7-4-2-5-7-4z'/%3E%3Cpath transform='translate(120 170) rotate(-12)' d='M0 0q5-7 10-1l2-3 2 3 2-3 2 3q5-6 10 1-5-1-7 4-3-2-7 4-4-6-7-4-2-5-7-4z'/%3E%3Cpath d='M160 60V38a11 11 0 0 1 22 0v22l-4-4-4 4-3-4-4 4-3-4zM167 38v2M175 38v2'/%3E%3Cpath d='M52 132a14 14 0 1 0 12 22 12 12 0 0 1-12-22z'/%3E%3Cpath d='M104 88l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' fill='%23ffb866' fill-opacity='.45' stroke='none'/%3E%3C/svg%3E")}
+html[data-tema=halloween] header,html[data-tema=halloween] nav{border-color:#ff9a3caa}
+html:not([data-t=dark])[data-tema=halloween] .hero,html[data-t=dark][data-tema=halloween] .hero{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='362' height='196' viewBox='0 0 362 196'%3E%3Ccircle cx='222' cy='36' r='17' fill='%23ffe9a8' opacity='.92'/%3E%3Ccircle cx='216' cy='32' r='3' fill='%23e8c978'/%3E%3Ccircle cx='227' cy='41' r='4' fill='%23e8c978'/%3E%3Cg fill='%23160824'%3E%3Cpath transform='translate(226 22) scale(.8)' d='M0 0q5-7 10-1l2-3 2 3 2-3 2 3q5-6 10 1-5-1-7 4-3-2-7 4-4-6-7-4-2-5-7-4z'/%3E%3Cpath transform='translate(322 16) scale(1.05) rotate(8)' d='M0 0q5-7 10-1l2-3 2 3 2-3 2 3q5-6 10 1-5-1-7 4-3-2-7 4-4-6-7-4-2-5-7-4z'/%3E%3C/g%3E%3Cg fill='%237a4bb0'%3E%3Cpath transform='translate(176 14) scale(.6) rotate(-8)' d='M0 0q5-7 10-1l2-3 2 3 2-3 2 3q5-6 10 1-5-1-7 4-3-2-7 4-4-6-7-4-2-5-7-4z'/%3E%3C/g%3E%3Cg transform='translate(192 160) scale(0.95)' opacity='1'%3E%3Cpath d='M15 6q0-5 4-6' stroke='%238a5a2b' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3Cellipse cx='15' cy='17' rx='15' ry='12' fill='%23ff8c1a'/%3E%3Cpath d='M15 5q-7 12 0 24M15 5q7 12 0 24' stroke='%23c95f00' stroke-width='1.3' fill='none'/%3E%3Cpath d='M7 14l3-4 3 4zM17 14l3-4 3 4zM6 19q9 8 18 0l-3 1-2 2-2-2-2 2-2-2-2 2-2-2z' fill='%233a1450'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(90deg,#1d0b33 0%,#1d0b33e0 48%,transparent 68%),radial-gradient(56% 94% at 79% 54%,#ff8c1a66,transparent 68%),var(--doodle),linear-gradient(135deg,#1d0b33,#46206b);background-position:top center,center,center,0 0,center;background-repeat:no-repeat,no-repeat,no-repeat,repeat,no-repeat;background-size:100% 100%,auto,auto,190px 190px,auto;border-color:#ff9a3ccc;box-shadow:0 12px 28px #1d0b3333,inset 0 0 0 1.5px #a86be044}
+html[data-tema=halloween] .iris:before{content:'';position:absolute;width:44px;height:33px;left:-1px;top:-19px;transform:rotate(-7deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 34'%3E%3Cg stroke='%230c0614' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M11 26Q18 14 20 3q7-3 12 3-4-1-5 2 5 9 8 18z' fill='%236a35a8'/%3E%3Cpath d='M12 24q11 4 22 0l-1.500-5q-9.500 3-18.500 0z' fill='%23ff8c1a'/%3E%3Cellipse cx='23' cy='27' rx='21' ry='5' fill='%23532388'/%3E%3C/g%3E%3Crect x='20' y='20' width='6' height='5' rx='1' fill='none' stroke='%23ffe07d' stroke-width='1.500'/%3E%3C/svg%3E") no-repeat center/contain;z-index:2}
 html[data-tema=niver]{--h1:#0d1f4d!important;--h2:#2b245e!important;--doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23ffe6a8' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.22'%3E%3Cg transform='translate(24 24)'%3E%3Crect x='2' y='14' width='24' height='14' rx='2'/%3E%3Cpath d='M2 20q6-4 12 0t12 0M10 14V8M18 14V8'/%3E%3C/g%3E%3Cg transform='translate(152 24)'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 22q3 10-2 16'/%3E%3C/g%3E%3Cpath d='M104 78l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' fill='%23ffe48a' fill-opacity='.48' stroke='none'/%3E%3Cg transform='translate(28 148)'%3E%3Crect x='2' y='10' width='22' height='16' rx='2'/%3E%3Cpath d='M13 10v16M2 16h22M13 10c-4-6-9-4-6 0M13 10c4-6 9-4 6 0'/%3E%3C/g%3E%3Cpath d='M154 150c-4-7-12-4-10 3 2 5 10 10 10 10s8-5 10-10c2-7-6-10-10-3z' stroke='%23ffb3d1' stroke-opacity='.3'/%3E%3Ccircle cx='122' cy='176' r='1.8' fill='%23ffb3d1' fill-opacity='.44' stroke='none'/%3E%3Ccircle cx='72' cy='96' r='1.7' fill='%23ffe48a' fill-opacity='.44' stroke='none'/%3E%3C/svg%3E")}
 html[data-tema=niver] header,html[data-tema=niver] nav{border-color:#F2C44388}
 html:not([data-t=dark])[data-tema=niver] .hero,html[data-t=dark][data-tema=niver] .hero{background-image:linear-gradient(90deg,#0d1f4d 0%,#0d1f4de0 48%,transparent 68%),radial-gradient(56% 94% at 79% 54%,#F2C44358,transparent 68%),radial-gradient(42% 56% at 12% 20%,#ff85b32e,transparent 72%),var(--doodle),linear-gradient(135deg,#0d1f4d,#2b245e);background-position:center,center,center,0 0,center;background-repeat:no-repeat,no-repeat,no-repeat,repeat,no-repeat;background-size:auto,auto,auto,190px 190px,auto;border-color:#F2C44399}
@@ -161,19 +166,20 @@ main{position:relative;z-index:2}
 </style>
 <main id="view"></main>
 <style>
-nav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(452px,calc(100% - 20px));display:grid;grid-template-columns:1fr 1fr 66px 1fr 1fr;align-items:center;background:radial-gradient(60% 130% at 50% 0%,#F2C44324,transparent 70%),linear-gradient(135deg,var(--h1,var(--night1)),var(--h2,var(--night2)));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1.5px solid #F2C44355;border-radius:28px;padding:6px 8px;box-shadow:0 12px 30px #0b1f4b44;z-index:10}
+/* viewport-fit=cover: o fundo do app vai até a borda, atrás da barrinha de gestos do Android; env() mantém os botões acima dela */
+nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(452px,calc(100% - 20px));display:grid;grid-template-columns:1fr 1fr 66px 1fr 1fr;align-items:center;background:radial-gradient(60% 130% at 50% 0%,#F2C44324,transparent 70%),linear-gradient(135deg,var(--h1,var(--night1)),var(--h2,var(--night2)));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1.5px solid #F2C44355;border-radius:28px;padding:6px 8px;box-shadow:0 12px 30px #0b1f4b44;z-index:10}
 nav button{font-size:11.5px;color:#d6e2f8;padding:6px 2px;min-height:48px;border-radius:18px;transition:background .2s,color .2s}nav button i{display:block;font-style:normal;font-size:18px;line-height:1.25;filter:drop-shadow(0 0 3px #ffffff55)}nav button[data-v="list"] i{filter:brightness(2.2) saturate(1.1) drop-shadow(0 0 3px #ffffff66)}
 nav button.on{color:#ffe07d;font-weight:700;background:#F2C44326;box-shadow:inset 0 0 0 1px #F2C44355,0 0 14px #F2C44333}
 nav .plus{width:58px;height:58px;margin:-26px auto 0;border-radius:50%;background:linear-gradient(135deg,#ffe48a,#F2C443);color:#0b1f4b;font-size:32px;font-weight:700;border:2px solid #0b1f4b22;box-shadow:0 6px 20px #F2C44388,0 0 0 4px #0b1f4b33;display:grid;place-items:center;line-height:1}
-dialog{margin:auto auto 0;width:100%;max-width:480px;max-height:90vh;border:0;border-top:2px solid #F2C44366;border-radius:30px 30px 0 0;background:var(--bg);color:var(--ink);padding:22px 18px 28px;box-shadow:0 -10px 36px #07142f38}
+dialog{margin:auto auto 0;width:100%;max-width:480px;max-height:90vh;border:0;border-top:2px solid #F2C44366;border-radius:30px 30px 0 0;background:var(--bg);color:var(--ink);padding:22px 18px calc(28px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 36px #07142f38}
 dialog[open]{animation:sheet .26s cubic-bezier(.2,.8,.3,1)}
 /* fechar: a ficha desce inteira, a mensagem do meio some (só CSS; se o Chrome for antigo, fecha na hora). O toque já vale para a tela de trás */
 dialog{transition:transform .2s ease-in,opacity .14s ease-in,overlay .2s allow-discrete,display .2s allow-discrete}dialog:not([open]){transform:translateY(100%);pointer-events:none}dialog.cen:not([open]){transform:scale(.92);opacity:0}
 dialog::backdrop{transition:opacity .2s,overlay .2s allow-discrete,display .2s allow-discrete}dialog:not([open])::backdrop{opacity:0}
-html,body{overflow-x:clip}
+html{background-color:var(--bg)}html,body{overflow-x:clip}
 @keyframes sheet{from{transform:translateY(60px);opacity:0}}
 /* .cen = mensagens e tutorial no meio da tela (regra do Gustavo, 23/12). .fim = último passo: deixa o ? do topo à vista */
-dialog.cen{margin:auto;width:calc(100% - 24px);max-width:440px;border-radius:28px;border:1.5px solid #F2C44366;box-shadow:0 16px 44px #07142f55}dialog.cen .x{position:absolute;right:14px;top:14px}dialog.cen[open]{animation:pop .35s ease-out}dialog.fim{margin:118px auto auto;max-height:calc(100dvh - 130px)}
+dialog.cen{padding-bottom:28px;margin:auto;width:calc(100% - 24px);max-width:440px;border-radius:28px;border:1.5px solid #F2C44366;box-shadow:0 16px 44px #07142f55}dialog.cen .x{position:absolute;right:14px;top:14px}dialog.cen[open]{animation:pop .35s ease-out}dialog.fim{margin:118px auto auto;max-height:calc(100dvh - 130px)}
 .nvl{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}.nvl li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px;font-size:14px;line-height:1.35}.nvl i{font-style:normal;font-size:22px;line-height:1.1}
 dialog::backdrop{background:#07142f99;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .cf{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:0 14px;margin:0 0 10px;box-shadow:0 4px 14px #0b1f4b08}.cf>summary{list-style:none;padding:14px 0;min-height:48px;font-weight:700;margin:0;display:flex;align-items:center;gap:6px}.cf>summary::-webkit-details-marker{display:none}.cf>summary::after{content:'›';margin-left:auto;font-size:20px;line-height:1;color:var(--soft);transition:transform .2s}.cf[open]>summary::after{transform:rotate(90deg)}.cf>summary .demo{margin:0 8px 0 auto;font-weight:400}.cf>summary:has(.demo)::after{margin-left:0}.cf[open]{padding-bottom:14px}.cf .gbox{border:0;padding:0;margin:0;box-shadow:none}
@@ -274,7 +280,7 @@ S.clients.forEach(c=>{if(/^0/.test(c.tel||'')){let t=c.tel.replace(/^0+/,'');if(
 const nvFix=v=>{v=v||'';const y=+v.slice(0,4);return y&&y>=today().getFullYear()?'1900'+v.slice(4):v};
 if(!S.nv1){S.clients.forEach(c=>{if(c.niver&&+c.niver.slice(0,4)>=2026)c.niver='1900'+c.niver.slice(4)});S.nv1=1}// v14: limpa os chutados antes da virada para 2027
 S.trava=S.trava??2;// minutos fora do app até trancar (0 = na hora). S.bio = id da digital (vazio = desligada)
-const APP_V=18,CMDV=5,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
+const APP_V=19,CMDV=5,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
 // DRIVE=false esconde o backup automático no Google Drive (volta quando o Google Cloud estiver pronto)
 // APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
 S.notif=S.notif||{on:false,hora:'14:00',dias:[1,2,3,4,5,6],tipos:{entrega:true,niver:true,tarefa:true,pos:true,ano:true,sumido:false}};
@@ -339,6 +345,7 @@ sjoao:['São João',['★','▲'],'🔥','#a63d12','#1d5c96','#ffb37a','#fcecdf'
 pais:['Dia dos Pais',['★','●'],'👔','#1c3144','#3d6a80','#9fc6dc','#e8eff4'],
 cliente:['Dia do Cliente',['★','✦'],'🤝','#0f5e5a','#173F7C','#7fd6cc','#e3f3f1'],
 criancas:['Dia das Crianças',['●','★','♥'],'🎈','#1565c0','#e0602a','#9cc8ff','#e7f1fc'],
+halloween:['Halloween',['🦇','🎃','✦'],'🎃','#1d0b33','#b3540a','#ffb866','#f6ecf8'],
 black:['Black Friday',['✦'],'⚡','#050505','#8a6a00','#FFD02E','#f6f0df'],
 niver:['Aniversário',['🎈','✦','♥'],'🎂','#173F7C','#c2477f','#ffb3d1','#fbe9f1']};
 const NIVER='10-01';// 'MM-DD', só dia e mês (autorizado pelo Gustavo)
@@ -347,14 +354,14 @@ function calendar(y){
  const sunday2=m=>D(m,1+(7-D(m,1).getDay())%7+7);
  const g=y%19,c=Math.floor(y/100),k=y%100,h=(19*g+c-Math.floor(c/4)-Math.floor((c-Math.floor((c+8)/25)+1)/3)+15)%30,l=(32+2*(c%4)+2*Math.floor(k/4)-h-k%4)%7,m=Math.floor((g+11*h+22*l)/451),n=h+l-7*m+114;
  const P=D(Math.floor(n/31),n%31+1),C=add(P,-47),M=sunday2(5),F=sunday2(8),BF=D(11,1+(11-D(11,1).getDay())%7+22);// Black Friday = sexta depois da 4ª quinta de novembro
- return[['anonovo',D(1,1),D(1,6)],['carnaval',add(C,-14),C],['mulher',D(3,1),D(3,8)],['pascoa',add(P,-10),P],['maes',add(M,-14),M],['namorados',D(5,29),D(6,12)],['sjoao',D(6,13),D(6,30)],['pais',add(F,-14),F],['cliente',D(9,8),D(9,15)],['criancas',D(10,1),D(10,12)],['black',add(BF,-4),BF],['natal',D(12,1),D(12,25)],['anonovo',D(12,26),D(12,31)]];
+ return[['anonovo',D(1,1),D(1,6)],['carnaval',add(C,-14),C],['mulher',D(3,1),D(3,8)],['pascoa',add(P,-10),P],['maes',add(M,-14),M],['namorados',D(5,29),D(6,12)],['sjoao',D(6,13),D(6,30)],['pais',add(F,-14),F],['cliente',D(9,8),D(9,15)],['criancas',D(10,1),D(10,12)],['halloween',D(10,25),D(10,31)],['black',add(BF,-4),BF],['natal',D(12,1),D(12,25)],['anonovo',D(12,26),D(12,31)]];
 }
 // Só dois jeitos: tema da época (automático) ou sem tema. Tema fixo escolhido em versão antiga vale como automático (surpresa sempre).
 const TESTE=/\/teste\/|localhost/.test(location.href),VER=TESTE&&new URLSearchParams(location.search).get('tema');// só no endereço de teste: ?tema=black mostra o app como se fosse a época
 function epoca(){const t=today();if(TEMAS[VER])return [VER,t,t];if(NIVER&&iso(t).slice(5)===NIVER)return ['niver',t,t];return calendar(t.getFullYear()).find(x=>t>=x[1]&&t<=x[2])}
 const tema=()=>S.tema==='nenhum'&&!TEMAS[VER]?'':epoca()?.[0]||'';
 // Imagem de abertura (abre/*.webp): as que dizem "Feliz dia..." só na última semana; antes disso, a imagem sem tema diz "chegando".
-const SPL_TUDO=['natal','anonovo','sjoao','black','cliente','niver'],SPL_ANO=[2027];// a de Ano Novo tem o ano escrito: cada ano precisa da sua
+const SPL_TUDO=['natal','anonovo','sjoao','halloween','black','cliente','niver'],SPL_ANO=[2027];// a de Ano Novo tem o ano escrito: cada ano precisa da sua
 const SPL0='abre/normal.webp';// dias sem tema e épocas ainda "chegando"
 function splash(){const e=tema()&&epoca();if(!e)return SPL0;const [id,,fim]=e,t=today();
  if(id==='anonovo'){const a=t.getFullYear()+(t.getMonth()===11);return SPL_ANO.includes(a)?'abre/anonovo-'+a+'.webp':SPL0}
@@ -377,7 +384,7 @@ function season(){
  const id=tema(),root=document.documentElement,T=TEMAS[id];
  ['--main','--h1','--h2','--tint'].forEach(v=>root.style.removeProperty(v));
  if(T){root.style.setProperty('--h1',T[3]);root.style.setProperty('--h2',T[4])}// tema só na saudação e no logo; botões e cards ficam neutros
- root.dataset.tema=id;root.dataset.t=S.dark||id==='black'?'dark':'light';$('meta[name=theme-color]').content=id==='black'?'#050505':'#173F7C';
+ root.dataset.tema=id;root.dataset.t=S.dark||id==='black'?'dark':'light';$('meta[name=theme-color]').content={black:'#050505',halloween:'#1d0b33'}[id]||'#173F7C';
  if(shown===id)return;shown=id;
  document.querySelectorAll('.flake').forEach(f=>f.remove());
  if(T)for(let i=0;i<(id==='natal'?12:8);i++){const f=document.createElement('span');f.className='flake';f.textContent=T[1][i%T[1].length];f.setAttribute('aria-hidden','true');f.style.cssText=`left:${(i*37)%96+2}%;color:${id==="natal"?"#fff":id==="anonovo"?"#d4af37":i%2?"#F2C443":T[4]};font-size:${13+i%4*4}px;animation-duration:${9+i%5*2}s;animation-delay:-${i*1.7}s`;document.body.append(f)}
@@ -1034,13 +1041,8 @@ function dedo(liga){$('#dedo')?.remove();if(!liga)return;scrollTo(0,0);const r=$
  e.id='dedo';e.setAttribute('aria-hidden','true');e.innerHTML=`<b style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px">?</b><i style="left:${r.left+r.width/2-20}px;top:${r.bottom+6}px">👆</i>`;e.popover='manual';document.body.append(e);e.showPopover()}
 sh.addEventListener('close',()=>sh.open||dedo(false));
 // ✨ Telinha "o que mudou": aparece uma vez por versão (S.novV), antes dos passos novos do tutorial. A cada publicação: trocar v e l.
-const NOVO={v:16,l:[
- ['🎨','<b>Íris de cara nova!</b> Tudo mais bonito e gostoso de usar, no claro e no escuro.'],
-['📖','<b>Guia novinho:</b> toque no <b>?</b> lá em cima para abrir, com fotos das telas.'],
-['📸','<b>Foto da OS:</b> tire a foto aqui e mande direto para o ChatGPT, já com o comando. Sem chat fixo e sem link.'],
-['🛍️','<b>Nova venda mais curtinha:</b> o que é opcional fica guardado em Lente e Mais detalhes.'],
-['📄','<b>Relatório pronto:</b> o Íris te avisa no fim do mês e quando fechar mês, trimestre, semestre ou ano.'],
-['💛','<b>Ficha e Ajustes mais limpos:</b> o importante em cima, o resto a um toque.']]};
+const NOVO={v:19,l:[
+ ['💙','<b>Ícone novo:</b> o olhinho de lacinho agora também fica na tela do seu celular. Ele troca sozinho, mas pode levar uns dias.']]};
 let novT=[];
 function novTela(n){novT=n;S.novV=NOVO.v;S.tour=TV;save();
  open(`<div class="tour"><div class="tic">💛</div><h2>Psiu...</h2><p style="text-align:center">Tem novidade e melhoria no Íris pra você!</p><ul class="nvl">${NOVO.l.map(([i,t])=>`<li><i>${i}</i><span>${t}</span></li>`).join('')}</ul>${n.length?'<button class="big" data-nov>Ver como funciona</button>':''}<button class="big ghost" data-tgo="fim">Fechar</button><p class="demo">O guia completo fica no <b>?</b> lá em cima.</p></div>`,'cen')}
@@ -1341,6 +1343,7 @@ const ABRE={natal:['Feliz Natal, Tarci!','🎁🎄🎁','❄','','#fff'],
  pais:['Dia dos Pais chegando!','👔🎁','★','','#9fc6dc,#fff'],
  cliente:['Semana do Cliente!','🤝⭐','★✦','','#7fd6cc,#fff'],
  criancas:['Dia das Crianças chegando!','🎈🧸🎈','','🎈',''],
+ halloween:['Gostosuras ou travessuras, Tarci?','🎃👻🎃','🦇✦','','#ffb866,#fff'],
  black:['Black Friday, Tarci!','⚡🛍⚡','✦','','#FFD02E,#fff'],
  niver:['Parabéns, Tarci!','🎂🎁🎈','','🎈','']};
 function abertura(fim,id=tema(),img=splash()){
