@@ -2,10 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<!-- Só roda o código do próprio app (sha256 dele, posto por testes/selo.mjs) e o login do Google; o resto é bloqueado. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VGWewM8UYZfpOynuSO88wpp5B1sl2E2OXy8I/G+/OOk=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Íris da Tarciana</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#173F7C">
-<meta name="claude:search" content="Protótipo de aplicativo de celular para acompanhar clientes de ótica: aniversários, um ano de compra e pós-venda, com atalho para WhatsApp. Usa clientes fictícios, tem modo claro e escuro e cadastro rápido de venda.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@300;500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -29,6 +30,7 @@ button,.btn{cursor:pointer;border:0;background:none;text-decoration:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(220deg)}}
 @media (prefers-reduced-motion:reduce){.flake{display:none}}
 /* Abertura com o tema da época (uns 2 s; um toque pula) */
+#resg{position:fixed;inset:0;z-index:200;overflow:auto;display:flex;background:var(--bg);color:var(--ink);padding:28px 20px}#resg>div{margin:auto;width:min(420px,100%);text-align:center}
 #abre{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;color:#fff;background:radial-gradient(90% 60% at 50% 38%,#ffffff2e,transparent 70%),linear-gradient(160deg,var(--a),var(--b));transition:opacity .45s}
 #abre.sai{opacity:0}
 #abre .eu{width:34px;height:34px;transform:scale(4.6);margin:70px 0 84px}#abre .eu .iris{animation:none}
@@ -258,6 +260,18 @@ input[type=range]{width:100%;accent-color:var(--gold);margin:8px 0}
 <nav aria-label="Menu"><button data-v="home"><i>🏠</i>Início</button><button data-v="list"><i>👥</i>Clientes</button><button class="plus" id="add" aria-label="Atalhos: nova venda, foto da OS, lançar valor, lembrete">+</button><button data-meta><i>🎯</i>Meta</button><button data-v="conf"><i>⚙️</i>Ajustes</button></nav>
 <dialog id="sheet"></dialog>
 <script>
+// Registro de erros ('iris-erros', só neste celular): tipo, lugar no código e versão. Nunca o texto livre do erro, que poderia ter dado de cliente.
+let pronto=false;
+function erro(e,onde=''){try{const L=JSON.parse(localStorage.getItem('iris-erros')||'[]'),nome=/^\w+$/.test(e?.name||'')?e.name:'Erro',
+  m=(String(e?.message||'').match(/^(Cannot (read|set) properties of (undefined|null) \((reading|setting) '[\w$]+'\)|[\w$.()]+ is not (a function|defined|iterable))/)||[''])[0],
+  k=[nome,m,onde||(String(e?.stack||'').match(/:(\d+:\d+)/)||[])[1]||''].filter(Boolean).join(' · '),u=new Date().toLocaleDateString('sv');let v=0;try{v=APP_V}catch(x){}const x=L.find(x=>x.k===k&&x.v===v);
+  if(x){x.n++;x.u=u}else L.push({k,v,n:1,u});localStorage.setItem('iris-erros',JSON.stringify(L.slice(-20)))}catch(x){}}
+// Se o app quebrar antes de abrir, mostra um recado no lugar da tela em branco
+function falhou(e){erro(e);if(!pronto&&!document.querySelector('#resg'))telaR('<h2>Ops, o Íris tropeçou 😕</h2><p>Não apaguei nada: o que estava salvo continua no celular.</p><button class="big" id="rsg">Tentar de novo</button><p class="demo">Se continuar, chame o Gustavo e não desinstale o app.</p>'),document.querySelector('#rsg').onclick=()=>location.reload()}
+function telaR(x){document.querySelector('#abre')?.remove();let d=document.querySelector('#resg');if(!d){d=document.createElement('div');d.id='resg';d.setAttribute('role','alertdialog');document.body.append(d)}d.innerHTML='<div>'+x+'</div>'}
+addEventListener('error',e=>{if(e.error)falhou(e.error)});
+addEventListener('unhandledrejection',e=>{if(e.reason?.name!=='AbortError')erro(e.reason)});
+document.addEventListener('error',e=>{const i=e.target;if(i.matches?.('img.eu')&&!i.dataset.f){i.dataset.f=1;i.src='tarci.webp'}},true);// desenho da Tarci que não carregou
 const $=s=>document.querySelector(s),DAY=864e5,KEY='iris-v1';
 let SHIFT=0;// dias à frente, usado só para montar os avisos dos próximos dias
 const today=()=>{const d=new Date();d.setHours(12,0,0,0);return new Date(d.getTime()+SHIFT*DAY)};
@@ -270,7 +284,9 @@ const br=s=>parse(s).toLocaleDateString('pt-BR');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const bday=n=>{const d=new Date(today().getTime()+n*DAY);return '1990'+iso(d).slice(4)};
 const sample=()=>[];
-let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+// Lê e confere o que está salvo. Estragado ou vazio: nada é gravado (preso) até resgate() decidir, para não passar por cima do que restou.
+const le=s=>{try{const d=JSON.parse(s);return d&&Array.isArray(d.clients)&&d.clients.every(c=>c&&Array.isArray(c.compras))?d:null}catch(e){return null}};
+const cru=localStorage.getItem(KEY);let S=le(cru),preso=!S;
 S=S||{dark:matchMedia('(prefers-color-scheme: dark)').matches,clients:sample()};
 S.tasks=S.tasks||[];
 // Campos novos só são acrescentados, com padrão (premissa: nunca quebrar o que já está salvo)
@@ -280,7 +296,7 @@ S.clients.forEach(c=>{if(/^0/.test(c.tel||'')){let t=c.tel.replace(/^0+/,'');if(
 const nvFix=v=>{v=v||'';const y=+v.slice(0,4);return y&&y>=today().getFullYear()?'1900'+v.slice(4):v};
 if(!S.nv1){S.clients.forEach(c=>{if(c.niver&&+c.niver.slice(0,4)>=2026)c.niver='1900'+c.niver.slice(4)});S.nv1=1}// v14: limpa os chutados antes da virada para 2027
 S.trava=S.trava??2;// minutos fora do app até trancar (0 = na hora). S.bio = id da digital (vazio = desligada)
-const APP_V=20,CMDV=5,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
+const APP_V=21,CMDV=5,DRIVE=false,TRAVA=false;// TRAVA=false esconde senha, digital e cadeado (S.pin/S.bio ficam guardados, só não trancam)
 // DRIVE=false esconde o backup automático no Google Drive (volta quando o Google Cloud estiver pronto)
 // APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
 S.notif=S.notif||{on:false,hora:'14:00',dias:[1,2,3,4,5,6],tipos:{entrega:true,niver:true,tarefa:true,pos:true,ano:true,sumido:false}};
@@ -290,7 +306,7 @@ let confAb='',fAb={};// blocos abertos em Ajustes e na ficha
 let priv=sessionStorage.getItem('iris-priv')==='1';const mv=n=>priv?'R$ •••':money(n);
 const num=v=>{v=String(v||'').replace(/[^\d,.]/g,'');if(v.includes(',')&&v.includes('.')&&v.lastIndexOf('.')>v.lastIndexOf(','))v=v.replace(/,/g,'');else if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/\.\d{3}$/.test(v))v=v.replace(/\./g,'');return +v||0};
 // Se não conseguir salvar (memória cheia, etc.), avisa no topo em vez de ficar em silêncio; some quando voltar a salvar
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));document.querySelector('.upd.err')?.remove()}catch(e){if(!document.querySelector('.upd.err')){const d=document.createElement('div');d.className='upd err';d.setAttribute('role','alert');d.innerHTML='<p>⚠️ Não consegui salvar a última alteração. Faça um backup agora e libere espaço no celular.</p><button data-v="conf">Backup</button>';document.body.append(d)}}clearTimeout(save.t);save.t=setTimeout(()=>{agenda();if(DRIVE)driveAgenda()},800)};
+const save=()=>{if(preso)return;try{localStorage.setItem(KEY,JSON.stringify(S));document.querySelector('.upd.err')?.remove()}catch(e){erro(e,'salvar');if(!document.querySelector('.upd.err')){const d=document.createElement('div');d.className='upd err';d.setAttribute('role','alert');d.innerHTML='<p>⚠️ Não consegui salvar a última alteração. Faça um backup agora e libere espaço no celular.</p><button data-v="conf">Backup</button>';document.body.append(d)}}clearTimeout(save.t);save.t=setTimeout(()=>{agenda();if(DRIVE)driveAgenda()},800)};
 const osN=s=>String(s||'').replace(/\s/g,'').toLowerCase();
 const osDup=os=>{const k=osN(os);if(k)for(const c of S.clients)for(const p of c.compras)if(osN(p.os)===k)return {c,p};return null};
 const last=c=>c.compras.length?c.compras.reduce((a,b)=>a.data>b.data?a:b):null;
@@ -371,7 +387,7 @@ function splash(){const e=tema()&&epoca();if(!e)return SPL0;const [id,,fim]=e,t=
 const TARCI={natal:{alta:1,chega:4900},black:{chega:4900},anonovo:{alta:1,chega:4900}},tarciPronta={};let tarciEnt='',tarciFoi=false;
 const tarciK=()=>TARCI[tema()]?tema():'normal',tarciCalma=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tarciSrc=k=>tarciEnt&&TARCI[k]?.chega?tarciEnt:tarciPronta[k]&&!tarciCalma()?'tarci/'+k+'.webp':'tarci/'+k+'-parada.webp';
-function tarciImg(){const k=tarciK();setTimeout(tarciViva);return `<img class="eu${TARCI[k]?.alta?' alta':''}" src="${tarciSrc(k)}" alt="" onerror="this.onerror=null;this.src='tarci.webp'">`}
+function tarciImg(){const k=tarciK();setTimeout(tarciViva);return `<img class="eu${TARCI[k]?.alta?' alta':''}" src="${tarciSrc(k)}" alt="">`}
 function tarciTroca(){const k=tarciK(),e=$('.hero .eu'),n=tarciSrc(k);if(e&&e.getAttribute('src')!==n)e.src=n}
 function tarciViva(){const k=tarciK();if(tarciCalma()||k in tarciPronta)return;tarciPronta[k]=false;
  const i=new Image();i.onload=()=>{tarciPronta[k]=true;tarciTroca()};i.onerror=()=>{delete tarciPronta[k]};i.src='tarci/'+k+'.webp';
@@ -420,7 +436,7 @@ function render(){deslizar();
   $('#fl').onchange=e=>{filt=e.target.value;$('#rows').innerHTML=listRows()};
   $('#q').oninput=e=>{q=e.target.value;$('#rows').innerHTML=listRows()};
  }else{
-  v.innerHTML=`<h2>Ajustes</h2><details class="cf" data-cf="gus" ${confAb==='gus'?'open':''}><summary>💬 Falar com o Gustavo</summary><p>Algo deu preguiça, travou ou podia ser mais fácil? Conta pra ele na hora.</p><button class="big" id="gus">💬 Mandar ideia pro Gustavo</button>${S.gus?'<button class="big ghost" id="gust">Trocar o número dele</button>':''}<button class="big ghost" data-uso>📊 Mandar resumo de uso</button><p class="demo" style="text-align:left">Só quais botões você usa e quantas vezes. Nada das suas clientes. Você vê tudo no WhatsApp antes de enviar.</p></details>
+  v.innerHTML=`<h2>Ajustes</h2><details class="cf" data-cf="gus" ${confAb==='gus'?'open':''}><summary>💬 Falar com o Gustavo</summary><p>Algo deu preguiça, travou ou podia ser mais fácil? Conta pra ele na hora.</p><button class="big" id="gus">💬 Mandar ideia pro Gustavo</button>${S.gus?'<button class="big ghost" id="gust">Trocar o número dele</button>':''}<button class="big ghost" data-uso>📊 Mandar resumo de uso</button><p class="demo" style="text-align:left">Só quais botões você usa, quantas vezes e se o app deu erro. Nada das suas clientes. Você vê tudo no WhatsApp antes de enviar.</p></details>
   <details class="cf" data-cf="av" ${confAb==='av'?'open':''}><summary>🔔 Avisos e mensagens</summary><label class="row"><input type="checkbox" id="non" ${S.notif.on?'checked':''}><span class="who"><b>Um resumo por dia</b><span>Só quando houver alguém para chamar</span></span></label>
   <label for="nh">A partir de que horas</label><input class="field" type="time" id="nh" value="${S.notif.hora}">
   <label>Em quais dias</label><div class="chips">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((x,i)=>`<button type="button" class="chip${S.notif.dias.includes(i)?' on':''}" data-dia="${i}">${x}</button>`).join('')}</div>
@@ -433,7 +449,7 @@ function render(){deslizar();
   :`<p>Guarda uma cópia protegida com senha no seu Google Drive, sozinho. Só o Íris mexe nesse arquivo.</p><input class="field" id="dpw" type="text" autocomplete="off" placeholder="Crie a senha do backup (8 ou mais)" value="${esc(S.bkpw||'')}"><p class="demo" style="text-align:left">📝 Anote essa senha fora do celular. Num celular novo, é ela que abre o backup.</p><button class="big" id="don">Ligar backup no Drive</button><button class="big ghost" id="drs">Já tenho backup: restaurar do Drive</button>`}<p id="dst" class="demo" role="status"></p>`}
   <p>Guarde uma cópia dos seus clientes, por exemplo numa conversa só sua no WhatsApp.</p><p class="demo" style="text-align:left">📷 As fotos ainda não vão no backup: ficam só neste celular por enquanto.</p><p class="demo" style="text-align:left">🛟 Último backup: <b>${S.backupEm?br(S.backupEm):'nenhum ainda'}</b> · ${pl(S.clients.length,'cliente','clientes')} no celular</p>
   <input class="field" id="pw" type="password" placeholder="Senha do backup (não esqueça)" value="${esc(S.bkpw||'')}"><button class="big" id="exp">Copiar backup protegido</button><button class="big ghost" id="drv">📤 Enviar arquivo de backup</button><label for="bf" class="big ghost" style="cursor:pointer">📂 Escolher arquivo de backup</label><input id="bf" type="file" accept=".txt,text/plain" hidden><textarea class="field" id="bk" rows="5" placeholder="Para restaurar, cole o backup aqui"></textarea>
-  <button class="big ghost" id="imp">Restaurar o que colei</button><p id="st" class="demo" role="status"></p><div id="rcf"></div>${snapAntes()?`<button class="big ghost" id="undo">↩️ Desfazer a restauração de ${new Date(snapAntes().em).toLocaleDateString('pt-BR')}</button>`:''}${!TRAVA?'':`<h2>Trava do app</h2><p class="demo" style="text-align:left">${S.pin?'🔒 Trava ligada. Toque no cadeado lá em cima para trancar na hora.':'Trava desligada.'}</p><input class="field" id="pin" type="password" inputmode="numeric" placeholder="${S.pin?'Nova senha numérica (vazio desliga)':'Senha numérica'}"><button class="big ghost" id="sp">Salvar trava</button>
+  <button class="big ghost" id="imp">Restaurar o que colei</button><p id="st" class="demo" role="status"></p><div id="rcf"></div><div id="cops"></div>${snapAntes()?`<button class="big ghost" id="undo">↩️ Desfazer a restauração de ${new Date(snapAntes().em).toLocaleDateString('pt-BR')}</button>`:''}${!TRAVA?'':`<h2>Trava do app</h2><p class="demo" style="text-align:left">${S.pin?'🔒 Trava ligada. Toque no cadeado lá em cima para trancar na hora.':'Trava desligada.'}</p><input class="field" id="pin" type="password" inputmode="numeric" placeholder="${S.pin?'Nova senha numérica (vazio desliga)':'Senha numérica'}"><button class="big ghost" id="sp">Salvar trava</button>
   <label for="tt">Trancar quando sair do app</label><select class="field" id="tt">${[[0,'Na hora'],[2,'Depois de 2 minutos fora'],[5,'Depois de 5 minutos fora']].map(([v,t])=>`<option value="${v}" ${S.trava===v?'selected':''}>${t}</option>`).join('')}</select><div id="bio"></div>`}</details>`;
   v.querySelectorAll('.cf').forEach(x=>x.ontoggle=()=>{if(x.open){confAb=x.dataset.cf;v.querySelectorAll('.cf').forEach(y=>{if(y!==x)y.open=false})}else if(confAb===x.dataset.cf)confAb=''});
   $('#non').onchange=async e=>{if(e.target.checked){const r=await ligar();$('#nst').textContent=r;e.target.checked=S.notif.on}else{S.notif.on=false;save();sinc();$('#nst').textContent='Avisos desligados.'}};
@@ -459,6 +475,9 @@ function render(){deslizar();
    gEntra().then(driveBaixa).then(r=>{if(!r){$('#dst').textContent='Não achei backup do Íris neste Drive.';return}$('#dst').textContent='';$('#bk').value=r.t;$('#pw').value=pw;drvNovo={id:r.id,dia:r.dia,pw};$('#imp').onclick();$('#rcf').scrollIntoView({block:'center'})}).catch(()=>$('#dst').textContent='Não deu para abrir o Drive agora.')};
   if(TRAVA&&S.pin)bioPode().then(ok=>{if(!ok)return;$('#bio').innerHTML=S.bio?'<button class="big ghost" id="bo">👆 Desligar a digital</button>':'<button class="big" id="bo">👆 Abrir com a digital</button>';
    $('#bo').onclick=async()=>{if(S.bio){S.bio='';save();render();return}try{await bioLiga();render();toast('Digital ligada 👆💛')}catch(e){toast('Não deu para ligar a digital agora')}}});
+  copias().then(l=>{l=l.filter(c=>c.dia!==iso(today()));const x=$('#cops');if(!x||!l.length)return;x.innerHTML='<details><summary>🕘 Voltar para um dia anterior</summary><p class="demo" style="text-align:left">O Íris guarda sozinho uma cópia de cada dia de uso, até 7. Elas ficam neste celular: não substituem o backup.</p>'+copiaBt(l)+'<div id="copc"></div></details>';
+   x.querySelectorAll('[data-cop]').forEach(b=>b.onclick=()=>{const c=l.find(c=>c.dia===b.dataset.cop);$('#copc').innerHTML=`<div class="aviso"><p>Voltar para <b>${br(c.dia)}</b>, com <b>${pl(c.n,'cliente','clientes')}</b>? No celular agora: <b>${S.clients.length}</b>. O que você fez depois sai da tela, mas dá para desfazer por 7 dias.</p></div><button class="big" id="cos">Sim, voltar</button><button class="big ghost" id="con">Cancelar</button>`;
+    $('#con').onclick=()=>$('#copc').innerHTML='';$('#cos').onclick=()=>{const agora=localStorage.getItem(KEY);try{localStorage.setItem('iris-antes',JSON.stringify({em:new Date().toISOString(),s:agora}));localStorage.setItem(KEY,c.s);location.reload()}catch(e){erro(e,'salvar');toast('Sem espaço. Nada foi mudado.')}}})}).catch(e=>erro(e,'cópia'));
   if($('#undo'))$('#undo').onclick=()=>{const a=snapAntes(),agora=localStorage.getItem(KEY);try{localStorage.setItem(KEY,a.s);localStorage.setItem('iris-antes',JSON.stringify({em:new Date().toISOString(),s:agora}));location.reload()}catch(e){toast('Não consegui desfazer')}};
   $('#bf').onchange=async e=>{const f=e.target.files[0];if(f){$('#bk').value=await f.text();$('#st').textContent='Arquivo carregado. Digite a senha e toque em Restaurar.'}};
   $('#drv').onclick=async()=>{await $('#exp').onclick();const t=$('#bk').value;if($('#pw').value.length<6||!t)return;const f=new File([t],'iris-backup-'+iso(today())+'.txt',{type:'text/plain'});
@@ -475,6 +494,22 @@ function render(){deslizar();
 
  }
 }
+// 🕘 Cópias automáticas (IndexedDB 'iris-copias'): a de hoje se renova ao sair do app; ficam os 7 últimos dias de uso. 'ruim' = o que não deu para ler.
+let cdb;const CDB=()=>cdb||(cdb=new Promise((ok,no)=>{const r=indexedDB.open('iris-copias',1);r.onupgradeneeded=()=>r.result.createObjectStore('c',{keyPath:'dia'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+const cx=async(m,fn)=>{const d=await CDB();return new Promise((ok,no)=>{const t=d.transaction('c',m),r=fn(t.objectStore('c'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
+const copias=()=>Promise.race([cx('readonly',s=>s.getAll()),new Promise((_,x)=>setTimeout(()=>x(new Error('demorou')),4000))]).then(l=>l.filter(c=>/^\d/.test(c.dia)&&le(c.s)).sort((a,b)=>b.dia.localeCompare(a.dia)));
+async function copia(){if(preso)return;const s=localStorage.getItem(KEY),d=le(s);if(!d?.clients.length)return;
+ try{await cx('readwrite',x=>x.put({dia:iso(today()),em:new Date().toISOString(),n:d.clients.length,s}));for(const c of (await copias()).slice(7))await cx('readwrite',x=>x.delete(c.dia))}catch(e){erro(e,'cópia')}}
+const copiaBt=l=>l.map(c=>`<button class="big ghost" data-cop="${c.dia}">🕘 ${br(c.dia)} · ${pl(c.n,'cliente','clientes')}</button>`).join('');
+// Os dados não abriram (ou sumiram e há cópia): tela de resgate. Devolve true se puder seguir abrindo normalmente.
+async function resgate(){const l=await copias().catch(e=>{erro(e,'cópia');return []});if(cru===null&&!l.length){preso=false;return true}
+ if(cru!==null)erro({name:'Dados'},'não abriram');
+ telaR(`<h2>Calma, está tudo sob controle 💛</h2><p>${cru===null?'Os dados do Íris sumiram deste celular':'O Íris não conseguiu abrir os seus dados'}${l.length?', mas ele guardou cópias. Toque na mais recente:':'. Antes de continuar, chame o Gustavo.'}</p>${copiaBt(l)}<button class="big ghost" id="rzero">Abrir sem os dados</button><p class="demo" id="rst" role="status">${l.length?'As fotos não mudam.':'Se você tem um arquivo de backup, abra sem os dados e restaure em Ajustes → Backup.'}</p>`);
+ // guarda o que não deu para ler antes de gravar qualquer coisa por cima
+ const guarda=async()=>{if(cru===null)return true;try{await cx('readwrite',s=>s.put({dia:'ruim',em:new Date().toISOString(),n:0,s:cru}));return true}catch(e){erro(e,'cópia');$('#rst').textContent='Não consegui guardar o arquivo antigo, então não mudei nada. Chame o Gustavo.';return false}};
+ $('#resg').querySelectorAll('[data-cop]').forEach(b=>b.onclick=async()=>{if(!await guarda())return;try{localStorage.setItem(KEY,l.find(c=>c.dia===b.dataset.cop).s);location.reload()}catch(e){erro(e,'salvar');$('#rst').textContent='Sem espaço no celular para trazer a cópia. Libere espaço e tente de novo.'}});
+ let certeza=false;$('#rzero').onclick=async e=>{if(!certeza){certeza=true;e.target.textContent='Tem certeza? Toque de novo para abrir vazio';return}if(!await guarda())return;preso=false;save();location.reload()};
+ return false}
 const snapAntes=()=>{try{const a=JSON.parse(localStorage.getItem('iris-antes'));if(a&&a.s&&Date.now()-new Date(a.em)<7*DAY)return a;localStorage.removeItem('iris-antes')}catch(e){}return null};
 const sh=$('#sheet'),open=(h,k='')=>{sh.className=k;sh.innerHTML='<button class="ic x" data-close aria-label="Fechar">✕</button>'+h;if(!sh.open)sh.showModal();sh.scrollTop=0};
 const get=id=>S.clients.find(c=>c.id===+id);
@@ -1041,7 +1076,8 @@ function dedo(liga){$('#dedo')?.remove();if(!liga)return;scrollTo(0,0);const r=$
  e.id='dedo';e.setAttribute('aria-hidden','true');e.innerHTML=`<b style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px">?</b><i style="left:${r.left+r.width/2-20}px;top:${r.bottom+6}px">👆</i>`;e.popover='manual';document.body.append(e);e.showPopover()}
 sh.addEventListener('close',()=>sh.open||dedo(false));
 // ✨ Telinha "o que mudou": aparece uma vez por versão (S.novV), antes dos passos novos do tutorial. A cada publicação: trocar v e l.
-const NOVO={v:19,l:[
+const NOVO={v:21,l:[
+ ['🕘','<b>Voltar para um dia anterior:</b> o Íris agora guarda sozinho uma cópia de cada dia de uso. Fica em <b>Ajustes → Backup</b>.'],
  ['💙','<b>Ícone novo:</b> o olhinho de lacinho agora também fica na tela do seu celular. Ele troca sozinho, mas pode levar uns dias.']]};
 let novT=[];
 function novTela(n){novT=n;S.novV=NOVO.v;S.tour=TV;save();
@@ -1115,6 +1151,7 @@ function usoTxt(){const n=k=>U.c[k]?.n||0,v=k=>n(k)+'x em '+pl(U.c[k].d,'dia','d
  if(n('venda_s'))L.push('',`*Preencheu na venda (de ${n('venda_s')})*`,Object.entries(CAMPO).map(([k,t])=>t+' '+n('f_'+k)).join(' · '));
  if(M1.length)L.push('','*WhatsApp por motivo*',M1.map(k=>MOT[k]+' '+n('m_'+k)).join(' · '));
  if(F.length)L.push('','*Mais usados*',...F.map(k=>USO[k]+': '+v(k)));
+ let E=[];try{E=JSON.parse(localStorage.getItem('iris-erros')||'[]')}catch(e){}if(E.length)L.push('','*Tropeços do app*',...E.map(x=>`v${x.v} · ${x.k}: ${x.n}x, último ${br(x.u)}`));
  if(Z.length)L.push('','*Nunca usou*',Z.join(', '));L.push('','✍️ *O que deu mais preguiça ou fez falta?* (se quiser, escreva aqui)','');
  return L.join('\n')}
 function usoManda(){if(!S.gus&&!gusNum())return;window.open(`https://wa.me/${S.gus}?text=${encodeURIComponent(usoTxt())}`,'_blank');U.em=iso(today());usoSalva();render()}
@@ -1377,21 +1414,24 @@ function novidades(){viuNovidade=true;if(!S.tour){S.novV=NOVO.v;tour(0,TOUR)}els
 render();
 if(inst()&&!S.instalado){S.instalado=1;save()}
 const QS=new URLSearchParams(location.search),shared=['title','text','url'].map(k=>QS.get(k)).filter(Boolean).join('\n');
-if(shared){lock();viuNovidade=true;history.replaceState(null,'',location.pathname);view='list';render();uso('imp');imp(shared)}
+// com os dados presos, o resgate vem antes de tudo (até de uma OS compartilhada, que ficaria sem salvar)
+if(preso)resgate().then(ok=>ok&&comeca()).catch(falhou);else comeca();
+function comeca(){if(shared){lock();viuNovidade=true;history.replaceState(null,'',location.pathname);view='list';render();uso('imp');imp(shared)}
 else{const esp=TESTE&&QS.get('abre');// só no endereço de teste: ?abre=todas ou ?abre=natal
  if(esp){const l=['normal',...Object.keys(ABRE)].filter(k=>esp==='todas'||k===esp),vai=()=>{const k=l.shift();k&&abertura(vai,k==='normal'?'':k,'abre/'+(k==='anonovo'?'anonovo-2027':k)+'.webp')};vai()}
- else abertura(()=>{lock();if(!TRAVA||!S.pin)boasVindas()})}
+ else abertura(()=>{lock();if(!TRAVA||!S.pin)boasVindas()})}}
 setTimeout(splashAntes,8000);
-usoAbriu();agenda();sinc();if(DRIVE&&S.drive?.on){gsi().catch(()=>{});setTimeout(driveAuto,4000)}
+usoAbriu();if(!preso){agenda();copia()}sinc();if(DRIVE&&S.drive?.on){gsi().catch(()=>{});setTimeout(driveAuto,4000)}
 // abriu o app depois do horário do aviso: não precisa avisar de novo hoje
 if(window.caches&&new Date().toTimeString().slice(0,5)>=S.notif.hora)caches.open('iris-notif').then(c=>c.put('ultimo.txt',new Response(iso(today())))).catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>erro(e,'sw'));
 navigator.storage?.persist?.();
 // Sai do app: tranca na hora (S.trava=0) ou só se ficar fora mais que S.trava minutos (ex.: mandar um WhatsApp não tranca)
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){if(DRIVE&&gOk())driveAuto();if(S.pin){if(!S.trava)lock();else saiu=Date.now()}return}
+ if(document.hidden){copia();if(DRIVE&&gOk())driveAuto();if(S.pin){if(!S.trava)lock();else saiu=Date.now()}return}
  usoAbriu();novaVersao();if(S.pin&&saiu&&Date.now()-saiu>=S.trava*60000)lock();saiu=0;
  const t=document.getElementById('trava');if(t&&S.bio)setTimeout(t.bio,350)});
+pronto=true;
 </script>
 </body>
 </html>
