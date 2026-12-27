@@ -1,0 +1,40 @@
+#!/bin/sh
+# Porteiro de publicacao: roda antes de todo "git push". Se algo falhar, nada sobe.
+# 1) gitleaks procura senhas e chaves no historico. 2) testes do Iris no COMMIT que vai subir (nao na pasta aberta).
+para(){ echo; echo "🛑 PUSH BLOQUEADO: $1"; echo "Nada foi enviado."; exit 1; }
+W="$(cygpath -u "${LOCALAPPDATA:-/nao}" 2>/dev/null)/Microsoft/WinGet"
+for d in "$W/Links" "$W"/Packages/Gitleaks.Gitleaks_*; do [ -d "$d" ] && PATH="$PATH:$d"; done
+RAIZ=$(git rev-parse --show-toplevel) || para "nao achei o repositorio."
+cd "$RAIZ" || para "nao consegui abrir a pasta do repositorio."
+
+command -v gitleaks >/dev/null 2>&1 || para "o gitleaks nao esta instalado, entao nao da para conferir se ha senha ou chave no codigo."
+echo "🔎 Procurando senhas e chaves (gitleaks)..."
+gitleaks git . --redact || para "o gitleaks achou uma possivel senha ou chave, ou nao conseguiu terminar. Veja acima."
+echo "✅ gitleaks: nada encontrado."
+
+TESTES="$RAIZ/../testes"
+T=$(mktemp -d) || para "nao consegui criar a pasta temporaria dos testes."
+trap 'rm -rf "$T"' EXIT
+ZERO=0000000000000000000000000000000000000000
+while read -r _ref novo _destino antigo; do
+ [ "$novo" = "$ZERO" ] && continue # apagar um ramo: nao ha o que testar
+ if [ "$antigo" = "$ZERO" ]; then mudou=$(git ls-tree -r --name-only "$novo") || para "nao consegui ler o commit."
+ else mudou=$(git diff --name-only "$antigo" "$novo") || para "nao sei o que mudou desde a ultima publicacao. Rode git fetch e tente de novo."; fi
+ partes=""
+ echo "$mudou" | grep -q '^teste/' && partes="teste"
+ echo "$mudou" | grep -qvE '^(teste/|\.githooks/|$)' && partes="$partes raiz"
+ [ -z "$partes" ] && { echo "ℹ️ Nenhum arquivo do app mudou: testes nao se aplicam."; continue; }
+ if [ ! -f "$TESTES/conferir.mjs" ]; then echo "⚠️ ATENCAO: testes NAO ENCONTRADOS em $TESTES. O app NAO foi testado."; continue; fi
+ command -v node >/dev/null 2>&1 || para "o Node nao foi encontrado, entao os testes nao rodam."
+ L="$T/$novo"; mkdir -p "$L/publicar" "$L/testes" && cp "$TESTES"/*.mjs "$L/testes/" || para "nao consegui preparar os testes."
+ # sem converter fim de linha: igual ao que o GitHub publica
+ git -c core.autocrlf=false archive --output="$L/app.tar" "$novo" && tar -xf "$L/app.tar" -C "$L/publicar" || para "nao consegui copiar o commit para testar."
+ for p in $partes; do
+  echo "🧪 Testando: $p (commit $(git rev-parse --short "$novo"))..."
+  if [ "$p" = raiz ]; then node "$L/testes/conferir.mjs" > "$L/saida" 2>&1; else node "$L/testes/conferir.mjs" teste > "$L/saida" 2>&1; fi
+  r=$?
+  if [ $r -ne 0 ] || ! grep -q '✅' "$L/saida"; then grep -v '^✅' "$L/saida"; para "os testes falharam em: $p."; fi
+  echo "✅ Testes de $p: $(grep -c '✅' "$L/saida") passaram."
+ done
+done
+exit 0

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Só roda o código do próprio app (sha256 dele, posto por testes/selo.mjs) e o login do Google; o resto é bloqueado. -->
 <meta name="referrer" content="strict-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wsGUPa8Bbkbqy+whPHTfLa9sCnNUor8r/Xahrpgf7mo=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3h3pYt7aHRsVc6DqWYB6QZaHdVOMwanT8G3dYtAyHPo=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Íris da Tarciana</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#173F7C">
@@ -301,7 +301,7 @@ S.clients.forEach(c=>{if(/^0/.test(c.tel||'')){let t=c.tel.replace(/^0+/,'');if(
 const nvFix=v=>{v=v||'';const y=+v.slice(0,4);return y&&y>=today().getFullYear()?'1900'+v.slice(4):v};
 if(!S.nv1){S.clients.forEach(c=>{if(c.niver&&+c.niver.slice(0,4)>=2026)c.niver='1900'+c.niver.slice(4)});S.nv1=1}// v14: limpa os chutados antes da virada para 2027
 S.trava=S.trava??2;// minutos fora do app até trancar (0 = na hora). S.bio = id da digital (vazio = desligada)
-const APP_V=25,CMDV=5,DRIVE=true,TRAVA=true;// TRAVA=false esconde a trava inteira. Ela é opcional: só tranca se S.trv=1 (ligada em Ajustes); S.pin antigo, de antes da v23, não vale sozinho
+const APP_V=26,CMDV=5,DRIVE=true,TRAVA=true;// TRAVA=false esconde a trava inteira. Ela é opcional: só tranca se S.trv=1 (ligada em Ajustes); S.pin antigo, de antes da v23, não vale sozinho
 const trancaOn=()=>TRAVA&&!!S.pin&&!!S.trv;
 // DRIVE=false esconde o backup automático no Google Drive (ligado desde a v22)
 // APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
@@ -444,7 +444,7 @@ function render(){deslizar();
  const v=$('#view');
  if(view==='home'){
   const g=groups(),h=new Date().getHours(),hi=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
-  const todo=new Set(Object.entries(g).filter(([k])=>k!=='completar'&&k!=='andamento').flatMap(x=>x[1]).filter(c=>c.contato!==iso(today())).map(c=>c.id)).size;
+  const todo=new Set(Object.entries(g).filter(([k])=>k!=='completar'&&k!=='andamento').flatMap(([k,l])=>l.filter(c=>!falei(c,k))).map(c=>c.id)).size;
   const tile=[['Hoje',g.niver.length,'niver'],['Amanhã',g.amanha.length,'amanha'],['1 ano',g.ano.length,'ano'],['Pós-venda',g.pos.length,'pos']];
   v.innerHTML=`<div class="hero">${tarciImg()}<h1>${hi},<br>Tarciana ${TEMAS[tema()]?.[2]||''}</h1>${tema()?`<p>${tema()==='niver'?'Hoje o dia é todo seu! 💖':'Clima de '+TEMAS[tema()][0]}</p>`:''}<p>${todo?`${todo} pessoa${todo>1?'s':''} esperando um carinho seu.`:S.clients.length?'Tudo em dia por hoje! ✨ Você arrasou 💙':'Vamos começar? Toque no + 💛'}</p></div>
   ${topo()}${metaCard()}
@@ -549,7 +549,7 @@ function kid(c,k){const o=c.resp?'Oi, '+c.resp.split(' ')[0]+'!':'Oi!',n=first(c
  return o+' '+({niver:`Hoje é o dia de ${n} e eu não podia deixar passar. Parabéns e muitas alegrias!`,amanha:`Passando um dia antes pra desejar um feliz aniversário para ${n}!`,ano:`Já faz um ano dos óculos de ${n}. Quer passar aqui para conferir o ajuste?`,pos:`Como está a adaptação de ${n} aos óculos novos?`,entrega:`Os óculos de ${n} estão prontos! Podem passar para buscar quando quiserem.`,promo:`Estamos com uma condição especial em [descreva a promoção] até [data]. Se preferir não receber esses avisos, é só me falar.`}[k]||`Tudo bem com você e com ${n}?`)+' Um abraço, Tarciana'}
 // p.msgPronto (v24, opcional) = o que ela escreveu para esta compra. Tem texto dela: só ele. Não tem: a padrão e as de Ajustes. Ou só abrir a conversa. pid = compra marcada agora; pelo Início, a da vez.
 function msg(id,k,pid){
- const c=get(id),marc=k==='entrega'?pid&&compraDe(id,pid)||daVez(c):null;
+ const c=get(id);if(k==='entrega')ids(c);const marc=k==='entrega'?pid&&compraDe(id,pid)||daVez(c):null;
  const rn=k==='ano'&&S.renovar?' Aproveita também para renovar o exame de vista: já faz um ano da última receita.':'';
  const add=t=>!rn?t:/Tarciana\s*$/.test(t)?t.replace(/\s*(Um abraço, )?Tarciana\s*$/,m=>' '+rn.trim()+m):t+rn;
  const nm=t=>t.replace(/\{nome\}/gi,first(c)),alt=marc?.msgPronto?[['',nm(marc.msgPronto)]]:[['Padrão',add(minor(c)?kid(c,k):MSG[k](first(c)))],...(minor(c)?[]:(S.modelos[k]||[]).map((t,i)=>[ESTILO[i],t]).filter(x=>x[1]&&x[1].trim()).map(([n,t])=>[n,add(nm(t))]))];
@@ -676,7 +676,7 @@ function sale(id,pid){
   const it={};Object.keys(d).filter(x=>x.startsWith('it_')).forEach(x=>{const v=num(d[x]);if(v)it[x.slice(3)]=v});const soma=Object.values(it).reduce((a,b)=>a+b,0);if(soma){p.itens=it;if(p.valor<soma)p.valor=soma}
   lenteLe(e.target,p);if(d.msgPronto.trim())p.msgPronto=d.msgPronto.trim();
   const du=osDup(p.os);if(du&&du.p!==ed&&e.target.dataset.dup!==osN(p.os)){e.target.dataset.dup=osN(p.os);e.target.querySelector('button.big').textContent='Salvar mesmo assim';$('#err').innerHTML=`⚠️ A OS ${esc(p.os)} já está cadastrada para <b>${esc(du.c.nome)}</b> (${br(du.p.data)}${du.p.valor?' · '+money(du.p.valor):''}). Se for outra venda, toque em <b>Salvar mesmo assim</b>.`;return}
-  if(ed){if(!soma)delete ed.itens;['lt','lm','mt','la','msgPronto'].forEach(k=>{if(!p[k])delete ed[k]});Object.assign(ed,p);save();uso('corr_s');sh.close();render();card(c.id);toast('Compra corrigida 💛');return}
+  if(ed){if(!soma)delete ed.itens;if((ed.entrega||'')!==p.entrega){delete ed.avisoEm;delete ed.chatEm}['lt','lm','mt','la','msgPronto'].forEach(k=>{if(!p[k])delete ed[k]});Object.assign(ed,p);save();uso('corr_s');sh.close();render();card(c.id);toast('Compra corrigida 💛');return}
   if(c)c.compras.push(p);else{let t=phone(d.tel);
    if(t.length<12){$('#err').textContent='Confira o telefone: faltam números.';return}
    const ex=S.clients.find(x=>x.tel===t);
@@ -827,18 +827,20 @@ function imp(pre){
   const pal=x=>nk(x||'').split(/\s+/).filter(w=>w&&!/^(de|da|do|das|dos|e)$/.test(w));
   const parec=o=>{const a=pal(o.nome);return a.length?S.clients.filter(c=>{const b=pal(c.nome),[m,g]=a.length<b.length?[a,b]:[b,a];return a[0]===b[0]&&m.every(w=>g.includes(w))}).slice(0,3):[]};
   if(!all.length){out.innerHTML=`<p>${/https?:\/\/\S*(chatgpt|openai)/.test(raw)?'Veio só o link da conversa, sem os dados. No ChatGPT, toque em <b>Copiar</b> embaixo da resposta e, aqui, em <b>Colar resposta</b>.</p><button class="big" data-colar>Colar resposta</button><p>':'Não encontrei dados no texto.'}</p>`;if($('#cdt'))$('#cdt').open=true;return}
-  all.forEach(o=>{o.semData=!date(o.data);o.dt=date(o.data)||iso(today());o.semValor=!num(o.valor);o.semOs=!o.os;o.semNome=!o.nome;o.semTel=!phone(o.tel)});
+  all.forEach(o=>{o.semData=!date(o.data);o.dt=date(o.data)||iso(today());o.semValor=!num(o.valor);o.semOs=!o.os;o.semNome=!o.nome;o.semTel=!phone(o.tel);o.soRec=!!o.grau&&o.semOs&&o.semValor&&!o.marca&&!o.modelo&&!o.itens});
+  // Sem OS não dá para saber se é repetida: mesma cliente, mesmo dia e mesmo valor = avisa e pede um segundo toque
+  const total=o=>Math.max(num(o.valor)||0,Object.values(lerItens(o.itens)).reduce((a,b)=>a+b,0)),igual=o=>{const v=total(o),c=!osN(o.os)&&v&&find(o);return c&&c.compras.find(p=>p.data===o.dt&&Math.abs((p.valor||0)-v)<.01)||null};
   // Só o que faltou na foto vira campo para digitar
   const falta=(o,i)=>{const c=find(o),f=(k,t,x)=>`<label>${t}<input class="field" data-fi="${i}:${k}" value="${esc(o[k]||'')}" ${x}></label>`,q=c?[]:parec(o);
    return (q.length?`<div class="chips">${q.map(c=>`<button type="button" class="chip" data-fc="${i}:${c.id}">É ${esc(c.nome)}, final ${esc(c.tel.slice(-4))}?</button>`).join('')}</div>`:'')
    +(o.semNome&&!o.cid?f('nome','Nome','list="fcl" autocomplete="off"'):'')+(!c&&o.semTel?f('tel','WhatsApp com DDD','inputmode="numeric" placeholder="85 9 9999-9999"'):'')
-   +(o.semData?f('dt','Data da venda','type="date"'):'')+(o.semOs&&!o.grau?f('os','Número da OS (opcional)','inputmode="numeric"'):'')+(o.semValor&&!(o.grau&&!o.os)?f('valor','Valor (R$), para contar na meta','inputmode="decimal"'):'')};
+   +(o.semData?f('dt','Data da venda','type="date"'):'')+(o.semOs&&!o.grau?f('os','Número da OS (opcional)','inputmode="numeric"'):'')+(o.semValor&&!o.soRec&&!o.itens?f('valor','Valor (R$), para contar na meta','inputmode="decimal"'):'')};
   const rep=all.filter(o=>osDup(o.os)).length;
   // Fotos que foram para o ChatGPT: 1 venda = já vem marcada; várias = ela diz de quem é cada uma. fe[i] = venda da foto i ('' = não guardar)
   let ft=[],fe=[];
   const fotos=()=>{const x=$('#osg');if(!x||!ft.length)return;x.innerHTML=`<div class="gbox"><b>📷 Guardar ${ft.length>1?'as fotos':'a foto'} na ficha?</b><p class="demo" style="text-align:left">${all.length>1?'Diga de quem é cada foto. Sem escolher, ela não fica guardada.':'Confira se é desta venda.'}</p>${ft.map((f,i)=>`<div class="row" style="margin-bottom:6px"><img src="${f.u}" alt="Foto ${i+1}" style="width:64px;height:64px;object-fit:cover;border-radius:12px"><select class="field" data-fo="${i}" aria-label="De quem é a foto ${i+1}" style="flex:1;min-width:0;margin:0"><option value="">Não guardar</option>${all.map((o,j)=>`<option value="${j}" ${fe[i]===String(j)?'selected':''}>${esc(find(o)?.nome||o.nome||'Venda '+(j+1))}${o.os?' · OS '+esc(o.os):''}</option>`).join('')}</select></div>`).join('')}</div>`;
    x.querySelectorAll('[data-fo]').forEach(s=>s.onchange=()=>fe[+s.dataset.fo]=s.value)};
-  const lista=()=>{fotos();$('#pvl').innerHTML=all.map((o,i)=>{const du=osDup(o.os),fx=falta(o,i);return `<div class="row" style="margin-bottom:6px"><span class="who"><b>${esc(find(o)?.nome||o.nome||'Cliente sem nome na foto')}</b><span>${find(o)?'✓ já está no Íris · ':''}${['data','os','marca','modelo','lente','lt','lm','mt','la','valor','itens','entrega','grau'].filter(k=>o[k]).map(k=>esc(({os:'OS',marca:'armação',lt:'tipo de lente',lm:'marca da lente',mt:'índice',la:'adicionais'}[k]||k)+': '+o[k])).join(' · ')}${du?`<br>⚠️ <b>OS já cadastrada para ${esc(du.c.nome)}</b>`:''}</span></span></div>${fx?`<div class="gbox"><span class="demo" style="display:block;text-align:left">Faltou na foto:</span>${fx}</div>`:''}`}).join('');
+  const lista=()=>{fotos();$('#pvl').innerHTML=all.map((o,i)=>{const du=osDup(o.os),fx=falta(o,i);return `<div class="row" style="margin-bottom:6px"><span class="who"><b>${esc(find(o)?.nome||o.nome||'Cliente sem nome na foto')}</b><span>${find(o)?'✓ já está no Íris · ':''}${['data','os','marca','modelo','lente','lt','lm','mt','la','valor','itens','entrega','grau'].filter(k=>o[k]).map(k=>esc(({os:'OS',marca:'armação',lt:'tipo de lente',lm:'marca da lente',mt:'índice',la:'adicionais'}[k]||k)+': '+o[k])).join(' · ')}${du?`<br>⚠️ <b>OS já cadastrada para ${esc(du.c.nome)}</b>`:igual(o)?`<br>⚠️ <b>Já tem uma compra de ${money(total(o))} neste dia.</b> Confira se não é a mesma.`:''}</span></span></div>${fx?`<div class="gbox"><span class="demo" style="display:block;text-align:left">Faltou na foto:</span>${fx}</div>`:''}`}).join('');
    $('#pvl').querySelectorAll('[data-fi]').forEach(x=>{const [i,k]=x.dataset.fi.split(':');x.oninput=()=>all[i][k]=x.value;if(k==='nome'||k==='tel')x.onchange=()=>{all[i][k]=x.value;setTimeout(lista,150)}});
    $('#pvl').querySelectorAll('[data-fc]').forEach(x=>x.onclick=e=>{e.stopPropagation();const [i,id]=x.dataset.fc.split(':');all[i].cid=+id;lista()})};
   out.innerHTML=`<datalist id="fcl">${S.clients.map(c=>`<option value="${esc(c.nome)}">`).join('')}</datalist><div id="pvl"></div><div id="osg"></div>`+(rep?`<label><input type="checkbox" id="c3" checked> Pular as OS que já estão cadastradas (${rep})</label><br>`:'')+`<label><input type="checkbox" id="c1"> Autorizaram meu contato</label><br><button class="big" id="sv">Salvar</button><p id="er" role="alert"></p>`;lista();
@@ -846,7 +848,8 @@ function imp(pre){
   $('#sv').onclick=()=>{const antes=conta().pct;
    const fal=all.find(o=>!($('#c3')?.checked&&osDup(o.os))&&(!o.dt||!find(o)&&(!o.nome?.trim()||o.t.length<12)));if(fal){$('#er').textContent=!fal.dt?'Falta a data da venda.':!fal.nome?.trim()?'Falta o nome da cliente.':`Falta o WhatsApp de ${fal.nome} (com DDD).`;return}
    if(!$('#c1').checked){$('#er').textContent='Marque a autorização de contato para salvar.';return}
-   let n=0;const onde=[];all.forEach((o,i)=>{const du=$('#c3')?.checked&&osDup(o.os);if(du){onde[i]=du;return}n++;const p={data:o.dt,marca:maDe(o.marca)||(o.grau&&!o.os&&!o.valor?'Receita':'Óculos'),modelo:o.modelo||'',os:o.os||'',lente:o.lente||'',valor:num(o.valor),grau:o.grau||'',entrega:date(o.entrega)};
+   const rp=all.filter(igual),sv=$('#sv');if(rp.length&&sv.dataset.ok!==String(rp.length)){sv.dataset.ok=rp.length;sv.textContent='Salvar mesmo assim';$('#er').textContent=`${find(rp[0]).nome} já tem uma compra de ${money(total(rp[0]))} em ${br(rp[0].dt)}. Se for outra venda, toque em Salvar mesmo assim.`;return}
+   let n=0;const onde=[];all.forEach((o,i)=>{const du=$('#c3')?.checked&&osDup(o.os);if(du){onde[i]=du;return}n++;const p={data:o.dt,marca:maDe(o.marca)||(o.soRec&&!o.os&&!o.valor?'Receita':'Óculos'),modelo:o.modelo||'',os:o.os||'',lente:o.lente||'',valor:num(o.valor),grau:o.grau||'',entrega:date(o.entrega)};
     const lt=lerLente(o.lt).lt||(/^\s*(sem|nao|nenhum)|^[\s\-–—.]*$/.test(nk(o.lt||''))?'':ltDe(o.lt)),lm=lmDe(o.lm),mt=mtDe(o.mt),la=[...new Set(String(o.la||'').split(/[|;,]/).flatMap(t=>{const l=lerLente(t).la;return l.length?l:/^\s*(sem|nao|nenhum)/.test(nk(t))?[]:[laDe(t)]}).filter(Boolean))];
     if(lt)p.lt=lt;if(lm)p.lm=lm;if(mt)p.mt=mt;if(la.length)p.la=la;
     const it=lerItens(o.itens),soma=Object.values(it).reduce((a,b)=>a+b,0);if(soma){p.itens=it;if(p.valor<soma)p.valor=soma}
@@ -1142,7 +1145,7 @@ function dedo(liga){$('#dedo')?.remove();if(!liga)return;scrollTo(0,0);const r=$
  e.id='dedo';e.setAttribute('aria-hidden','true');e.innerHTML=`<b style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px">?</b><i style="left:${r.left+r.width/2-20}px;top:${r.bottom+6}px">👆</i>`;e.popover='manual';document.body.append(e);e.showPopover()}
 sh.addEventListener('close',()=>sh.open||dedo(false));
 // ✨ Telinha "o que mudou": aparece uma vez por versão (S.novV), antes dos passos novos do tutorial. A cada publicação: trocar v e l.
-const NOVO={v:25,l:[
+const NOVO={v:26,l:[
  ['✅','<b>Avisada em...:</b> em Óculos prontos, você vê quem já avisou e em que dia.'],
  ['📸','<b>Foto do documento:</b> não precisa ser OS. Nota, recibo, pedido e receita também servem.'],
  ['🗓️','<b>Próximos lembretes:</b> no Início, logo abaixo dos de hoje.'],
