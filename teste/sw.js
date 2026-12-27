@@ -5,7 +5,8 @@ self.addEventListener('activate',e=>e.waitUntil(clients.claim().then(novidade).c
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url),tmp=u.origin===location.origin&&u.search;
  // Google (login e Drive) nunca passa pelo cache: vai direto para a internet.
  if(/^(www\.googleapis|accounts\.google)\.com$/.test(u.hostname))return;
- e.respondWith(fetch(q,{cache:'no-cache'}).then(r=>{if(!tmp&&(r.ok||r.type==='opaque')){const x=r.clone();caches.open(C).then(c=>c.put(q,x))}return r}).catch(()=>caches.match(q,{ignoreSearch:!!tmp})))});
+ // Abrir o app com texto compartilhado (Compartilhar → Íris): o texto fica no celular; à internet só vai o endereço limpo (nem como referência nos outros pedidos).
+ e.respondWith(fetch(tmp&&q.mode==='navigate'?u.origin+u.pathname:q,{cache:'no-cache',referrerPolicy:'strict-origin'}).then(r=>{if(!tmp&&(r.ok||r.type==='opaque')){const x=r.clone();caches.open(C).then(c=>c.put(q,x))}return r}).catch(()=>caches.match(q,{ignoreSearch:!!tmp})))});
 // Avisos: o app guarda o resumo de cada dia em notif.json; aqui só mostramos no horário escolhido.
 const N='iris-notif';
 async function aviso(){
