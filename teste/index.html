@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Só roda o código do próprio app (sha256 dele, posto por testes/selo.mjs) e o login do Google; o resto é bloqueado. -->
 <meta name="referrer" content="strict-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aUczl+8YdopeemqFzIW/ZtmfLYXhKmnBjqNXyEvMho8=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uiIXgHulSZNdptlmS50BRyyfxaqUUmoZ6Doz0kB3WY0=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Íris da Tarciana</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#173F7C">
@@ -297,7 +297,7 @@ S.clients.forEach(c=>{if(/^0/.test(c.tel||'')){let t=c.tel.replace(/^0+/,'');if(
 const nvFix=v=>{v=v||'';const y=+v.slice(0,4);return y&&y>=today().getFullYear()?'1900'+v.slice(4):v};
 if(!S.nv1){S.clients.forEach(c=>{if(c.niver&&+c.niver.slice(0,4)>=2026)c.niver='1900'+c.niver.slice(4)});S.nv1=1}// v14: limpa os chutados antes da virada para 2027
 S.trava=S.trava??2;// minutos fora do app até trancar (0 = na hora). S.bio = id da digital (vazio = desligada)
-const APP_V=23,CMDV=5,DRIVE=true,TRAVA=true;// TRAVA=false esconde a trava inteira. Ela é opcional: só tranca se S.trv=1 (ligada em Ajustes); S.pin antigo, de antes da v23, não vale sozinho
+const APP_V=24,CMDV=5,DRIVE=true,TRAVA=true;// TRAVA=false esconde a trava inteira. Ela é opcional: só tranca se S.trv=1 (ligada em Ajustes); S.pin antigo, de antes da v23, não vale sozinho
 const trancaOn=()=>TRAVA&&!!S.pin&&!!S.trv;
 // DRIVE=false esconde o backup automático no Google Drive (ligado desde a v22)
 // APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
@@ -336,7 +336,7 @@ function groups(){
  const used=new Set(),take=f=>S.clients.filter(c=>c.nota!=='evitar'&&f(c)&&(used.add(c.id),true));
  const md=n=>iso(new Date(today().getTime()+n*DAY)).slice(5);
  const g={};
- g.entrega=S.clients.filter(c=>c.compras.some(p=>!p.entregue&&(p.etapa==='pronto'||p.entrega&&p.entrega<=iso(today()))));
+ g.entrega=S.clients.filter(c=>c.compras.some(pronta));
  g.andamento=S.clients.filter(c=>andamento(c));
  g.niver=take(c=>c.niver&&c.niver.slice(5)===md(0));
  g.amanha=take(c=>c.niver&&c.niver.slice(5)===md(1));
@@ -355,7 +355,8 @@ function row(c,sub,kind){
 }
 let view='home',q='';
 const SECT=[['entrega','📦 Óculos prontos','Entregas'],['andamento','🔧 Pedidos em andamento','Andamento'],['niver','🎂 Aniversário hoje','Hoje'],['amanha','🎈 Aniversário amanhã','Amanhã'],['ano','👓 Hora de reencontrar','1 ano'],['pos','💙 Pós-venda','Pós'],['sumido','🕊 Faz tempo que não falam','Sumidos'],['completar','📝 Completar cadastro','Completar']];
-const ent=c=>{const p=c.compras.find(p=>!p.entregue&&(p.etapa==='pronto'||p.entrega&&p.entrega<=iso(today())));return [p.marca,p.os&&'OS '+p.os,p.entrega?'previsto '+br(p.entrega):'pronto'].filter(Boolean).join(' · ')};
+const pronta=p=>!p.entregue&&(p.etapa==='pronto'||p.entrega&&p.entrega<=iso(today()));
+const ent=c=>{const p=c.compras.find(pronta);return [p.msgPronto&&'💌',p.marca,p.os&&'OS '+p.os,p.entrega?'previsto '+br(p.entrega):'pronto'].filter(Boolean).join(' · ')};
 const buy=c=>!c.compras.length?'Falta registrar a compra':`${last(c).marca} · há ${days(last(c).data)} dias`;
 function listRows(){
  const l=S.clients.filter(c=>(c.nome+c.tel).toLowerCase().includes(q.toLowerCase())&&(!filt||c.nota===filt||faixa(c)===filt)).sort((a,b)=>a.nome.localeCompare(b.nome));
@@ -537,15 +538,21 @@ const sh=$('#sheet'),open=(h,k='')=>{sh.className=k;sh.innerHTML='<button class=
 const get=id=>S.clients.find(c=>c.id===+id);
 function kid(c,k){const o=c.resp?'Oi, '+c.resp.split(' ')[0]+'!':'Oi!',n=first(c);
  return o+' '+({niver:`Hoje é o dia de ${n} e eu não podia deixar passar. Parabéns e muitas alegrias!`,amanha:`Passando um dia antes pra desejar um feliz aniversário para ${n}!`,ano:`Já faz um ano dos óculos de ${n}. Quer passar aqui para conferir o ajuste?`,pos:`Como está a adaptação de ${n} aos óculos novos?`,entrega:`Os óculos de ${n} estão prontos! Podem passar para buscar quando quiserem.`,promo:`Estamos com uma condição especial em [descreva a promoção] até [data]. Se preferir não receber esses avisos, é só me falar.`}[k]||`Tudo bem com você e com ${n}?`)+' Um abraço, Tarciana'}
-function msg(id,k){
- const c=get(id);
+// p.msgPronto (v24, opcional) = o que ela escreveu para esta compra. Vem primeiro; a padrão e as de Ajustes continuam nos botões. pid = compra que acabou de ficar pronta.
+function msg(id,k,pid){
+ const c=get(id);if(k==='entrega')ids(c);
+ const pr=k==='entrega'?c.compras.filter(p=>pid&&p.id===pid||pronta(p)).sort((a,b)=>(b.id===pid)-(a.id===pid)):[],marc=pid?pr.find(p=>p.id===pid):null;
  const rn=k==='ano'&&S.renovar?' Aproveita também para renovar o exame de vista: já faz um ano da última receita.':'';
  const add=t=>!rn?t:/Tarciana\s*$/.test(t)?t.replace(/\s*(Um abraço, )?Tarciana\s*$/,m=>' '+rn.trim()+m):t+rn;
- const base=add(minor(c)?kid(c,k):MSG[k](first(c))),alt=minor(c)?[]:(S.modelos[k]||[]).map((t,i)=>[ESTILO[i],t]).filter(x=>x[1]&&x[1].trim());
- open(`<h2>Mensagem para ${esc(minor(c)?(c.resp||'o responsável'):first(c))}</h2>${alt.length?`<div class="chips"><button type="button" class="chip on" data-alt="-1">Padrão</button>${alt.map((x,i)=>`<button type="button" class="chip" data-alt="${i}">${x[0]}</button>`).join('')}</div>`:''}<label for="tx">Confira e edite do seu jeito</label><textarea class="field" id="tx" rows="6">${esc(base)}</textarea><a class="big btn" id="go" target="_blank" rel="noopener">Abrir no WhatsApp</a>`);
+ const nm=t=>t.replace(/\{nome\}/gi,first(c)),suas=pr.filter(p=>p.msgPronto),alt=[...suas.map(p=>['💌 '+(pr.length>1?p.marca+(p.os?' · OS '+p.os:''):'A que você escreveu'),nm(p.msgPronto),p]),['Padrão',add(minor(c)?kid(c,k):MSG[k](first(c))),marc],...(minor(c)?[]:(S.modelos[k]||[]).map((t,i)=>[ESTILO[i],t]).filter(x=>x[1]&&x[1].trim()).map(([n,t])=>[n,add(nm(t)),marc]))];
+ // a compra marcada agora não tem texto: abre a Padrão, nunca a mensagem de outro óculos
+ if(marc&&!marc.msgPronto)alt.unshift(...alt.splice(suas.length,1));
+ let qual=alt[0][2]||pr[0];
+ open(`<h2>Mensagem para ${esc(minor(c)?(c.resp||'o responsável'):first(c))}</h2>${alt.length>1?`<div class="chips">${alt.map((x,i)=>`<button type="button" class="chip${i?'':' on'}" data-alt="${i}">${esc(x[0])}</button>`).join('')}</div>`:''}<label for="tx">Confira e edite do seu jeito</label><textarea class="field" id="tx" rows="6">${esc(alt[0][1])}</textarea><a class="big btn" id="go" target="_blank" rel="noopener">Abrir no WhatsApp</a>${pid?'<button type="button" class="big ghost" id="mdp">Agora não</button>':''}`);
+ if(pid)$('#mdp').onclick=e=>{e.stopPropagation();pedido(id,pid)};
  const link=()=>$('#go').href=`https://wa.me/${c.tel}?text=${encodeURIComponent($('#tx').value)}`;link();$('#tx').oninput=link;
- sh.querySelectorAll('[data-alt]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.alt;$('#tx').value=i<0?base:add(alt[i][1].replace(/\{nome\}/gi,first(c)));link();sh.querySelectorAll('[data-alt]').forEach(x=>x.classList.toggle('on',x===b))});
- $('#go').onclick=()=>{c.contato=iso(today());if((k==='pos'||k==='ano')&&c.compras.length)last(c)[k+'Em']=iso(today());save();uso('wa_s');uso('m_'+k);toast('Mensagem a caminho 💌');setTimeout(()=>{sh.close();render()},300)};
+ sh.querySelectorAll('[data-alt]').forEach(b=>b.onclick=e=>{e.stopPropagation();const x=alt[+b.dataset.alt];$('#tx').value=x[1];if(x[2])qual=x[2];link();sh.querySelectorAll('[data-alt]').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#go').onclick=()=>{c.contato=iso(today());if((k==='pos'||k==='ano')&&c.compras.length)last(c)[k+'Em']=iso(today());if(qual)nota(qual.hist=qual.hist||[],'Avisei no WhatsApp que ficou pronto 💌');save();uso('wa_s');uso('m_'+k);toast('Mensagem a caminho 💌');setTimeout(()=>{sh.close();render()},300)};
 }
 function card(id){
  const c=get(id);if(fAb.id!==id)fAb={id};ids(c);limpaUrls();
@@ -642,6 +649,7 @@ function marcaLiga(f){
   if(v==='+'){if(i.value.trim())box.innerHTML='<span class="demo">Marca nova anotada. Depois de salvar, ela vira opção 💛</span>';else{i.placeholder='Escreva o nome da marca';i.focus()}return}
   i.value=v;box.innerHTML=''};
 }
+const MSGPH='Ex.: Oi! Seus óculos chegaram e ficaram a sua cara 😍';
 // Compra sempre pelo id: a posição na lista muda se outra janela salvar
 const compraDe=(id,pid)=>get(id)?.compras.find(p=>p.id===+pid)||null,SUMIU='Isso já foi apagado em outra janela';
 function sale(id,pid){
@@ -651,17 +659,18 @@ function sale(id,pid){
  <label>Marca da armação (opcional)<input class="field" name="marca" id="marca" placeholder="Digite para buscar" autocomplete="off" style="margin-bottom:4px"></label><div class="chips" id="msg"></div>
  <label>Número da OS<input class="field" name="os" inputmode="numeric"></label><label>Valor da compra (R$)<input class="field" name="valor" inputmode="decimal"></label><label>Previsão de entrega (opcional)<input class="field" name="entrega" type="date"></label><label>Data<input class="field" name="data" type="date" value="${iso(today())}" required></label>
  <details class="cf" ${ed&&(ed.lente||ed.lt||ed.lm||ed.mt||ed.la)?'open':''}><summary>🔎 Lente <span class="demo">opcional</span></summary>${lenteBts(ed||{})}</details>
+ <details class="cf" ${ed?.msgPronto?'open':''}><summary>💌 Mensagem para quando ficar pronto <span class="demo">opcional</span></summary><textarea class="field" name="msgPronto" rows="4" aria-label="Mensagem para quando ficar pronto" placeholder="${MSGPH}"></textarea><p class="demo" style="text-align:left">Quando você marcar <b>Pronto</b>, o Íris abre esta mensagem para mandar no WhatsApp.</p></details>
  <details class="cf"><summary>＋ Mais detalhes <span class="demo">opcional</span></summary>${c?'':'<label>Aniversário<input class="field" name="niver" type="date"></label>'}<label>Modelo da armação<input class="field" name="modelo"></label><details><summary>Valor por item (para a comissão)</summary>${G().cats.map(c=>`<label>${esc(c.nome)}${c.pct?` (${pct(c.pct)})`:''}<input class="field" name="it_${c.id}" inputmode="decimal"></label>`).join('')}<p class="demo" style="text-align:left">Se deixar o valor da compra vazio, ele vira a soma dos itens.</p></details><details><summary>Grau (opcional)</summary><textarea class="field" name="grau" rows="3" placeholder="OD / OE / adição"></textarea></details></details>
  ${c?'':'<label><input type="checkbox" name="ok" required> A pessoa autorizou que eu entre em contato</label>'}
  <button class="big">Salvar</button>${ed?'<button type="button" class="big ghost" id="cpd" style="color:var(--del)">🗑 Apagar esta compra</button>':''}<p id="err" role="alert"></p></form>`);
- if(ed){const f=$('#f');['marca','modelo','os','lente','entrega','grau','data'].forEach(k=>{if(f[k])f[k].value=ed[k]||''});if(nk(ed.marca||'')==='oculos')f.marca.value='';f.valor.value=ed.valor?String(ed.valor).replace('.',','):'';Object.entries(ed.itens||{}).forEach(([k,v])=>{if(f['it_'+k])f['it_'+k].value=String(v).replace('.',',')});
+ if(ed){const f=$('#f');['marca','modelo','os','lente','entrega','grau','data','msgPronto'].forEach(k=>{if(f[k])f[k].value=ed[k]||''});if(nk(ed.marca||'')==='oculos')f.marca.value='';f.valor.value=ed.valor?String(ed.valor).replace('.',','):'';Object.entries(ed.itens||{}).forEach(([k,v])=>{if(f['it_'+k])f['it_'+k].value=String(v).replace('.',',')});
   $('#cpd').onclick=()=>{if(!confirm('Apagar esta compra ('+(ed.marca||'')+(ed.os?' · OS '+ed.os:'')+')?'))return;const ei=c.compras.findIndex(p=>p.id===ed.id);if(ei<0){sh.close();render();toast(SUMIU);return}c.compras.splice(ei,1);if(ed.id)fotoLim(c.id,ed.id);save();sh.close();render();desfaz('Compra apagada',()=>{c.compras.splice(ei,0,ed);save();render();card(c.id)});setTimeout(limpaFotos,6500)}}
  lenteLiga($('#f'));marcaLiga($('#f'));
  $('#f').onsubmit=e=>{e.preventDefault();const antes=conta().pct;const d=Object.fromEntries(new FormData(e.target));const p={data:d.data,marca:ed&&d.marca.trim()===ed.marca?ed.marca:maDe(d.marca)||'Óculos',modelo:d.modelo.trim(),os:d.os.trim(),lente:d.lente.trim(),valor:num(d.valor),grau:d.grau.trim(),entrega:d.entrega||''};
   const it={};Object.keys(d).filter(x=>x.startsWith('it_')).forEach(x=>{const v=num(d[x]);if(v)it[x.slice(3)]=v});const soma=Object.values(it).reduce((a,b)=>a+b,0);if(soma){p.itens=it;if(p.valor<soma)p.valor=soma}
-  lenteLe(e.target,p);
+  lenteLe(e.target,p);if(d.msgPronto.trim())p.msgPronto=d.msgPronto.trim();
   const du=osDup(p.os);if(du&&du.p!==ed&&e.target.dataset.dup!==osN(p.os)){e.target.dataset.dup=osN(p.os);e.target.querySelector('button.big').textContent='Salvar mesmo assim';$('#err').innerHTML=`⚠️ A OS ${esc(p.os)} já está cadastrada para <b>${esc(du.c.nome)}</b> (${br(du.p.data)}${du.p.valor?' · '+money(du.p.valor):''}). Se for outra venda, toque em <b>Salvar mesmo assim</b>.`;return}
-  if(ed){if(!soma)delete ed.itens;['lt','lm','mt','la'].forEach(k=>{if(!p[k])delete ed[k]});Object.assign(ed,p);save();uso('corr_s');sh.close();render();card(c.id);toast('Compra corrigida 💛');return}
+  if(ed){if(!soma)delete ed.itens;['lt','lm','mt','la','msgPronto'].forEach(k=>{if(!p[k])delete ed[k]});Object.assign(ed,p);save();uso('corr_s');sh.close();render();card(c.id);toast('Compra corrigida 💛');return}
   if(c)c.compras.push(p);else{let t=phone(d.tel);
    if(t.length<12){$('#err').textContent='Confira o telefone: faltam números.';return}
    const ex=S.clients.find(x=>x.tel===t);
@@ -713,6 +722,7 @@ async function fotoVer(id,volta){const f=await fx('readonly',s=>s.get(id)).catch
 function pedido(cid,pidv){const c=get(cid),p=c&&c.compras.find(x=>x.id===+pidv);if(!p)return;limpaUrls();p.hist=p.hist||[];p.gar=p.gar||[];const re=()=>pedido(cid,pidv);
  open(`<h2>👓 ${esc(p.marca)}${p.os?' · OS '+esc(p.os):''}</h2><p class="demo" style="text-align:left">${esc(c.nome)} · comprou em ${br(p.data)}${p.entrega?' · entrega '+br(p.entrega):''}</p>
  <h3>Etapa do pedido</h3><div class="chips">${ETAPA.map(([k,t])=>`<button type="button" class="chip${etapa(p)===k?' on':''}" data-et="${k}">${t}</button>`).join('')}</div>
+ <h3>💌 Mensagem para quando ficar pronto</h3><textarea class="field" id="pdm" rows="3" aria-label="Mensagem para quando ficar pronto" placeholder="${MSGPH}">${esc(p.msgPronto||'')}</textarea>${pronta(p)?'<button class="big ghost" id="pdw">💌 Mandar a mensagem</button>':'<p class="demo" style="text-align:left">Salva sozinha. Ao marcar <b>Pronto</b>, ela abre para você mandar.</p>'}
  <h3>Histórico</h3><textarea class="field" id="pdn" rows="2" placeholder="Ex.: o laboratório disse que a lente chega dia 28"></textarea><button class="big ghost" id="pdok">✍️ Anotar</button>${histHtml(p.hist,'p')}
  <h3>📷 Fotos do pedido</h3><div class="fotos" id="pdf"></div><button class="big ghost" id="pdph">📷 Adicionar foto</button>
  <h3>🛡️ Garantia</h3>${[...p.gar].reverse().map(g=>`<div class="gbox"><b>${g.fim?'✅ Resolvida em '+br(g.fim):'🛡️ Aberta'} · desde ${br(g.em)}</b><p>${esc(g.motivo)}</p>
@@ -720,7 +730,9 @@ function pedido(cid,pidv){const c=get(cid),p=c&&c.compras.find(x=>x.id===+pidv);
   <div class="fotos" data-gf="${g.id}"></div><button class="big ghost" data-gph="${g.id}">📷 Foto da garantia</button><button class="big ghost" data-gfim="${g.id}">${g.fim?'↩️ Reabrir garantia':'✅ Garantia resolvida'}</button></div>`).join('')}
   <label for="gmo">${p.gar.length?'Outra garantia?':'Deu problema? Abra uma garantia e registre tudo'}</label><input class="field" id="gmo" placeholder="O que aconteceu? Ex.: lente descascando"><button class="big ghost" id="gab">🛡️ Abrir garantia</button>
  <button class="big" id="pdv">Voltar para a ficha</button>`);
- sh.querySelectorAll('[data-et]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.et;if(etapa(p)===k)return;p.etapa=k;p.entregue=k==='entregue';if(p.entregue&&!p.entEm)p.entEm=iso(today());nota(p.hist,'Etapa: '+etNome(k));save();render();re();if(k==='entregue')toast('Mais um sorriso entregue! 👓💛')});
+ sh.querySelectorAll('[data-et]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.et;if(etapa(p)===k)return;p.etapa=k;p.entregue=k==='entregue';if(p.entregue&&!p.entEm)p.entEm=iso(today());nota(p.hist,'Etapa: '+etNome(k));save();render();if(k==='pronto'){uso('wa');msg(c.id,'entrega',p.id);return}re();if(k==='entregue')toast('Mais um sorriso entregue! 👓💛')});
+ $('#pdm').oninput=e=>{if(!compraDe(c.id,p.id)){sh.close();render();toast(SUMIU);return}const t=e.target.value;if(t.trim())p.msgPronto=t;else delete p.msgPronto;save()};
+ if($('#pdw'))$('#pdw').onclick=e=>{e.stopPropagation();uso('wa');msg(c.id,'entrega',p.id)};
  $('#pdok').onclick=e=>{e.stopPropagation();const t=$('#pdn').value.trim();if(!t)return;nota(p.hist,t);save();render();re()};
  $('#pdph').onclick=e=>{e.stopPropagation();fotoAdd(c.id,p.id,0,re)};
  galeria($('#pdf'),c,f=>f.ped===p.id&&!f.gar,'Nenhuma foto ainda. Dá para guardar a OS, a receita, a armação…',re);
@@ -1123,7 +1135,8 @@ function dedo(liga){$('#dedo')?.remove();if(!liga)return;scrollTo(0,0);const r=$
  e.id='dedo';e.setAttribute('aria-hidden','true');e.innerHTML=`<b style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px">?</b><i style="left:${r.left+r.width/2-20}px;top:${r.bottom+6}px">👆</i>`;e.popover='manual';document.body.append(e);e.showPopover()}
 sh.addEventListener('close',()=>sh.open||dedo(false));
 // ✨ Telinha "o que mudou": aparece uma vez por versão (S.novV), antes dos passos novos do tutorial. A cada publicação: trocar v e l.
-const NOVO={v:23,l:[
+const NOVO={v:24,l:[
+ ['💌','<b>Mensagem só dela:</b> escreva na venda o que quer dizer quando o óculos ficar pronto. Marcou <b>Pronto</b>, o Íris abre a mensagem para você mandar.'],
  ['☁️','<b>Backup no Google Drive:</b> seus clientes ficam guardados fora do celular, protegidos com a sua senha.'],
  ['📷','<b>As fotos vão junto:</b> trocou de celular, elas voltam com os clientes.'],
  ['📸','<b>Foto da OS na ficha:</b> a foto que você manda para o ChatGPT agora fica guardada na ficha da cliente quando você salva a venda.'],
@@ -1186,13 +1199,13 @@ if(!U||typeof U!=='object')U={};U.c=U.c||{};U.desde=U.desde||iso(today());
 const usoSalva=()=>{try{localStorage.setItem(UKEY,JSON.stringify(U))}catch(e){}};
 const uso=k=>{if(!k)return;const h=iso(today()),x=U.c[k]=U.c[k]||{n:0,d:0,u:''};x.n++;if(x.u!==h){x.d++;x.u=h}usoSalva()};
 const PAR={venda:'Nova venda',osimp:'Foto da OS',imp:'Colar/receber resposta',valor:'Lançar valor',lemb:'Lembrete',agenda:'Trazer da agenda',wa:'WhatsApp',corr:'Corrigir compra'};// abriu (k) → concluiu (k_s)
-const USO={cli:'Clientes',meta:'Meta',conf:'Ajustes',ficha:'Ficha da cliente',busca:'Busca',filtro:'Filtro',resumo:'Atalhos do topo do Início',lembok:'Lembrete feito',entr:'Entregue',pedido:'Pedido/garantia/fotos',etapa:'Mudar etapa',anota:'Anotar no pedido',foto:'Adicionar foto',gar:'Abrir garantia',aval:'Avaliar cliente',obs:'Anotações da ficha',dados:'Corrigir nome/telefone',metadef:'Definir meta',desemp:'Meu desempenho',desfil:'Filtro do desempenho',relp:'Relatório pronto: abriu',fecho:'Fim do mês: já preenchi',pdf:'Relatório em PDF',nov:'Novidades: ver o tutorial',osf:'Foto da OS: botões',osft:'Foto da OS guardada na ficha',lbtn:'Botões da lente',mabtn:'Botões da marca da armação',folga:'Folgas',simul:'E se eu vender',olho:'Olhinho',modelos:'Minhas mensagens',avisos:'Avisos (liga/desliga)',backup:'Backup',drive:'Backup no Drive',ver:'Mostrar a senha',trava:'Trava com digital',tema:'Trocar tema',escuro:'Claro/escuro',tour:'Abrir o guia',ideia:'Ideia pro Gustavo'};
-const CAMPO={marca:'marca da armação',modelo:'modelo',os:'OS',lente:'nome da lente',lt:'tipo de lente',lm:'marca da lente',mt:'índice',la:'adicionais',valor:'valor',itens:'valor por item',entrega:'entrega',grau:'grau'};
+const USO={cli:'Clientes',meta:'Meta',conf:'Ajustes',ficha:'Ficha da cliente',busca:'Busca',filtro:'Filtro',resumo:'Atalhos do topo do Início',lembok:'Lembrete feito',entr:'Entregue',pedido:'Pedido/garantia/fotos',etapa:'Mudar etapa',anota:'Anotar no pedido',foto:'Adicionar foto',msgp:'Mensagem do pronto escrita no pedido',gar:'Abrir garantia',aval:'Avaliar cliente',obs:'Anotações da ficha',dados:'Corrigir nome/telefone',metadef:'Definir meta',desemp:'Meu desempenho',desfil:'Filtro do desempenho',relp:'Relatório pronto: abriu',fecho:'Fim do mês: já preenchi',pdf:'Relatório em PDF',nov:'Novidades: ver o tutorial',osf:'Foto da OS: botões',osft:'Foto da OS guardada na ficha',lbtn:'Botões da lente',mabtn:'Botões da marca da armação',folga:'Folgas',simul:'E se eu vender',olho:'Olhinho',modelos:'Minhas mensagens',avisos:'Avisos (liga/desliga)',backup:'Backup',drive:'Backup no Drive',ver:'Mostrar a senha',trava:'Trava com digital',tema:'Trocar tema',escuro:'Claro/escuro',tour:'Abrir o guia',ideia:'Ideia pro Gustavo'};
+const CAMPO={marca:'marca da armação',modelo:'modelo',os:'OS',lente:'nome da lente',lt:'tipo de lente',lm:'marca da lente',mt:'índice',la:'adicionais',valor:'valor',itens:'valor por item',entrega:'entrega',grau:'grau',msgPronto:'mensagem do óculos pronto'};
 const usoBtn=b=>{const d=b.dataset,A={sale:'venda',osi:'osimp',valor:'valor',task:'lemb',book:'agenda'};
  return d.v?{list:'cli',conf:'conf'}[d.v]:d.q||d.tgo?A[d.q||d.tgo]:'meta' in d?'meta':'des' in d?'desemp':d.dp||d.dof?'desfil':d.rel?'relp':'fecho' in d?'fecho':d.pdf?'pdf':'osi' in d?'osimp':'nov' in d?'nov':'colar' in d?'imp':d.osf?'osf':d.lc||d.ls?'lbtn':d.ma?'mabtn':d.sale?'venda':'book' in d?'agenda':'task' in d?'lemb':d.msg?'wa':d.open?'ficha':d.ped?'pedido':d.edc?'corr':d.ent?'entr':d.et?'etapa':d.gph||d.fadd?'foto':d.gok?'anota':d.fd?'folga':d.mq?'metadef':d.ok?'lembok':d.go?'resumo':'tour' in d?'tour':d.ver?'ver':'trv' in d?'trava':'drv' in d||'seg' in d?'drive'
  :b.id==='gab'?$('#gmo').value.trim()&&'gar':{pdph:'foto',pdok:'anota',esv:'dados',olho:'olho',theme:'escuro',exp:'backup',drv:'backup',don:'drive',dsv:'drive',drs:'drive',dof:'drive',dfr:'drive',sp:'trava',tdes:'trava',bo:'trava',lk:'trava',gus:'ideia'}[b.id]};
 document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b)try{uso(usoBtn(b))}catch(x){}},true);
-document.addEventListener('change',e=>{const t=e.target;uso(t.dataset.mi?'modelos':{q:'busca',fl:'filtro',sr:'simul',nt:'aval',ob:'obs',mv:'metadef',tm:'tema',non:'avisos'}[t.id])},true);
+document.addEventListener('change',e=>{const t=e.target;uso(t.dataset.mi?'modelos':{q:'busca',fl:'filtro',sr:'simul',nt:'aval',ob:'obs',pdm:'msgp',mv:'metadef',tm:'tema',non:'avisos'}[t.id])},true);
 const usoAbriu=()=>{if(U.c.app?.u!==iso(today()))uso('app')};
 function usoTxt(){const n=k=>U.c[k]?.n||0,v=k=>n(k)+'x em '+pl(U.c[k].d,'dia','dias'),L=[`📊 Íris v${APP_V} · resumo de uso`,`Desde ${br(U.desde)} (${pl(days(U.desde)+1,'dia','dias')}) · abriu em ${pl(U.c.app?.d||0,'dia','dias')}`];
  const P=Object.keys(PAR).filter(k=>n(k)||n(k+'_s')),M1=Object.keys(MOT).filter(k=>n('m_'+k)),F=Object.keys(USO).filter(n).sort((a,b)=>n(b)-n(a)),Z=[...Object.keys(PAR).filter(k=>!P.includes(k)).map(k=>PAR[k]),...Object.keys(USO).filter(k=>!n(k)).map(k=>USO[k])];
