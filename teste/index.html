@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Só roda o código do próprio app (sha256 dele, posto por testes/selo.mjs) e o login do Google; o resto é bloqueado. -->
 <meta name="referrer" content="strict-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-thjendcPCR5N7+T4uhfF1ND1NHdnDZJJlCCQOquLDUs=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dKoDu3sDl7GsNab9lt+4B9qYeGSyyEa/odtbuqh8XoU=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Íris da Tarciana</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#173F7C">
@@ -20,7 +20,7 @@
  --wl:#1d3566;--wt:#eef4ff;--del:#ff9a90;--field:#5a74a8;
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);font:400 15px/1.45 'DM Sans',system-ui,sans-serif;max-width:480px;margin:0 auto;padding:12px 14px calc(124px + env(safe-area-inset-bottom,0px));transition:background .3s;min-height:100dvh}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 'DM Sans',system-ui,sans-serif;max-width:480px;margin:0 auto;padding:12px 14px calc(124px + env(safe-area-inset-bottom,0px));transition:background .3s;min-height:100dvh}
 :root[data-t=dark] body{background-color:#0b1938;background-image:radial-gradient(90% 45% at 50% 0%,#1d408255,transparent 70%),linear-gradient(180deg,#0b1f4b,#0b1938 45%,#091530)}
 h1,h2,h3{font-family:'Barlow Semi Condensed','Arial Narrow',sans-serif;font-weight:700;line-height:1.15}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -179,7 +179,7 @@ main{position:relative;z-index:2}
 /* viewport-fit=cover: o fundo do app vai até a borda, atrás da barrinha de gestos do Android; env() mantém os botões acima dela */
 nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(452px,calc(100% - 20px));display:grid;grid-template-columns:1fr 1fr 66px 1fr 1fr;align-items:center;background:radial-gradient(60% 130% at 50% 0%,#F2C44324,transparent 70%),linear-gradient(135deg,var(--h1,var(--night1)),var(--h2,var(--night2)));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1.5px solid #F2C44355;border-radius:28px;padding:6px 8px;box-shadow:0 12px 30px #0b1f4b44;z-index:10}
 body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(108px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 52%,color-mix(in srgb,var(--bg) 82%,transparent) 78%,transparent 100%);pointer-events:none;z-index:9}
-nav button{font-size:12.5px;color:#d6e2f8;padding:6px 2px;min-height:48px;border-radius:18px;transition:background .2s,color .2s}nav button i{display:block;font-style:normal;font-size:18px;line-height:1.25;filter:drop-shadow(0 0 3px #ffffff55)}nav button[data-v="list"] i{filter:brightness(2.2) saturate(1.1) drop-shadow(0 0 3px #ffffff66)}
+nav button{font-size:12.5px;color:#d6e2f8;padding:6px 2px;min-height:48px;border-radius:18px;transition:background .2s,color .2s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}nav button svg{width:22px;height:22px;display:block;flex:none}
 nav button.on{color:#ffe07d;font-weight:700;background:#F2C44326;box-shadow:inset 0 0 0 1px #F2C44355,0 0 14px #F2C44333}
 nav .plus{width:58px;height:58px;margin:-26px auto 0;border-radius:50%;background:linear-gradient(135deg,#ffe48a,#F2C443);color:#0b1f4b;font-size:32px;font-weight:700;border:2px solid #0b1f4b22;box-shadow:0 6px 20px #F2C44388,0 0 0 4px #0b1f4b33;display:grid;place-items:center;line-height:1}
 dialog{margin:auto auto 0;width:100%;max-width:480px;max-height:90vh;border:0;border-top:2px solid #F2C44366;border-radius:30px 30px 0 0;background:var(--bg);color:var(--ink);padding:22px 18px calc(28px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 36px #07142f38}
@@ -218,10 +218,10 @@ dialog .row:has(.av):has([data-ped]) .wa{margin-left:auto;margin-top:4px}
 .chips:has([data-et]) [data-et]::before{counter-increment:et;content:counter(et)".";font-weight:700;opacity:.72}
 .chips:has([data-et]) [data-et].on{background:linear-gradient(135deg,var(--night1),var(--night2));color:#fff;border-color:transparent;font-weight:700;box-shadow:0 2px 8px #0b1f4b33}
 :root[data-t=dark] .chips:has([data-et]) [data-et].on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0b1f4b}
-#cfg~.kpi>div:nth-child(-n+2){background:var(--card);border:1.5px solid #F2C44388;box-shadow:0 6px 16px #0b1f4b10;color:var(--ink)}
-#cfg~.kpi>div:nth-child(-n+2) b{font-size:24px;color:var(--main)}
-#cfg~.kpi>div:nth-child(n+3){background:var(--tint);border-color:transparent;box-shadow:none}
-:root[data-t=dark] #cfg~.kpi>div:nth-child(n+3){background:#13254a;border-color:#233963}
+.meta-res>div:nth-child(-n+2),#cfg~.kpi>div:nth-child(-n+2){background:var(--card);border:1.5px solid #F2C44388;box-shadow:0 6px 16px #0b1f4b10;color:var(--ink)}
+.meta-res>div:nth-child(-n+2) b,#cfg~.kpi>div:nth-child(-n+2) b{font-size:24px;color:var(--main)}
+.meta-res>div:nth-child(n+3),#cfg~.kpi>div:nth-child(n+3){background:var(--tint);border-color:transparent;box-shadow:none}
+:root[data-t=dark] .meta-res>div:nth-child(n+3),:root[data-t=dark] #cfg~.kpi>div:nth-child(n+3){background:#13254a;border-color:#233963}
 .pnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0}.pnav h3{margin:0;text-align:center}.pnav .ic:disabled{opacity:.3}
 [hidden]{display:none!important}
 html.trancada body,html.trancada body *{visibility:hidden!important}.lk{background:none;padding:8px 4px;min-height:44px;display:inline-flex;align-items:center;color:var(--soft);text-decoration:underline;font-size:13px}
@@ -279,16 +279,14 @@ input[type=range]{width:100%;accent-color:var(--gold);margin:8px 0}
 :root[data-tema=black] .hero .eu{filter:drop-shadow(0 6px 16px #000a)}
 :root[data-tema=black] nav button{color:#e6dcbc}
 :root[data-tema=black] nav button.on{color:#FFD02E}
-:root[data-tema=black] nav button[data-v] i,:root[data-tema=black] nav [data-meta] i{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-6deg) brightness(1.15)}
-:root[data-tema=black] nav button[data-v=list] i{filter:grayscale(1) brightness(1.9) sepia(1) saturate(5) hue-rotate(-6deg)}
 :root[data-tema=black] nav .plus{color:#0a0a0a;border-color:#0a0a0a;box-shadow:0 6px 20px #FFD02E66,0 0 0 4px #0a0a0a}
 :root[data-tema=black] :is(.big:not(.ghost),.chip.on,.upd button){background:linear-gradient(135deg,#FFD02E,#ffe68a);color:#0a0a0a}
 :root[data-tema=black] .ghost{color:#FFD02E;border-color:#FFD02E55}
 :root[data-tema=black] .row .wa:not(.done){box-shadow:inset 0 0 0 1px #FFD02E88}
 :root[data-tema=black] .field::placeholder{color:#8f8567;opacity:1}
 :root[data-tema=black] :is(.kpi div,.cal button:not(.folga)){background:#1d1d1d;border-color:#3a3419}
-:root[data-tema=black] #cfg~.kpi>div:nth-child(-n+2){border-color:#FFD02E99}
-:root[data-tema=black] #cfg~.kpi>div:nth-child(n+3){background:#161616;border-color:#2a2510}
+:root[data-tema=black] .meta-res>div:nth-child(-n+2),:root[data-tema=black] #cfg~.kpi>div:nth-child(-n+2){border-color:#FFD02E99}
+:root[data-tema=black] .meta-res>div:nth-child(n+3),:root[data-tema=black] #cfg~.kpi>div:nth-child(n+3){background:#161616;border-color:#2a2510}
 :root[data-tema=black] .chips:has([data-et]) [data-et].on{background:linear-gradient(135deg,#FFD02E,#ffe68a);color:#0a0a0a}
 :root[data-tema=black] .bar i{background:linear-gradient(90deg,var(--main2),var(--gold))}
 :root[data-tema=black] .meio i.b,:root[data-tema=black] .pt.b{background:#bdb498}
@@ -298,10 +296,13 @@ input[type=range]{width:100%;accent-color:var(--gold);margin:8px 0}
 :root[data-tema=black] #dedo b{background:#FFD02E;color:#0a0a0a}
 :root[data-tema=black] #abre{background-color:#050505}
 #msg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#msg .chip{width:100%;padding:9px 8px;border-radius:14px;text-align:center;line-height:1.2}#msg .chip[data-ma="*"],#msg .chip[data-ma="+"]{background:var(--tint);border-style:dashed;color:var(--main);font-weight:700}
+.dia-prog{margin:-10px 0 18px;font-size:13px;color:var(--soft)}.dia-prog .bar{height:8px;margin:6px 0 0}
+.ponto-novo{position:relative}.ponto-novo::after{content:'';position:absolute;top:6px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--card)}
+nav .ponto-novo::after{top:7px;right:16px;box-shadow:0 0 0 2px var(--night1)}
 /* 320 px: no fim, para valer sobre as regras de cima */
-@media(max-width:350px){#cfg~.kpi>div:nth-child(-n+2) b{font-size:20px}.chips:has([data-et]) [data-et]{font-size:11.5px}#xf>*{grid-column:1/-1}.cal{gap:2px}}
+@media(max-width:350px){.meta-res>div:nth-child(-n+2) b,#cfg~.kpi>div:nth-child(-n+2) b{font-size:20px}.chips:has([data-et]) [data-et]{font-size:11.5px}#xf>*{grid-column:1/-1}.cal{gap:2px}}
 </style>
-<nav aria-label="Menu"><button data-v="home"><i>🏠</i>Início</button><button data-v="list"><i>👥</i>Clientes</button><button class="plus" id="add" aria-label="Atalhos: nova venda, foto do documento, lançar valor, lembrete">+</button><button data-meta><i>🎯</i>Meta</button><button data-v="conf"><i>⚙️</i>Ajustes</button></nav>
+<nav aria-label="Menu"><button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></svg>Início</button><button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8.5" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6"/></svg>Clientes</button><button class="plus" id="add" aria-label="Atalhos: nova venda, foto do documento, lançar valor, lembrete">+</button><button data-meta><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>Meta</button><button data-v="conf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .32 1.76l.06.06a1.9 1.9 0 0 1-2.68 2.68l-.06-.06a1.6 1.6 0 0 0-1.76-.32 1.6 1.6 0 0 0-.96 1.46V21a1.9 1.9 0 0 1-3.8 0v-.09a1.6 1.6 0 0 0-1-1.46 1.6 1.6 0 0 0-1.76.32l-.06.06a1.9 1.9 0 0 1-2.68-2.68l.06-.06a1.6 1.6 0 0 0 .32-1.76 1.6 1.6 0 0 0-1.46-.96H3a1.9 1.9 0 0 1 0-3.8h.09a1.6 1.6 0 0 0 1.46-1 1.6 1.6 0 0 0-.32-1.76l-.06-.06a1.9 1.9 0 0 1 2.68-2.68l.06.06a1.6 1.6 0 0 0 1.76.32h.08a1.6 1.6 0 0 0 .96-1.46V3a1.9 1.9 0 0 1 3.8 0v.09a1.6 1.6 0 0 0 .96 1.46 1.6 1.6 0 0 0 1.76-.32l.06-.06a1.9 1.9 0 0 1 2.68 2.68l-.06.06a1.6 1.6 0 0 0-.32 1.76v.08a1.6 1.6 0 0 0 1.46.96H21a1.9 1.9 0 0 1 0 3.8h-.09a1.6 1.6 0 0 0-1.46.96z"/></svg>Ajustes</button></nav>
 <dialog id="sheet"></dialog>
 <script>
 // Registro de erros ('iris-erros', só neste celular): tipo, lugar no código e versão. Nunca o texto livre do erro, que poderia ter dado de cliente.
@@ -340,10 +341,10 @@ const semAno=v=>v&&(v.slice(4)==='-02-29'?'1904':'1900')+v.slice(4),anoVazio=v=>
 const nvFix=v=>{v=v||'';const y=+v.slice(0,4);return y&&(y>=today().getFullYear()||y===1900)?semAno(v):v};
 if(!S.nv1){S.clients.forEach(c=>{if(c.niver&&+c.niver.slice(0,4)>=2026)c.niver=semAno(c.niver)});S.nv1=1}// v14: limpa os chutados antes da virada para 2027
 S.trava=S.trava??2;// minutos fora do app até trancar (0 = na hora). S.bio = id da digital (vazio = desligada)
-const APP_V=31,CMDV=6,DRIVE=true,TRAVA=true;// TRAVA=false esconde a trava inteira. Ela é opcional: só tranca se S.trv=1 (ligada em Ajustes); S.pin antigo, de antes da v23, não vale sozinho
+const APP_V=22,CMDV=6,DRIVE=true,TRAVA=true;// TRAVA=false esconde a trava inteira. Ela é opcional: só tranca se S.trv=1 (ligada em Ajustes); S.pin antigo, de antes da v23, não vale sozinho
 const trancaOn=()=>TRAVA&&!!S.pin&&!!S.trv;
 // DRIVE=false esconde o backup automático no Google Drive (ligado desde a v22)
-// APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
+// APP_V só sobe quando vai para ela (raiz); CMDV sobe quando o comando do ChatGPT muda
 S.notif=S.notif||{on:false,hora:'14:00',dias:[1,2,3,4,5,6],tipos:{entrega:true,niver:true,tarefa:true,pos:true,ano:true,sumido:false}};
 // Erro de formulário: mostra, rola até ele e leva o cursor ao campo com problema
 const avisa=(s,t,campo,html)=>{const e=$(s);e[html?'innerHTML':'textContent']=t;campo?.focus({preventScroll:true});e.scrollIntoView({block:'nearest'})};
@@ -522,10 +523,21 @@ function render(){deslizar();diaVisto=iso(today());
  season();
  $('#lk').hidden=!trancaOn();const ol=$('#olho');ol.textContent=priv?'🙈':'👁';ol.setAttribute('aria-label',priv?'Mostrar os valores em reais':'Esconder os valores em reais');
  document.querySelectorAll('nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+ // 1 pontinho dourado por vez para descoberta leve (lê iris-uso, sem dado de cliente)
+ const faltaDes=!(U.c?.desemp?.n),faltaEsc=!faltaDes&&!(U.c?.escala?.n);
+ document.querySelector('nav [data-meta]')?.classList.toggle('ponto-novo',S.clients.length>0&&(faltaDes||faltaEsc));
  const v=$('#view');
  if(view==='home'){
   const g=groups(),h=new Date().getHours(),hi=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
-  const todo=new Set(Object.entries(g).filter(([k])=>k!=='completar'&&k!=='andamento'&&!(k==='sumido'&&g.sumido.length>6)).flatMap(([k,l])=>l.filter(c=>!falei(c,k))).map(c=>c.id)).size;
+  const itens=Object.entries(g).filter(([k])=>k!=='completar'&&k!=='andamento'&&!(k==='sumido'&&g.sumido.length>6));
+  const diaTot=new Set(itens.flatMap(([,l])=>l.map(c=>c.id))).size;
+  const todo=new Set(itens.flatMap(([k,l])=>l.filter(c=>!falei(c,k)).map(c=>c.id))).size;
+  const diaFeitos=Math.max(0,diaTot-todo);
+  const diaProg=diaTot?`<div class="dia-prog"><span>${diaFeitos>=diaTot?'Dia limpo! Você arrasou 💛':`Hoje: <b>${diaFeitos}</b> de <b>${diaTot}</b> contato${diaTot>1?'s':''} feito${diaFeitos===1?'':'s'}`}</span><div class="bar${diaFeitos>=diaTot?' ok':''}"><i style="width:${Math.round(diaFeitos/diaTot*100)}%"></i></div></div>`:'';
+  // Véspera de folga: incentiva a mandar as OS em 'vendido' para o laboratório antes de folgar
+  const am=maisD(iso(today()),1),folgaAm=M(am.slice(0,7)).folgas.includes(am);
+  const pendLab=folgaAm?S.clients.flatMap(c=>c.compras.filter(p=>p.etapa==='vendido'&&!p.entregue).map(p=>({cid:c.id,pid:p.id}))):[];
+  const folgaHtml=folgaAm&&S.clients.length?(pendLab.length?`<div class="aviso"><p>🧪 <b>Folga amanhã!</b> Falta mandar <b>${pendLab.length} OS</b> pro laboratório.</p><button class="wa" id="ir-lab">Ver</button></div>`:`<div class="aviso"><p>💛 <b>Tudo no laboratório!</b> Folga merecida amanhã.</p></div>`):'';
   const tile=[['Prontos',g.entrega.length,'entrega'],['Aniversário',g.niver.length,'niver'],['1 ano',g.ano.length,'ano'],['Pós-venda',g.pos.length,'pos']];
   // Ordem (28/12): quem chamar primeiro, meta depois. Sem lembrete para hoje, as Pendências vão para perto da meta.
   const DEPOIS=['sumido','completar'],temHoje=S.tasks.some(t=>!t.feito&&t.data<=iso(today())),pend=`<section><h2>📌 Pendências do dia</h2>${S.tasks.filter(t=>!t.feito&&t.data<=iso(today())).map(t=>`<div class="row"><div class="who"><b>${esc(t.texto)}</b><span>${t.data<iso(today())?'Atrasada · '+br(t.data):'Hoje'}</span></div><button class="wa done" data-ok="${t.id}">Feito</button></div>`).join('')}
@@ -533,10 +545,11 @@ function render(){deslizar();diaVisto=iso(today());
   <button class="big ghost" data-task>Novo lembrete</button></section>`;
   const secoes=f=>SECT.filter(([k])=>f(k)&&g[k].length).map(([k,t])=>{const l=fila(k,g[k]),n=l.length,v=aVista(k,l),ab=maisAb.has(k);return `<section id="s-${k}"><h2>${t}${v<n?` <span class="demo" style="margin:0 0 0 auto">${n}</span>`:''}</h2>${(ab?l:l.slice(0,v)).map(c=>row(c,k==='entrega'?ent(c):k==='andamento'?andamento(c):buy(c),k==='completar'||k==='andamento'?null:k)).join('')}${v<n?`<button class="big ghost" data-mais="${k}" aria-expanded="${ab}">${ab?'Mostrar menos':v?`Ver mais ${n-v}`:`Ver a lista (${n})`}</button>`:''}</section>`}).join('');
   v.innerHTML=`<div class="hero">${tarciImg()}<h1>${hi},<br>Tarciana ${TEMAS[tema()]?.[2]||''}</h1>${tema()?`<p>${tema()==='niver'?'Hoje o dia é todo seu! 💖':'Clima de '+TEMAS[tema()][0]}</p>`:''}<p>${todo?`${todo} pessoa${todo>1?'s':''} esperando um carinho seu.`:S.clients.length?'Tudo em dia por hoje! ✨ Você arrasou 💙':'Vamos começar? Toque no + 💛'}</p></div>
-  ${topo()}
-  ${S.clients.length?`<div class="stats">${tile.map(t=>`<button class="stat" data-go="${t[2]}" ${t[1]?'':'disabled'}><b>${t[1]}</b>${t[0]}</button>`).join('')}</div>`:'<button class="big" data-q="sale" style="margin-top:14px">🛍️ Nova venda</button><button class="big ghost" data-book>Trazer da agenda</button>'}
+  ${topo()}${folgaHtml}
+  ${S.clients.length?`<div class="stats">${tile.map(t=>`<button class="stat" data-go="${t[2]}" ${t[1]?'':'disabled'}><b>${t[1]}</b>${t[0]}</button>`).join('')}</div>${diaProg}`:'<button class="big" data-q="sale" style="margin-top:14px">🛍️ Nova venda</button><button class="big ghost" data-book>Trazer da agenda</button>'}
   ${temHoje?pend:''}${secoes(k=>!DEPOIS.includes(k))}${temHoje||!S.clients.length&&!S.tasks.some(t=>!t.feito)?'':pend}
   ${metaCard()}${secoes(k=>DEPOIS.includes(k))}`;
+  if($('#ir-lab'))$('#ir-lab').onclick=()=>{const x=pendLab[0];if(x)pedido(x.cid,x.pid)};
  }else if(view==='list'){
   v.innerHTML=`<h2>Clientes${S.clients.length?' · '+S.clients.length:''}</h2><input class="field" id="q" type="search" aria-label="Buscar cliente" placeholder="Buscar por nome ou telefone" value="${esc(q)}"><button class="big ghost" data-book>Trazer da agenda</button><label for="fl">Filtrar</label><select class="field" id="fl"><option value="">Todos</option>${Object.entries({...FAIXA,...NOTA}).map(([k,t])=>`<option value="${k}" ${filt===k?'selected':''}>${t}</option>`).join('')}</select><div id="rows">${listRows()}</div>`;
   $('#fl').onchange=e=>{filt=e.target.value;$('#rows').innerHTML=listRows()};
@@ -550,7 +563,7 @@ function render(){deslizar();diaVisto=iso(today());
   <button class="big ghost" id="nte">Testar aviso agora</button><p id="nst" class="demo" role="status">O aviso chega a partir do horário escolhido, quando o celular acordar o app (até as 21h).</p>
   <h2>💌 Minhas mensagens</h2><p class="demo" style="text-align:left">Até 3 versões por motivo. Escreva {nome} onde entra o nome da pessoa. Vazio = mensagem padrão.</p><label for="mm">Motivo</label><select class="field" id="mm">${Object.entries(MOT).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select><div id="mmx"></div>
   <label class="row"><input type="checkbox" id="rnv" ${S.renovar?'checked':''}><span class="who"><b>Lembrar de renovar o exame</b><span>No contato de 1 ano, sugerir renovar a receita</span></span></label></details>
-  <details class="cf" data-cf="enf" ${confAb==='enf'?'open':''}><summary>🎨 Aparência</summary><label class="row"><input type="checkbox" id="tm" ${S.tema==='nenhum'?'':'checked'}><span class="who"><b>✨ Surpresas da época</b><span>O Íris se veste de Natal, Carnaval e outras datas</span></span></label></details>
+  <details class="cf" data-cf="enf" ${confAb==='enf'?'open':''}><summary>🎨 Aparência <span class="demo" id="tmst">${S.tema==='nenhum'?'clássico':'temas ligados'}</span></summary><label class="row"><input type="checkbox" id="tm" ${S.tema==='nenhum'?'':'checked'}><span class="who"><b>✨ Surpresas da época</b><span>O Íris se veste de Natal, Carnaval e outras datas</span></span></label></details>
   <details class="cf" data-cf="bk" ${confAb==='bk'?'open':''}><summary>🛟 Backup ${!DRIVE?'':S.drive?.on?'<span class="demo">ligado</span>':'<span class="demo" style="color:var(--del)">⚠️ desligado</span>'}</summary>${!DRIVE?'':`<h2>☁️ Backup automático no Drive</h2>${S.drive?.on?`<p class="demo" style="text-align:left">✅ Ligado · último: <b>${new Date(S.drive.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</b>. O Íris guarda sozinho quando você mexe em algo. Às vezes pede um toque em <b>Salvar</b> no Início.</p><p class="demo" style="text-align:left" id="dft"></p><button class="big" id="dsv">Salvar no Drive agora</button><details><summary>Ver a senha do backup</summary><p><b>${esc(S.bkpw)}</b><br><span class="demo">Anote fora do celular: num celular novo, é ela que abre o backup.</span></p></details><button class="big ghost" id="drs">Restaurar do Drive</button><button class="big ghost" id="dof">Desligar o backup no Drive</button>`
   :`<p>Guarda seus clientes e as fotos no seu Google Drive, protegidos com senha. O Íris só mexe nos arquivos que ele mesmo criou.</p>${pwCampo('dpw','Crie a senha do backup (8 ou mais)',S.bkpw)}<p class="demo" style="text-align:left">📝 Anote essa senha fora do celular. Num celular novo, é ela que abre o backup.</p><button class="big" id="don">Ligar backup no Drive</button><button class="big ghost" id="drs">Já tenho backup: restaurar do Drive</button>`}<p id="dst" class="demo" role="status"></p>`}
   ${DRIVE?'<details><summary>Outro jeito (arquivo ou texto)</summary>':''}<p>Guarde uma cópia dos seus clientes, por exemplo numa conversa só sua no WhatsApp.</p><p class="demo" style="text-align:left">📷 Esta cópia não leva as fotos${DRIVE?': elas vão só no backup do Drive':''}.</p><p class="demo" style="text-align:left">🛟 Último backup: <b>${S.backupEm?br(S.backupEm):'nenhum ainda'}</b> · ${pl(S.clients.length,'cliente','clientes')} no celular</p>
@@ -570,7 +583,7 @@ function render(){deslizar();diaVisto=iso(today());
    $('#mmx').querySelectorAll('textarea').forEach(x=>x.oninput=()=>{const a=S.modelos[k]=S.modelos[k]||[];a[+x.dataset.mi]=x.value;for(let i=0;i<3;i++)a[i]=a[i]||'';salvaLogo()})};
   $('#mm').onchange=mm;mm();
   $('#rnv').onchange=e=>{S.renovar=e.target.checked;save()};
-  $('#tm').onchange=e=>{S.tema=e.target.checked?'auto':'nenhum';save();season()};
+  $('#tm').onchange=e=>{S.tema=e.target.checked?'auto':'nenhum';$('#tmst').textContent=e.target.checked?'temas ligados':'clássico';save();season()};
   if($('#sp'))$('#sp').onclick=async()=>{const v=$('#pin').value.trim(),q=/^\d{4,}$/.test(v)?pwConf('pin',null):'Use só números, 4 ou mais.';if(q){$('#tst2').textContent=q;return}
    S.pin=await hpin(v);S.bio='';S.trv=1;save();let d=false;if(await bioPode())try{await bioLiga();d=true}catch(e){}render();toast(d?'Trava ligada com a sua digital 👆💛':'Trava ligada com a senha 🔒')};
   if($('#tdes'))$('#tdes').onclick=()=>{S.pin=S.bio='';S.trv=0;save();render();toast('Trava desligada')};
@@ -689,7 +702,7 @@ function card(id){
  const c=get(id);if(fAb.id!==id)fAb={id};ids(c);limpaUrls();
  open(`<h2>${esc(c.nome)}</h2><p>📱 ${esc(telV(c.tel))}<br>🎂 ${c.niver?br(c.niver).slice(0,5):'não informado'}${age(c)!==null?` · ${age(c)} anos`:''}</p>${noTel(c.tel,c).length?`<p>👪 Mesmo WhatsApp: ${noTel(c.tel,c).map(x=>`<button type="button" class="lk" data-open="${x.id}">${esc(x.nome)}</button>`).join(' ')}</p>`:''}
  ${(()=>{const v=c.compras.map(p=>p.valor).filter(Boolean),t=v.reduce((a,b)=>a+b,0);return v.length?`<p>💰 <span style="white-space:nowrap">Total <b>${mv(t)}</b></span>${v.length>1?` <span style="white-space:nowrap">· média <b>${mv(t/v.length)}</b></span>`:''}</p>`:''})()}
- <button class="big" data-msg="${c.id}" data-k="${c.compras.some(pronta)?'entrega">Avisar que está pronto':'oi">WhatsApp'}</button><button class="big ghost" data-sale="${c.id}">Nova venda para ${esc(first(c))}</button>
+ <button class="big" data-msg="${c.id}" data-k="${c.compras.some(pronta)?'entrega">Avisar que está pronto':'oi">WhatsApp'}</button><div class="kpi" style="margin:6px 0 8px"><button type="button" class="big ghost" style="margin:0" data-sale="${c.id}">🛍️ Nova venda</button><button type="button" class="big ghost" style="margin:0" data-msg="${c.id}" data-k="promo">📣 Promoção</button></div>
  <h2>Compras</h2>${[...c.compras].sort((a,b)=>b.data.localeCompare(a.data)).map(p=>`<div class="row"><span class="av">👓</span><div class="who"><b>${esc(p.marca)}</b>${situa(p)?`<strong style="display:block;color:var(--ink);font-size:14px">${situa(p)}</strong>`:''}${[[br(p.data),p.os&&'OS '+p.os,p.valor&&mv(p.valor)],[p.modelo,p.lente,lenteTxt(p),p.itens&&itxt(p)]].map(l=>l.filter(Boolean).map(esc).join(' · ')).filter(Boolean).map(t=>`<span style="display:block">${t}</span>`).join('')}${garAb(p).length?'<span class="pill" style="display:inline-block;background:#8f6200;color:#fff;margin-top:4px">🛡️ Com garantia aberta</span>':''}${p.grau?`<details><summary>Mostrar grau</summary><span style="white-space:pre-wrap">${esc(p.grau)}</span></details>`:''}</div><div style="display:flex;flex-wrap:wrap;gap:8px;width:100%"><button type="button" class="chip" style="flex:1 1 auto" data-ped="${c.id}:${p.id}">📋 Pedido, garantia e fotos</button><button type="button" class="chip" style="flex:1 1 auto" data-edc="${c.id}:${p.id}">✏️ Corrigir</button>${(p.entrega||p.etapa==='pronto')&&!p.entregue?`<button type="button" class="big" style="flex:1 1 100%;margin:0" data-ent="${c.id}:${p.id}">Marcar como entregue</button>`:''}</div></div>`).join('')}
  <h2>📷 Fotos</h2><div class="fotos" id="cfo"></div><button class="big ghost" data-fadd="${c.id}">📷 Adicionar foto</button>
  <label for="ob">Anotações</label><textarea class="field" id="ob" rows="3">${esc(c.obs)}</textarea>
@@ -697,7 +710,7 @@ function card(id){
  <label>Faixa de idade<select class="field" id="fx"><option value="">Pelo aniversário</option>${Object.entries(FAIXA).map(([k,t])=>`<option value="${k}" ${c.faixa===k?'selected':''}>${t}</option>`).join('')}</select></label>
  ${minor(c)?`<label>Responsável (o WhatsApp deve ser dele)<input class="field" id="rp" value="${esc(c.resp||'')}"></label>`:''}
  <label>Aniversário${anoVazio(c.niver)?' <span class="demo">(ano não informado)</span>':''}<input class="field" type="date" id="nv" value="${esc(c.niver||'')}"></label></details>
- <details class="cf" id="fmo"><summary>⋯ Mais opções</summary><button class="big ghost" data-msg="${c.id}" data-k="promo">Enviar promoção</button><details><summary>✏️ Corrigir nome ou telefone</summary><label>Nome<input class="field" id="en" autocapitalize="words" value="${esc(c.nome)}"></label><label>WhatsApp com DDD<input class="field" id="et" type="tel" inputmode="tel" value="${esc(c.tel.replace(/^55(?=\d{10,11}$)/,''))}"></label><button class="big" id="esv">Salvar correção</button><p id="eer" role="alert"></p></details><button class="big ghost" id="cdl" style="color:var(--del)">🗑️ Apagar cadastro</button></details>`);
+ <details class="cf" id="fmo"><summary>✏️ Corrigir nome ou telefone</summary><label>Nome<input class="field" id="en" autocapitalize="words" value="${esc(c.nome)}"></label><label>WhatsApp com DDD<input class="field" id="et" type="tel" inputmode="tel" value="${esc(c.tel.replace(/^55(?=\d{10,11}$)/,''))}"></label><button class="big" id="esv">Salvar correção</button><p id="eer" role="alert"></p></details><button class="big ghost" id="cdl" style="color:var(--del)">🗑️ Apagar cadastro</button>`);
  $('#fsb').ontoggle=e=>fAb.sb=e.target.open;
  $('#esv').onclick=()=>{const n=$('#en').value.trim(),t=phone($('#et').value);if(!n)return avisa('#eer','Escreva o nome.',$('#en'));if(!t)return avisa('#eer','Confira o telefone: com DDD, só números.',$('#et'));const o=noTel(t,c),b=$('#esv');if(o.length&&t!==c.tel&&b.dataset.fam!==t){b.dataset.fam=t;return avisa('#eer','Esse WhatsApp já é de '+nomes(o)+'. Se for da mesma família, toque de novo em Salvar correção.')}c.nome=n;c.tel=t;save();render();card(c.id);toast('Corrigido 💛')};
  $('#cdl').onclick=e=>{if(!toque2($('#cdl'),e))return;const i=S.clients.findIndex(x=>x.id===c.id);if(i<0){sumiu();return}uso('apcli');S.clients.splice(i,1);fotoLim(c.id);save();sh.close();render();desfaz('Cadastro de '+first(c)+' apagado',()=>{S.clients.splice(i,0,c);save();render();card(c.id)});setTimeout(limpaFotos,6500)};
@@ -785,8 +798,8 @@ function sale(id,pid){
  const rk='venda:'+(id||'')+':'+(pid||''),SV=ed?'Salvar correção':'Salvar venda';
  open(`<h2>${ed?'Corrigir venda de '+esc(first(c)):c?'Nova venda para '+esc(first(c)):'Nova venda'}</h2>${ed?'':`<button type="button" class="big ghost" data-osi>📷 Preencher com foto do documento</button>`}<form id="f">
  ${c?'':`<label>Nome<input class="field" name="nome" required autocomplete="off" autocapitalize="words"></label><label>WhatsApp com DDD<input class="field" name="tel" type="tel" inputmode="tel" required placeholder="85 9 9999-9999"></label>`}
- <label>Marca da armação (opcional)<input class="field" name="marca" id="marca" placeholder="Digite para buscar" autocomplete="off" style="margin-bottom:4px"></label><div class="chips" id="msg"></div>
- <label>Número da OS (se tiver)<input class="field" name="os" inputmode="numeric"></label><label>Valor da compra (R$)<input class="field" name="valor" inputmode="decimal"></label><label>Data da venda<input class="field" name="data" type="date" value="${iso(today())}" required></label><label>Previsão de entrega (opcional)<input class="field" name="entrega" type="date"></label>
+ <label>Valor da compra (R$)<input class="field" name="valor" inputmode="decimal"></label><label>Número da OS (se tiver)<input class="field" name="os" inputmode="numeric"></label><label>Data da venda<input class="field" name="data" type="date" value="${iso(today())}" required></label><label>Previsão de entrega (opcional)<input class="field" name="entrega" type="date"></label>
+ <details class="cf" ${ed&&ed.marca&&nk(ed.marca)!=='oculos'?'open':''}><summary>👓 Marca da armação <span class="demo">opcional</span></summary><label>Marca<input class="field" name="marca" id="marca" placeholder="Digite para buscar" autocomplete="off" style="margin-bottom:4px"></label><div class="chips" id="msg"></div></details>
  <details class="cf" ${ed&&(ed.lente||ed.lt||ed.lm||ed.mt||ed.la)?'open':''}><summary>🔎 Lente <span class="demo">opcional</span></summary>${lenteBts(ed||{})}</details>
  <details class="cf" ${ed?.msgPronto?'open':''}><summary>💌 Mensagem para quando ficar pronto <span class="demo">opcional</span></summary><textarea class="field" name="msgPronto" rows="4" aria-label="Mensagem para quando ficar pronto" placeholder="${MSGPH}"></textarea><p class="demo" style="text-align:left">Quando você marcar <b>Pronto</b>, o Íris abre esta mensagem para mandar no WhatsApp.</p></details>
  <details class="cf"><summary>＋ Mais detalhes <span class="demo">opcional</span></summary>${c?'':'<label>Aniversário<input class="field" name="niver" type="date"></label>'}<label>Modelo da armação<input class="field" name="modelo"></label><details><summary>Valor por item (para a comissão)</summary>${[...G().cats,...Object.keys(ed?.itens||{}).filter(k=>!G().cats.some(c=>c.id===k)).map(id=>({id,nome:catNome(id)}))].map(c=>`<label>${esc(c.nome)}${c.pct?` (${pct(c.pct)})`:''}<input class="field" name="it_${esc(c.id)}" inputmode="decimal"></label>`).join('')}<p class="demo" style="text-align:left">Se deixar o valor da compra vazio, ele vira a soma dos itens.</p></details><details><summary>Grau (opcional)</summary><textarea class="field" name="grau" rows="3" aria-label="Grau" placeholder="OD / OE / adição"></textarea></details></details>
@@ -1119,7 +1132,11 @@ function metaView(){
  const aberta=!priv&&(cfgAberta===null?!r.pc:cfgAberta),vv=n=>n?String(n).replace('.',','):'';
  const linha=(t,o)=>`<p>${t}: <b>${mv(o.tot)}</b>${o.p!==S.comissao||g.faixas.length?` <span class="demo">(${pct(o.p)}${o.bon?' + bônus':''})</span>`:''}</p>`;
  open(`<h2>Meta de ${nomeMes(k)}</h2>
- <button type="button" class="big ghost" data-des style="margin:0 0 12px">📈 Meu desempenho</button>
+ <div class="kpi" style="margin:0 0 12px"><button type="button" class="big ghost${!(U.c?.desemp?.n)?' ponto-novo':''}" data-des style="margin:0">📈 Desempenho</button><button type="button" class="big ghost${(U.c?.desemp?.n)&&!(U.c?.escala?.n)?' ponto-novo':''}" id="ir-esc" style="margin:0">🗓 Escala (${pl(r.rest,'dia','dias')})</button></div>
+ ${r.m.valor?`<div class="bar${r.pct>=1?' ok':''}"><i style="width:${Math.min(r.pct*100,100)}%"></i></div>`:''}
+ <div class="kpi meta-res"><div>Vendido no mês<b>${mv(r.vendido)}</b></div><div>${r.m.valor&&r.pct>=1?'Passou da meta 🎉':'Falta para a meta'}<b>${r.m.valor?mv(r.pct>=1?r.vendido-r.m.valor:r.falta):'defina a meta'}</b></div>
+ <div>Por dia, nos ${pl(r.rest,'dia','dias')} que faltam<b>${mv(r.porDia)}</b></div><div>Seu ritmo por dia<b>${mv(r.ritmo)}</b></div>
+ ${r.pc?`<div style="grid-column:1/-1">Comissão média do mês<b>${pct(+r.taxa.toFixed(2))}${r.gA.p>r.taxa?' + '+pct(+(r.gA.p-r.taxa).toFixed(2))+' da faixa':''}</b></div><div>💰 Ganhou hoje<b>${mv(r.hoje)}</b></div><div>💰 Ganhou no mês<b>${mv(r.gA.tot)}</b></div><div>💰 No seu ritmo<b>${mv(r.gP.tot)}</b></div><div>💰 Batendo a meta<b>${mv(r.gM.tot)}</b></div>${g.fixo?`<div style="grid-column:1/-1">💼 Com o salário fixo, no seu ritmo<b>${mv(r.gP.comFixo)}</b></div>`:''}`:''}</div>
  <label for="mv">Meta do mês (R$)</label><input class="field" id="mv" inputmode="decimal" value="${priv?'':vv(r.m.valor)}" placeholder="${priv&&r.m.valor?'R$ •••':'Ex.: 70000'}">
  <div class="chips">${[70000,80000,90000,100000].map(x=>`<button type="button" class="chip${r.m.valor===x&&!priv?' on':''}" data-mq="${x}">${x/1000} mil</button>`).join('')}</div>
  <details class="mc" id="cfg" ${aberta?'open':''}><summary><b>⚙️ Minha comissão</b> ${r.pc?`<span class="demo">média ${pct(+r.taxa.toFixed(2))}${g.faixas.length?' com faixas':''}${g.bonus?' · bônus '+mv(g.bonus):''}</span>`:'<span class="demo">configure aqui</span>'}</summary>
@@ -1132,11 +1149,7 @@ function metaView(){
   <button type="button" class="big ghost" data-fxadd>+ Adicionar meta ou super meta</button>
   <label for="gb" style="display:block;margin-top:10px">Bônus ao bater a meta (R$)</label><input class="field" id="gb" inputmode="decimal" value="${vv(g.bonus)}" placeholder="Opcional">
  </details>
- ${r.m.valor?`<div class="bar${r.pct>=1?' ok':''}"><i style="width:${Math.min(r.pct*100,100)}%"></i></div>`:''}
- <div class="kpi"><div>Vendido no mês<b>${mv(r.vendido)}</b></div><div>${r.m.valor&&r.pct>=1?'Passou da meta 🎉':'Falta para a meta'}<b>${r.m.valor?mv(r.pct>=1?r.vendido-r.m.valor:r.falta):'defina a meta'}</b></div>
- <div>Por dia, nos ${pl(r.rest,'dia','dias')} que faltam<b>${mv(r.porDia)}</b></div><div>Seu ritmo por dia<b>${mv(r.ritmo)}</b></div>
- ${r.pc?`<div style="grid-column:1/-1">Comissão média do mês<b>${pct(+r.taxa.toFixed(2))}${r.gA.p>r.taxa?' + '+pct(+(r.gA.p-r.taxa).toFixed(2))+' da faixa':''}</b></div><div>💰 Ganhou hoje<b>${mv(r.hoje)}</b></div><div>💰 Ganhou no mês<b>${mv(r.gA.tot)}</b></div><div>💰 No seu ritmo<b>${mv(r.gP.tot)}</b></div><div>💰 Batendo a meta<b>${mv(r.gM.tot)}</b></div>${g.fixo?`<div style="grid-column:1/-1">💼 Com o salário fixo, no seu ritmo<b>${mv(r.gP.comFixo)}</b></div>`:''}`:''}</div>
- <h2>🗓 Sua escala</h2><p class="demo" style="text-align:left">Toque nos dias de folga. A cor mostra quanto você vendeu no dia.</p>
+ <h2 id="escala">🗓 Sua escala</h2><p class="demo" style="text-align:left">Toque nos dias de folga. A cor mostra quanto você vendeu no dia.</p>
  <div class="cal">${['D','S','T','Q','Q','S','S'].map(x=>`<span>${x}</span>`).join('')}${'<span></span>'.repeat(w0)}${r.dias.map(d=>{const f=r.m.folgas.includes(d),val=r.v[d]||0;return `<button type="button" data-fd="${d}" aria-label="Dia ${+d.slice(8)}${f?', folga':''}" class="${f?'folga':''}${d===h?' hoje':''}" style="${val&&!f?`background:color-mix(in srgb,var(--gold) ${Math.round(25+75*val/mx)}%,var(--tint))${val/mx>(document.documentElement.dataset.t==='dark'?.5:.3)?';color:#0b1f4b':''}`:''}">${+d.slice(8)}${val?`<small>${priv?'•':kf(val)}</small>`:''}</button>`}).join('')}</div>
  <p class="demo">${pl(r.trab.length,'dia de trabalho','dias de trabalho')} · ${pl(r.dias.length-r.trab.length,'folga','folgas')}</p>
  <h2>🔮 E se eu vender…</h2>${r.pc&&r.m.valor?'':'<p class="demo" style="text-align:left">Defina a meta e a sua comissão acima para ver quanto você ganharia.</p>'}<label for="svi">Valor por dia (R$)</label><input class="field" id="svi" inputmode="decimal" value="${sIni}" aria-label="Valor por dia para simular" style="margin-bottom:4px"><input type="range" id="sr" min="0" max="${sMax}" step="100" value="${sIni}" aria-label="Quanto vender por dia"><div id="so"></div>
@@ -1151,6 +1164,7 @@ function metaView(){
  sim(sIni);
  const re=()=>{save();metaView();render()};
  $('#cfg').ontoggle=e=>cfgAberta=e.target.open;
+ $('#ir-esc').onclick=e=>{e.stopPropagation();uso('escala');e.currentTarget.classList.remove('ponto-novo');$('#escala')?.scrollIntoView({behavior:'smooth',block:'start'})};
  $('#mv').onchange=e=>{if(ruim(e.target.value)){metaView();return toast(RUIM)}setM(k,m=>m.valor=num(e.target.value));metaView();render()};
  sh.querySelectorAll('[data-mq]').forEach(b=>b.onclick=e=>{e.stopPropagation();setM(k,m=>m.valor=+b.dataset.mq);metaView();render()});
  // valor com menos ou letras, ou porcentagem acima de 100: avisa e deixa como estava
@@ -1363,7 +1377,7 @@ function dedo(liga){$('#dedo')?.remove();if(!liga)return;scrollTo(0,0);const r=$
  e.id='dedo';e.setAttribute('aria-hidden','true');e.innerHTML=`<b style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px">?</b><i style="left:${r.left+r.width/2-20}px;top:${r.bottom+6}px">👆</i>`;e.popover='manual';document.body.append(e);e.showPopover()}
 sh.addEventListener('close',()=>sh.open||dedo(false));
 // ✨ Telinha "o que mudou": aparece uma vez por versão (S.novV), antes dos passos novos do tutorial. A cada publicação: trocar v e l.
-const NOVO={v:31,l:[
+const NOVO={v:22,l:[
  ['📷','<b>Foto do documento:</b> a foto fica guardada na ficha, e cada pessoa da família ganha a sua.'],
  ['🏠','<b>Início mais curto:</b> quem chamar vem primeiro, e a meta logo depois.'],
  ['💌','<b>Óculos prontos:</b> escreva a sua mensagem na venda e veja quem já foi avisada e em que dia.'],
@@ -1428,7 +1442,7 @@ if(!U||typeof U!=='object')U={};U.c=U.c||{};U.desde=U.desde||iso(today());
 const usoSalva=()=>{try{localStorage.setItem(UKEY,JSON.stringify(U))}catch(e){}};
 const uso=k=>{if(!k)return;const h=iso(today()),x=U.c[k]=U.c[k]||{n:0,d:0,u:''};x.n++;if(x.u!==h){x.d++;x.u=h}usoSalva()};
 const PAR={venda:'Nova venda',osimp:'Foto do documento',imp:'Colar/receber resposta',valor:'Lançar valor',lemb:'Lembrete',agenda:'Trazer da agenda',wa:'WhatsApp',corr:'Corrigir compra'};// abriu (k) → concluiu (k_s)
-const USO={cli:'Clientes',meta:'Meta',conf:'Ajustes',ficha:'Ficha da cliente',busca:'Busca',filtro:'Filtro',resumo:'Atalhos do topo do Início',vmais:'Ver mais no Início',lembok:'Lembrete feito',entr:'Entregue',pedido:'Pedido/garantia/fotos',etapa:'Mudar etapa',anota:'Anotar no pedido',foto:'Adicionar foto',msgp:'Mensagem do pronto escrita no pedido',chat:'Só abrir a conversa',gar:'Abrir garantia',aval:'Avaliar cliente',obs:'Anotações da ficha',dados:'Corrigir nome/telefone',metadef:'Definir meta',desemp:'Meu desempenho',desfil:'Filtro do desempenho',relp:'Relatório pronto: abriu',fecho:'Fim do mês: já preenchi',pdf:'Relatório em PDF',nov:'Novidades: ver o tutorial',osf:'Foto do documento: botões',osft:'Foto do documento guardada na ficha',lbtn:'Botões da lente',mabtn:'Botões da marca da armação',folga:'Folgas',simul:'E se eu vender',olho:'Olhinho',modelos:'Minhas mensagens',avisos:'Avisos (liga/desliga)',backup:'Backup',drive:'Backup no Drive',ver:'Mostrar a senha',trava:'Trava com digital',rasc:'Rascunho: Limpar',tema:'Trocar tema',escuro:'Claro/escuro',tour:'Abrir o guia',ideia:'Ideia pro Gustavo',apcli:'Apagar cadastro',apcomp:'Apagar venda',aplanc:'Apagar lançamento',apnota:'Apagar anotação',fcomp:'Compartilhar foto',fapaga:'Apagar foto',familia:'Família ou mesma pessoa',promo:'Promoção',rest:'Restaurar backup',voltad:'Voltar um dia',testav:'Testar aviso',comis:'Mexer na comissão',garfim:'Resolver/reabrir garantia'};
+const USO={cli:'Clientes',meta:'Meta',conf:'Ajustes',ficha:'Ficha da cliente',busca:'Busca',filtro:'Filtro',resumo:'Atalhos do topo do Início',vmais:'Ver mais no Início',lembok:'Lembrete feito',entr:'Entregue',pedido:'Pedido/garantia/fotos',etapa:'Mudar etapa',anota:'Anotar no pedido',foto:'Adicionar foto',msgp:'Mensagem do pronto escrita no pedido',chat:'Só abrir a conversa',gar:'Abrir garantia',aval:'Avaliar cliente',obs:'Anotações da ficha',dados:'Corrigir nome/telefone',metadef:'Definir meta',desemp:'Meu desempenho',desfil:'Filtro do desempenho',relp:'Relatório pronto: abriu',fecho:'Fim do mês: já preenchi',pdf:'Relatório em PDF',nov:'Novidades: ver o tutorial',osf:'Foto do documento: botões',osft:'Foto do documento guardada na ficha',lbtn:'Botões da lente',mabtn:'Botões da marca da armação',folga:'Folgas',escala:'Atalho da escala',simul:'E se eu vender',olho:'Olhinho',modelos:'Minhas mensagens',avisos:'Avisos (liga/desliga)',backup:'Backup',drive:'Backup no Drive',ver:'Mostrar a senha',trava:'Trava com digital',rasc:'Rascunho: Limpar',tema:'Trocar tema',escuro:'Claro/escuro',tour:'Abrir o guia',ideia:'Ideia pro Gustavo',apcli:'Apagar cadastro',apcomp:'Apagar venda',aplanc:'Apagar lançamento',apnota:'Apagar anotação',fcomp:'Compartilhar foto',fapaga:'Apagar foto',familia:'Família ou mesma pessoa',promo:'Promoção',rest:'Restaurar backup',voltad:'Voltar um dia',testav:'Testar aviso',comis:'Mexer na comissão',garfim:'Resolver/reabrir garantia'};
 const CAMPO={marca:'marca da armação',modelo:'modelo',os:'OS',lente:'nome da lente',lt:'tipo de lente',lm:'marca da lente',mt:'índice',la:'adicionais',valor:'valor',itens:'valor por item',entrega:'entrega',grau:'grau',msgPronto:'mensagem do óculos pronto'};
 const usoBtn=b=>{const d=b.dataset,A={sale:'venda',osi:'osimp',valor:'valor',task:'lemb',book:'agenda'};
  return d.v?{list:'cli',conf:'conf'}[d.v]:d.q||d.tgo?A[d.q||d.tgo]:'meta' in d?'meta':'des' in d?'desemp':d.dp||d.dof?'desfil':d.rel?'relp':'fecho' in d?'fecho':d.pdf?'pdf':'osi' in d?'osimp':'nov' in d?'nov':'colar' in d?'imp':d.osf?'osf':d.lc||d.ls?'lbtn':d.ma?'mabtn':d.sale?'venda':'book' in d?'agenda':'task' in d?'lemb':d.msg?'wa':d.open?'ficha':d.ped?'pedido':d.edc?'corr':d.ent?'entr':d.et?'etapa':d.gph||d.fadd?'foto':d.gok?'anota':d.fd?'folga':d.mq?'metadef':d.ok?'lembok':d.go?'resumo':d.mais?'vmais':'tour' in d?'tour':d.ver?'ver':d.xd?'aplanc':d.hd?'apnota':d.gfim?'garfim':d.fq||d.fam!==undefined?'familia':'cadd' in d||d.cdel||'fxadd' in d||d.fdel?'comis':'trv' in d?'trava':'drv' in d||'seg' in d?'drive'
