@@ -4,11 +4,13 @@
 <meta charset="utf-8">
 <!-- Só roda o código do próprio app (sha256 dele, posto por testes/selo.mjs) e o login do Google; o resto é bloqueado. -->
 <meta name="referrer" content="strict-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ue/zcZQP9HyAet0Kat7RIZPTd/5KQQlklKUdaZyjl/8=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R9WOEpSHdxI96FOFKhgVl49J2+bJ5fa4pYPiwU9aQzo=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Íris da Tarciana</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#173F7C">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@300;500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- APARÊNCIA 1/4: cores e abertura
+     Cores do app (claro e escuro) e o visual da animação de abertura. -->
 <style>
 :root{
  --bg:#F8F7F3;--card:#fff;--ink:#10203b;--soft:#4d5c78;--line:#e3e8f1;--main:#173F7C;--main2:#2a5cab;--gold:#F2C443;--gold2:#ffe07d;--pink:#ff8fa8;--tint:#EBF1FA;--on:#fff;--del:#b3261e;--field:#808ca6;
@@ -37,24 +39,41 @@ button,.btn{cursor:pointer;border:0;background:none;text-decoration:none}
 #abre{position:fixed;inset:0;z-index:100;overflow:hidden;color:#fff;background:#0b1f4b;transition:opacity .45s}
 #abre.sai{opacity:0}
 #abre.img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}#abre.img.ok img{opacity:1;transition:opacity .35s}@media(min-aspect-ratio:9/16){#abre.img img{object-fit:contain}}
-#abre.gc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:radial-gradient(90% 60% at 50% 35%,#122f63,#07142e 70%,#040b1a)}
-#abre .gc-ring{position:absolute;width:190px;height:190px;border-radius:50%;border:2px solid #F2C44300;pointer-events:none;animation:gcRipple .95s .42s ease-out forwards}
-#abre .gc-logo{position:relative;width:136px;height:136px;z-index:2;opacity:0;transform-origin:center;animation:gcDrop .95s cubic-bezier(.25,1.25,.45,1) forwards}
-#abre .gc-word{z-index:2;text-align:center;opacity:0;animation:gcUp .65s .72s cubic-bezier(.2,1.1,.4,1) forwards}
-#abre .gc-word b{display:block;font:800 52px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.03em;color:#F2C443;text-transform:lowercase;margin-bottom:8px}
-#abre .gc-word span{display:block;font:600 19px/1.3 'Barlow Semi Condensed',sans-serif;color:#ffe7a6;max-width:300px;margin:0 auto}
-@keyframes gcDrop{0%{opacity:0;transform:translateY(-170px) scale(.75) rotate(-12deg)}45%{opacity:1;transform:translateY(10px) scale(1.06,.92) rotate(0)}68%{opacity:1;transform:translateY(-14px) scale(.97,1.03)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
-@keyframes gcRipple{0%{border-color:#F2C44399;transform:scale(.75);opacity:1}100%{border-color:#F2C44300;transform:scale(1.85);opacity:0}}
-@keyframes gcUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+#abre.boot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:radial-gradient(85% 58% at 50% 38%,var(--ab1,#0b2350),var(--ab2,#040b1a) 72%,#02060f);overflow:hidden}
+#abre[data-ep="halloween"]{--ab1:#3b185e;--ab2:#12061f}#abre[data-ep="pascoa"]{--ab1:#3b306e;--ab2:#140f2d}#abre[data-ep="mulher"]{--ab1:#3a2359;--ab2:#130a24}#abre[data-ep="maes"]{--ab1:#52234f;--ab2:#18091a}#abre[data-ep="namorados"]{--ab1:#5c1d43;--ab2:#1b0714}#abre[data-ep="natal"]{--ab1:#123466;--ab2:#051024}#abre[data-ep="anonovo"]{--ab1:#153870;--ab2:#050f24}#abre[data-ep="sjoao"]{--ab1:#183a6e;--ab2:#061126}#abre[data-ep="carnaval"]{--ab1:#1a3d80;--ab2:#061126}#abre[data-ep="pais"]{--ab1:#1d3b5f;--ab2:#071222}#abre[data-ep="cliente"]{--ab1:#133d6e;--ab2:#051226}#abre[data-ep="criancas"]{--ab1:#1a4685;--ab2:#061329}#abre[data-ep="niver"]{--ab1:#3a2361;--ab2:#0d0e29}
+#abre .boot-top{position:relative;width:180px;height:180px;display:grid;place-items:center;flex:none}
+#abre .boot-wave{position:absolute;width:142px;height:142px;border-radius:50%;border:2.5px solid #F2C44300;pointer-events:none;z-index:1;animation:bootWave .95s 2.06s ease-out forwards}
+#abre .boot-med{position:relative;width:136px;height:136px;z-index:3;opacity:0;transform-origin:center;animation:bootSnap .72s 2.02s cubic-bezier(.22,1.28,.42,1) forwards}
+#abre .boot-med svg.base{width:100%;height:100%;display:block}
+#abre .boot-hat{position:absolute;left:50%;top:-26px;width:96px;height:66px;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 3px 6px #0006);opacity:0;transform-origin:bottom center;animation:bootHat .55s 2.26s cubic-bezier(.2,1.35,.4,1) forwards}
+#abre .boot-word{position:relative;width:240px;padding-top:18px;z-index:4;flex:none}
+#abre .boot-letters{display:grid;grid-template-columns:repeat(4,1fr);width:240px;text-align:center}
+#abre .boot-letters span{display:block;font:800 62px/1 'Barlow Semi Condensed',sans-serif;color:#F2C443;opacity:0;transform:translateY(14px) scale(.86);transform-origin:bottom center}
+#abre .boot-letters .l1{animation:bootHit .34s .66s cubic-bezier(.22,1.35,.4,1) forwards}
+#abre .boot-letters .l2{animation:bootHit .34s .98s cubic-bezier(.22,1.35,.4,1) forwards}
+#abre .boot-letters .l3{animation:bootHit .34s 1.30s cubic-bezier(.22,1.35,.4,1) forwards}
+#abre .boot-letters .l4{animation:bootHit .34s 1.62s cubic-bezier(.22,1.35,.4,1) forwards}
+#abre .boot-dot{position:absolute;left:21px;top:0;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9d6,#F2C443 58%,#d99f18);box-shadow:0 0 18px #F2C443dd;opacity:0;z-index:5;pointer-events:none;animation:bootHop 2.18s linear forwards}
+#abre .boot-phrase{z-index:3;text-align:center;font:600 19px/1.3 'Barlow Semi Condensed',sans-serif;color:#ffe7a6;max-width:300px;min-height:48px;opacity:0;animation:bootUp .65s 2.38s ease-out forwards}
+/* Centralizado: bolinha sai da esquerda na altura exata do meio do olho (-113px), quica em Í·R·I·S (meia-lua) e salta ao centro do medalhão (90,-113) */
+@keyframes bootHop{0%{opacity:1;transform:translate(-260px,-113px) scale(1)}8%{transform:translate(-185px,-104px) scale(1)}16%{transform:translate(-112px,-79px) scale(1)}23%{transform:translate(-50px,-44px) scale(.96,1.04)}27.5%{transform:translate(-16px,-12px) scale(.94,1.06)}30.3%{transform:translate(0,10px) scale(1.2,.8)}34%{transform:translate(8.8px,-11.2px) scale(.94,1.06)}37.6%{transform:translate(30px,-20px) scale(1)}41.3%{transform:translate(51.2px,-11.2px) scale(.94,1.06)}45%{transform:translate(60px,10px) scale(1.2,.8)}48.6%{transform:translate(68.8px,-11.2px) scale(.94,1.06)}52.3%{transform:translate(90px,-20px) scale(1)}56%{transform:translate(111.2px,-11.2px) scale(.94,1.06)}59.6%{transform:translate(120px,10px) scale(1.2,.8)}63.3%{transform:translate(128.8px,-11.2px) scale(.94,1.06)}67%{transform:translate(150px,-20px) scale(1)}70.6%{transform:translate(171.2px,-11.2px) scale(.94,1.06)}74.3%{transform:translate(180px,10px) scale(1.22,.78)}80.5%{transform:translate(176px,-52px) scale(.96,1.04)}87%{opacity:1;transform:translate(144px,-96px) scale(1)}93.5%{opacity:1;transform:translate(90px,-113px) scale(1.42)}100%{opacity:0;transform:translate(90px,-113px) scale(.25)}}
+@keyframes bootHit{0%{opacity:0;transform:translateY(14px) scale(.86);text-shadow:0 0 0 #F2C44300}40%{opacity:1;transform:translateY(-6px) scale(1.16,.88);text-shadow:0 0 22px #F2C443cc}100%{opacity:1;transform:translateY(0) scale(1);text-shadow:0 0 8px #F2C44344}}
+@keyframes bootSnap{0%{opacity:0;transform:scale(.45) rotate(-16deg)}48%{opacity:1;transform:scale(1.1,.9) rotate(3deg)}74%{opacity:1;transform:scale(.96,1.04) rotate(-1deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes bootHat{0%{opacity:0;transform:translateX(-50%) translateY(-28px) rotate(-14deg) scale(.8)}65%{opacity:1;transform:translateX(-50%) translateY(3px) rotate(4deg) scale(1.04)}100%{opacity:1;transform:translateX(-50%) translateY(0) rotate(0) scale(1)}}
+@keyframes bootWave{0%{border-color:#F2C443cc;transform:scale(.85);opacity:1}100%{border-color:#F2C44300;transform:scale(1.95);opacity:0}}
+@keyframes bootUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 #abre .fel{position:absolute;top:67%;left:18px;right:18px;text-align:center;font:700 clamp(20px,5.6vw,26px)/1.25 'Barlow Semi Condensed',sans-serif;color:#ffe08a;text-shadow:0 2px 10px #0006}#abre .fel b{display:block;font-size:clamp(42px,11vw,54px);line-height:1;letter-spacing:.02em;color:#F2C443;margin-bottom:8px;text-transform:lowercase}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
-@media (prefers-reduced-motion:reduce){#abre *{animation:none!important}#abre .gc-logo,#abre .gc-word{opacity:1!important;transform:none!important}#abre .gc-ring{display:none!important}}
+@media (prefers-reduced-motion:reduce){#abre *{animation:none!important}#abre .boot-med,#abre .boot-hat,#abre .boot-phrase,#abre .boot-letters span{opacity:1!important;transform:none!important}#abre .boot-dot,#abre .boot-wave{display:none!important}}
 /* Mensagem do Gustavo: aparece uma vez só, no primeiro uso */
 .carta{background:linear-gradient(#fffaf0,#fdf3dc);color:#3b2f1e;border-radius:22px;padding:24px 20px;margin-top:8px;box-shadow:0 8px 24px #0002;border:1.5px solid #F2C44399;animation:pop .6s cubic-bezier(.3,1.4,.5,1) both}
 .carta h2{font-size:27px;color:#173F7C;margin-bottom:12px}.carta p{margin:0 0 12px;font-size:16px;line-height:1.55}.carta .ass{text-align:right;font-style:italic;margin:18px 0 0}
 </style>
 </head>
 <body>
+<!-- APARÊNCIA 2/4: peças comuns
+     Visual do que se repete: topo, cartões, botões, campos.
+     No fim do arquivo está o topo do app (logo e botões). -->
 <style>
 header{display:flex;justify-content:space-between;align-items:center;margin:-12px -14px 14px;padding:26px 14px 12px;min-height:82px;background:radial-gradient(ellipse 235px 96px at 88% 58%,var(--h2,var(--night2)) 62%,transparent 100%),radial-gradient(65% 130% at 22% 58%,#F2C44326,transparent 72%),var(--doodle),linear-gradient(135deg,var(--h1,var(--night1)),var(--h2,var(--night2)));background-size:auto,auto,180px 180px,auto;border-radius:0 0 26px 26px;border-bottom:1.5px solid #F2C44355;box-shadow:0 8px 24px #0b1f4b26;color:#fff;position:relative;z-index:3}
 .logo{display:flex;gap:9px;align-items:center;padding-top:2px;font:700 28px/1 'Barlow Semi Condensed',system-ui,sans-serif;letter-spacing:.02em;text-transform:lowercase;background:linear-gradient(180deg,#ffe89a,#F2C443);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 6px #F2C44344)}
@@ -135,6 +154,8 @@ header .ic:active{transform:scale(.94);background:#F2C44338}
 .demo{font-size:13px;color:var(--soft);text-align:center;margin-bottom:12px}
 </style>
 <header><div class="logo"><span class="iris"></span>Íris <small style="font-size:12px;background:#F2C443;color:#173F7C;border-radius:8px;padding:2px 6px">TESTE</small></div><div style="display:flex;gap:8px"><button class="ic" data-tour aria-label="Abrir o guia do Íris">?</button><button class="ic" id="olho" aria-label="Esconder os valores em reais">👁</button><button class="ic" id="lk" aria-label="Trancar o app agora" hidden>🔒</button><button class="ic" id="theme" aria-label="Trocar modo claro ou escuro">◐</button></div></header>
+<!-- APARÊNCIA 3/4: telas
+     Visual próprio de cada tela. o elemento main "view" é onde as telas são desenhadas. -->
 <style>
 .hero{border-radius:28px;padding:26px 132px 18px 20px;min-height:196px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(90deg,var(--h1,var(--night1)) 0%,color-mix(in srgb,var(--h1,var(--night1)) 88%,transparent) 48%,transparent 68%),radial-gradient(56% 96% at 79% 54%,#F2C44348,transparent 68%),var(--doodle),linear-gradient(135deg,var(--h1,var(--night1)),var(--h2,var(--night2)));background-size:auto,auto,190px 190px,auto;color:#fff;position:relative;overflow:hidden;border:1.5px solid #F2C44355;box-shadow:0 12px 28px #0b1f4b28}
 .hero:before,.hero:after{content:'';position:absolute;border:1.5px solid #F2C44333;border-radius:50%;width:185px;height:185px;right:-58px;top:-58px;pointer-events:none;z-index:0}
@@ -184,6 +205,8 @@ label{font-size:13px;color:var(--soft);display:block;margin-top:8px}
 main{position:relative;z-index:2}
 </style>
 <main id="view"></main>
+<!-- APARÊNCIA 4/4: temas e menu
+     Menu de baixo, temas das datas comemorativas e as janelas (dialog "sheet"). -->
 <style>
 /* viewport-fit=cover: o fundo do app vai até a borda, atrás da barrinha de gestos do Android; env() mantém os botões acima dela */
 nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(452px,calc(100% - 20px));display:grid;grid-template-columns:1fr 1fr 66px 1fr 1fr;align-items:center;background:radial-gradient(60% 130% at 50% 0%,#F2C44324,transparent 70%),linear-gradient(135deg,var(--h1,var(--night1)),var(--h2,var(--night2)));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1.5px solid #F2C44355;border-radius:28px;padding:6px 8px;box-shadow:0 12px 30px #0b1f4b44;z-index:10}
@@ -314,6 +337,13 @@ nav .ponto-novo::after{top:7px;right:16px;box-shadow:0 0 0 2px var(--night1)}
 <nav aria-label="Menu"><button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></svg>Início</button><button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8.5" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6"/></svg>Clientes</button><button class="plus" id="add" aria-label="Atalhos: nova venda, foto do documento, lançar valor, lembrete">+</button><button data-meta><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>Meta</button><button data-v="conf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .32 1.76l.06.06a1.9 1.9 0 0 1-2.68 2.68l-.06-.06a1.6 1.6 0 0 0-1.76-.32 1.6 1.6 0 0 0-.96 1.46V21a1.9 1.9 0 0 1-3.8 0v-.09a1.6 1.6 0 0 0-1-1.46 1.6 1.6 0 0 0-1.76.32l-.06.06a1.9 1.9 0 0 1-2.68-2.68l.06-.06a1.6 1.6 0 0 0 .32-1.76 1.6 1.6 0 0 0-1.46-.96H3a1.9 1.9 0 0 1 0-3.8h.09a1.6 1.6 0 0 0 1.46-1 1.6 1.6 0 0 0-.32-1.76l-.06-.06a1.9 1.9 0 0 1 2.68-2.68l.06.06a1.6 1.6 0 0 0 1.76.32h.08a1.6 1.6 0 0 0 .96-1.46V3a1.9 1.9 0 0 1 3.8 0v.09a1.6 1.6 0 0 0 .96 1.46 1.6 1.6 0 0 0 1.76-.32l.06-.06a1.9 1.9 0 0 1 2.68 2.68l-.06.06a1.6 1.6 0 0 0-.32 1.76v.08a1.6 1.6 0 0 0 1.46.96H21a1.9 1.9 0 0 1 0 3.8h-.09a1.6 1.6 0 0 0-1.46.96z"/></svg>Ajustes</button></nav>
 <dialog id="sheet"></dialog>
 <script>
+/* ══════════════════════════════════════════════════════════════
+ * BASE: onde os dados ficam e como são salvos
+ * Tudo o que ela cadastra é o objeto S, salvo no celular em localStorage "iris-v1".
+ * Também: datas, dinheiro, mensagens prontas e registro de erros.
+ * REGRA: nunca renomear nem apagar campo salvo; só acrescentar, com valor padrão.
+ * Principais: save() grava; le() confere o que foi lido; junta() une duas janelas abertas.
+ * ══════════════════════════════════════════════════════════════ */
 // Registro de erros ('iris-erros', só neste celular): tipo, lugar no código e versão. Nunca o texto livre do erro, que poderia ter dado de cliente.
 let pronto=false;
 function erro(e,onde=''){try{const L=JSON.parse(localStorage.getItem('iris-erros')||'[]'),nome=/^\w+$/.test(e?.name||'')?e.name:'Erro',
@@ -404,6 +434,11 @@ entrega:n=>`Oi, ${n}! Boa notícia: seus óculos estão prontos! 👓 Pode passa
 sumido:n=>`Oi, ${n}! Que saudade! Lembrei de você e quis saber como está. Quando quiser dar uma passadinha, estou por aqui 💙 Tarciana`,
 oi:n=>`Oi, ${n}! Tudo bem? `,
 promo:n=>`Oi, ${n}! Lembrei de você: estamos com uma condição especial em [descreva a promoção] até [data]. Quer que eu te mostre? Se preferir não receber esses avisos, é só me falar 💙 Tarciana`};
+/* ══════════════════════════════════════════════════════════════
+ * TELA INICIAL: quem precisa de atenção hoje
+ * Separa os clientes em grupos (óculos prontos, aniversário, pós-venda...).
+ * Principais: groups() monta os grupos; row() desenha cada cliente; listRows() lista a aba Clientes.
+ * ══════════════════════════════════════════════════════════════ */
 function groups(){
  const used=new Set(),take=f=>S.clients.filter(c=>c.nota!=='evitar'&&f(c)&&(used.add(c.id),true));
  const md=n=>iso(new Date(today().getTime()+n*DAY)).slice(5);
@@ -453,6 +488,12 @@ function listRows(){
  const t=nk(q),n=/^[\d\s()+.-]+$/.test(q)?q.replace(/\D/g,''):'',l=S.clients.filter(c=>(n?(c.tel||'').includes(n):t.split(/\s+/).every(w=>nk(c.nome).includes(w)))&&(!filt||c.nota===filt||faixa(c)===filt)).sort((a,b)=>a.nome.localeCompare(b.nome));
  return l.map(c=>row(c,buy(c),'oi')).join('')||`<p class="empty">${!S.clients.length?'Ainda não há clientes. Toque no + ou em Trazer da agenda.':filt?(q.trim()?'Ninguém com esse nome nesse filtro.':'Ninguém nesse filtro.'):'Ninguém com esse nome. Toque no + para cadastrar.'}</p>`;
 }
+/* ══════════════════════════════════════════════════════════════
+ * TEMAS, DESENHO DA TARCI E PERFIL DO CLIENTE
+ * Escolhe o tema pela data (Natal, Carnaval...) e mostra o desenho do Início.
+ * Também define idade, faixa (criança, adulto...) e responsável por menor.
+ * Principais: epoca() diz o tema do dia; faixa() a faixa de idade.
+ * ══════════════════════════════════════════════════════════════ */
 // id: nome, enfeites, saudação, cor1, cor2, cor no escuro, fundo suave
 const TEMAS={
 natal:['Natal',['❄'],'🎄','#8e1626','#1f6b45','#ff9a9a','#f7e9e6'],
@@ -523,6 +564,10 @@ const minor=c=>['crianca','adolescente'].includes(faixa(c));
 // Responsável pelo menor entre quem usa o mesmo WhatsApp: um adulto; se só houver irmãos, o responsável que já estiver na ficha deles
 const respDe=l=>l.find(c=>!minor(c))?.nome||l.find(c=>c.resp)?.resp||'';
 let filt='';
+/* ══════════════════════════════════════════════════════════════
+ * AS TRÊS ABAS: Início, Clientes e Ajustes
+ * render() redesenha a tela atual. Em Ajustes ficam os botões de backup, restaurar e desfazer.
+ * ══════════════════════════════════════════════════════════════ */
 // Troca de aba: desliza para o lado do menu. Só quando a tela MUDA; salvar, filtrar ou digitar na mesma tela não repete.
 const ORDEM=['home','list','conf'];let telaAnt=view;
 function deslizar(){if(view===telaAnt)return;const lado=ORDEM.indexOf(view)>ORDEM.indexOf(telaAnt)?1:-1;telaAnt=view;if(tarciCalma())return;
@@ -633,6 +678,12 @@ function render(){deslizar();diaVisto=iso(today());
 
  }
 }
+/* ══════════════════════════════════════════════════════════════
+ * SEGURANÇA DOS DADOS: cópias automáticas e resgate
+ * Guarda uma cópia por dia de uso (7 últimas), no banco "iris-copias".
+ * Principais: copia() salva a de hoje; resgate() aparece se os dados não abrirem;
+ * confere() limpa um backup antes de ele entrar no app.
+ * ══════════════════════════════════════════════════════════════ */
 // 🕘 Cópias automáticas (IndexedDB 'iris-copias'): a de hoje se renova ao sair do app; ficam os 7 últimos dias de uso. 'ruim' = o que não deu para ler.
 let cdb;const CDB=()=>cdb||(cdb=new Promise((ok,no)=>{const r=indexedDB.open('iris-copias',1);r.onupgradeneeded=()=>r.result.createObjectStore('c',{keyPath:'dia'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
 const cx=async(m,fn)=>{const d=await CDB();return new Promise((ok,no)=>{const t=d.transaction('c',m),r=fn(t.objectStore('c'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
@@ -665,6 +716,10 @@ const confere=o=>{if(o&&typeof o==='object')for(const [k,v] of Object.entries(o)
 // Cópia do que havia antes de restaurar ou voltar um dia (para o Desfazer)
 const guardaAntes=s=>localStorage.setItem('iris-antes',JSON.stringify({em:new Date().toISOString(),s})),ehBackup=t=>/^[A-Za-z0-9+/=]+\.[A-Za-z0-9+/=]+\.[A-Za-z0-9+/=]+$/.test(String(t).replace(/\s/g,''));
 const snapAntes=()=>{try{const a=JSON.parse(localStorage.getItem('iris-antes'));if(a&&a.s&&Date.now()-new Date(a.em)<7*DAY)return a;localStorage.removeItem('iris-antes')}catch(e){}return null};
+/* ══════════════════════════════════════════════════════════════
+ * MENSAGENS DE WHATSAPP E FICHA DO CLIENTE
+ * Principais: open() abre uma janela; msg() monta a mensagem; card() mostra a ficha.
+ * ══════════════════════════════════════════════════════════════ */
 const sh=$('#sheet'),open=(h,k='')=>{sh.className=k;sh.innerHTML='<button class="ic x" data-close aria-label="Fechar">✕</button>'+h;if(!sh.open){sh.showModal();const t=document.getElementById('trava');if(t){t.close();t.showModal()}}sh.scrollTop=0};// nada abre por cima da trava
 const get=id=>S.clients.find(c=>c.id===+id);
 // Toque duplo em Salvar: a janela já fechou e o 2º toque cairia no que está atrás (ex.: o +)
@@ -730,6 +785,10 @@ function card(id){
  $('#ob').oninput=e=>{c.obs=e.target.value;salvaLogo()};
  galeria($('#cfo'),c,()=>true,'Nenhuma foto ainda. Guarde a OS, a receita, a armação… tudo organizadinho aqui.',()=>card(c.id));
 }
+/* ══════════════════════════════════════════════════════════════
+ * NOVA VENDA: formulário, lente e marca da armação
+ * Principal: sale() cria ou corrige uma compra. lerLente() entende o nome escrito da lente.
+ * ══════════════════════════════════════════════════════════════ */
 // 🔎 Lente em botões (v15). Campos NOVOS e opcionais na compra: p.lt = tipo (chave de LT ou texto digitado em "Outra"), p.lm = marca da lente (texto), p.mt = índice (texto, ex.: '1.67'),
 // p.la = [adicionais: chave de LA ou texto digitado em "Outro"]. O nome da lente continua em p.lente (campo antigo, texto livre).
 // Venda antiga não muda: lenteDe() entende o texto de p.lente só na hora de contar, sem gravar. Sem tabela de preços (decisão do Gustavo).
@@ -838,6 +897,12 @@ function sale(id,pid){
    if(ex){ex.compras.push(p);if(!ex.niver&&d.niver)ex.niver=nvFix(d.niver)}else{const n={id:Date.now(),nome:d.nome.trim(),tel:t,niver:nvFix(d.niver),compras:[p],contato:null,obs:'',ok:true};const r=minor(n)&&respDe(l);if(r)n.resp=r;S.clients.push(n)}}
   delete RASC[rk];save();uso('venda_s');Object.keys(CAMPO).forEach(k=>{if(p[k]&&!(k==='marca'&&semMa(p.marca)))uso('f_'+k)});fechaSalvo();render();festa(antes,'Venda registrada 💙')};
 }
+/* ══════════════════════════════════════════════════════════════
+ * PEDIDO, GARANTIA E FOTOS
+ * Etapas: vendido, laboratório, montagem, pronto, entregue.
+ * Fotos ficam no banco "iris-fotos", separadas dos outros dados.
+ * Principais: pedido() abre o pedido; poeEtapa() muda a etapa; fotoAdd() e galeria().
+ * ══════════════════════════════════════════════════════════════ */
 // 📋 Acompanhar o pedido (tudo opcional; campos novos na compra, os antigos não mudam):
 // p.id (criado ao abrir a ficha), p.etapa, p.hist=[{em,t}], p.gar=[{id,em,motivo,fim,hist:[{em,t}]}]
 const ETAPA=[['vendido','Vendido'],['lab','Laboratório'],['montagem','Montagem'],['pronto','Pronto'],['entregue','Entregue']];
@@ -910,6 +975,13 @@ function pedido(cid,pidv){const c=get(cid),p=c&&c.compras.find(x=>x.id===+pidv);
  sh.querySelectorAll('[data-gfim]').forEach(b=>b.onclick=e=>{e.stopPropagation();const g=p.gar.find(x=>x.id===+b.dataset.gfim);g.fim=g.fim?'':iso(today());nota(g.hist,g.fim?'Garantia resolvida':'Garantia reaberta');save();render();re();if(g.fim)toast('Garantia resolvida! Você arrasa 💛')});
  $('#gab').onclick=e=>{e.stopPropagation();const m=$('#gmo').value.trim();if(!m){$('#gmo').focus();toast('Escreva o que aconteceu');return}delete RASC[kg];const g={id:Date.now(),em:iso(today()),motivo:m,fim:'',hist:[]};nota(g.hist,'Garantia aberta: '+m);p.gar.push(g);save();render();re()};
  $('#pdv').onclick=e=>{e.stopPropagation();card(c.id)}}
+/* ══════════════════════════════════════════════════════════════
+ * FOTO DO DOCUMENTO E CHATGPT
+ * Ela fotografa a OS, o Android manda para o ChatGPT com o comando (PROMPT),
+ * e a resposta volta para o Íris preencher a venda. Nada é salvo sem ela conferir.
+ * Principais: osFoto() tira a foto; read() entende a resposta; imp() mostra para conferir.
+ * Mudou um campo do comando? Atualize K/read e aumente CMDV.
+ * ══════════════════════════════════════════════════════════════ */
 // Comando do ChatGPT. Mudou campo ou formato? Atualize aqui e em K/read, e suba CMDV (regra do CLAUDE.md).
 const PROMPT=`Leia a foto ou as fotos deste chat (OS, nota, recibo, pedido, receita, caderneta ou print de uma ótica) e responda SOMENTE com um bloco de código, sem nenhum texto antes ou depois, exatamente neste formato:
 
@@ -1071,6 +1143,11 @@ function imp(pre){
  if(pre){$('#tx').value=pre;$('#rv').onclick()}
  else if(impR){$('#tx').value=impR.t;$('#rv').onclick();$('#pv').insertAdjacentHTML('afterbegin','<div class="aviso"><p>📝 Recuperei a conferência que ficou aberta.</p><button type="button" class="wa done" id="rlimpa">Limpar</button></div>');$('#rlimpa').onclick=e=>{e.stopPropagation();impR=null;imp()}}
 }
+/* ══════════════════════════════════════════════════════════════
+ * META DO MÊS E COMISSÃO
+ * Principais: conta() faz as contas do mês; ganhoDe() calcula o quanto ela ganha;
+ * metaView() desenha a tela Meta.
+ * ══════════════════════════════════════════════════════════════ */
 // Meta do mês. Vendido = compras do mês (+, ficha, importação) + lançamentos manuais. Nada é salvo duas vezes.
 const ESTILO=['Amiga','Formal','Curta'];
 const MOT={niver:'🎂 Aniversário hoje',amanha:'🎈 Aniversário amanhã',entrega:'📦 Óculos prontos',pos:'💙 Pós-venda',ano:'👓 1 ano da compra',sumido:'🕊 Faz tempo que não falam',promo:'📣 Promoção',oi:'👋 Conversa'};
@@ -1192,6 +1269,12 @@ function metaView(){
  $('#xf').onsubmit=e=>{e.preventDefault();const antes=conta().pct;const d=Object.fromEntries(new FormData(e.target)),v=num(d.valor);if(ruim(d.valor)||!v)return toast(RUIM);if(dataRuim(d.data))return toast(DRUIM);setM(d.data.slice(0,7),m=>m.extra.push({data:d.data,valor:v,obs:d.obs.trim(),cat:d.cat||''}));delete RASC.valor;uso('valor_s');metaView();render();festa(antes,'Valor lançado 💰')};
  sh.scrollTop=y;
 }
+/* ══════════════════════════════════════════════════════════════
+ * MEU DESEMPENHO E RELATÓRIO EM PDF
+ * Calcula tudo na hora, sem salvar nada. O PDF é montado aqui, sem internet,
+ * só com totais (sem nome nem telefone de cliente).
+ * Principais: desemp() soma o período; curva() o gráfico; relPdf() o relatório.
+ * ══════════════════════════════════════════════════════════════ */
 // 📈 Meu desempenho: tudo calculado na hora, a partir das compras e dos lançamentos. Nada é salvo.
 // Período em andamento compara com o MESMO TRECHO do anterior (ex.: 1 a 23/dez com 1 a 23/nov), senão o atual sempre pareceria pior.
 const PER={mes:['Mês',1],tri:['Trimestre',3],sem:['Semestre',6],ano:['Ano',12]};let desP='mes',desOff=0;// desOff = quantos períodos para trás (0 = o atual)
@@ -1338,6 +1421,10 @@ function desView(){
    baixa(f);toast('Relatório salvo em Downloads 📄💛')}catch(e){toast('Não consegui montar o PDF agora')}}});
  cv?.liga();$('#dvol').onclick=e=>{e.stopPropagation();sh.scrollTop=0;metaView()};
 }
+/* ══════════════════════════════════════════════════════════════
+ * FAIXAS DE AVISO DO TOPO, TUTORIAL E NOVIDADES
+ * Principais: topo() escolhe a faixa; tour() mostra o tutorial; NOVO lista o que mudou na versão.
+ * ══════════════════════════════════════════════════════════════ */
 // Faixas do topo do Início: fim do mês, relatório, Drive, instalar, backup atrasado e resumo de uso.
 let instEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(view==='home')render();convite.x?.()});
@@ -1402,6 +1489,11 @@ function tour(i=0,lista){
  ${end&&!full?'<p>👆 O guia completo fica sempre no botão <b>?</b> lá em cima.</p>':''}${end?(full?'<p><b>Por onde quer começar?</b></p><button class="big" data-tgo="sale">Nova venda</button><button class="big ghost" data-tgo="book">Trazer da agenda</button><button class="big ghost" data-tgo="osi">📷 Foto do documento</button><button class="big ghost" data-tgo="fim">Explorar sozinha</button>':'<button class="big" data-tgo="fim">Entendi</button>')
  :`<button class="big" data-step="${i+1}">Próximo</button>${i?`<button class="big ghost" data-step="${i-1}">Voltar</button>`:''}<p style="text-align:center;margin:4px 0 0"><button class="lk" data-tgo="fim">Fechar tutorial</button></p>`}</div>`,end?'cen fim':'cen');dedo(end);
 }
+/* ══════════════════════════════════════════════════════════════
+ * NOTIFICAÇÕES DO CELULAR
+ * O app monta o resumo dos próximos 14 dias; o arquivo publicar/sw.js mostra no horário.
+ * Principais: resumo() monta um dia; ligar() pede permissão; testar() manda um de teste.
+ * ══════════════════════════════════════════════════════════════ */
 // Avisos: o app monta o resumo dos próximos 14 dias e guarda no cache; o sw.js mostra no horário.
 const NTIPO={entrega:'📦 Óculos prontos para entregar',niver:'🎂 Aniversários do dia',tarefa:'📌 Meus lembretes',pos:'💙 Pós-venda (7 a 15 dias)',ano:'👓 1 ano da compra',sumido:'🕊 Quem sumiu há mais de 6 meses',rel:'📄 Fim do mês e relatório pronto'};
 const pl=(n,s,p)=>n+' '+(n>1?p:s);
@@ -1443,6 +1535,11 @@ async function testar(){
  const r=resumo()||{t:'Íris 💙',b:'Tudo em dia hoje. Este é só um teste ✨'};
  (await navigator.serviceWorker.ready).showNotification(r.t,{body:r.b,icon:'icon-192.png',badge:'badge-96.png',tag:'iris-teste'});return 'Aviso enviado. Olhe a barra do celular.';
 }
+/* ══════════════════════════════════════════════════════════════
+ * CONTADOR DE USO (só números)
+ * Conta quais botões são usados. Nunca guarda nome, telefone, valor ou texto digitado.
+ * Só sai do celular quando ela manda pelo WhatsApp. Aqui estão também toast() e desfaz().
+ * ══════════════════════════════════════════════════════════════ */
 // 📊 Contador de uso: só números (qual botão, quantas vezes, em quantos dias). NUNCA nome, telefone, valor ou texto digitado.
 // Fica em 'iris-uso', separado do iris-v1 e fora do backup; só sai do celular quando ela toca em enviar no WhatsApp.
 // {desde, em (último envio), adia, c:{chave:{n vezes, d dias, u último dia}}}. Função nova no app = chave nova em USO ou PAR.
@@ -1472,6 +1569,10 @@ function usoManda(){if(!S.gus&&!gusNum())return;window.open(`https://wa.me/${S.g
 const usoHora=()=>days([U.desde,U.em||'',U.adia||''].sort().pop())>=15;
 function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;(sh.open?sh:document.body).append(d);setTimeout(()=>d.remove(),2600)}
 function desfaz(t,f){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.innerHTML=`${esc(t)} · <button type="button" style="color:var(--main);font-weight:800;text-decoration:underline">Desfazer</button>`;d.querySelector('button').onclick=e=>{e.stopPropagation();d.remove();f()};(sh.open?sh:document.body).append(d);setTimeout(()=>d.remove(),6000)}
+/* ══════════════════════════════════════════════════════════════
+ * FESTA AO BATER A META
+ * Fogos e aplausos, gerados na hora (sem arquivo de som).
+ * ══════════════════════════════════════════════════════════════ */
 // Festa da meta: fogos (canvas) + aplausos, estouros e assobios gerados na hora (Web Audio, sem arquivos de som).
 // Super meta = maior faixa acima de 100% em "Minha comissão"; sem faixa, 120%.
 const superMeta=()=>{const f=G().faixas.map(f=>+f.de).filter(d=>d>100);return(f.length?Math.max(...f):120)/100};
@@ -1533,12 +1634,23 @@ function fogos(sup){
    if(q.y>H+20){CF.splice(i,1);continue}y2.save();y2.translate(q.x,q.y);y2.rotate(q.r);y2.scale(1,Math.cos(q.fase*1.7));y2.fillStyle=q.cor;y2.fillRect(-q.w/2,-q.h/2,q.w,q.h);y2.restore()}
   if(t<dur+600||P.length||CF.length)requestAnimationFrame(frame);else c.remove()};
  requestAnimationFrame(frame)}
+/* ══════════════════════════════════════════════════════════════
+ * BOTÃO + E LEMBRETES
+ * quick() abre o menu do +; task() cria um lembrete.
+ * ══════════════════════════════════════════════════════════════ */
 function quick(){open('<h2>O que vamos fazer?</h2><button class="big" data-q="sale">🛍️ Nova venda</button><button class="big ghost" data-q="osi">📷 Foto do documento</button><button class="big ghost" data-q="valor">💰 Lançar valor na meta</button><button class="big ghost" data-q="task">📌 Novo lembrete</button>')}
 function task(){
  open(`<h2>Novo lembrete</h2><form id="tf"><label>O que fazer<input class="field" name="texto" required></label><label>Quando<input class="field" type="date" name="data" value="${iso(today())}" required></label><button class="big">Salvar lembrete</button></form>`);
  rascunho('lembrete',$('#tf'),task);
  $('#tf').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.texto=d.texto.trim();if(!d.texto){toast('Escreva o que fazer');e.target.texto.focus();return}S.tasks.push({id:Date.now(),...d,feito:false});delete RASC.lembrete;save();uso('lemb_s');fechaSalvo();render();toast('Lembrete guardado 📌')};
 }
+/* ══════════════════════════════════════════════════════════════
+ * BACKUP PROTEGIDO E GOOGLE DRIVE
+ * O backup é criptografado no celular (AES, com a senha dela) antes de sair.
+ * O Íris só enxerga no Drive os arquivos que ele mesmo criou.
+ * Principais: pacote() criptografa; driveSobe() envia; driveBaixa() traz;
+ * driveAuto() salva sozinho; fotosDrive() cuida das fotos.
+ * ══════════════════════════════════════════════════════════════ */
 const b64=u=>{let s='';u.forEach(x=>s+=String.fromCharCode(x));return btoa(s)},un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function key(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 // ☁️ Backup automático no Google Drive. Permissão drive.file: o Íris só vê os arquivos que ele mesmo criou.
@@ -1644,6 +1756,11 @@ function seguranca(fim=S.drive?.on||!DRIVE){
  ok.onclick=async ev=>{ev.stopPropagation();const v=$('#sgi').value.trim();if(v.length<8)return e('Use 8 ou mais letras ou números.');const q=pwConf('sgi');if(q)return e(q);S.bkpw=v;save();ok.disabled=true;e('Abrindo o Google…');
   try{await gEntra();await umaVez(()=>driveSobe(false,true));fotosJa();seguranca(true)}catch(x){ok.disabled=false;if(++drvFalhas>1||!navigator.onLine||/ja tem backup|sem internet/.test(x.message))solta();e(/ja tem backup/.test(x.message)?'Você já tem backup no Drive! Toque em "Já uso o Íris: trazer meu backup".':/sem internet/.test(x.message)?'Precisa de internet. Tente de novo.':'Não deu certo. Tente de novo.')}};
 }
+/* ══════════════════════════════════════════════════════════════
+ * TRAVA DO APP (opcional)
+ * Senha ou digital para abrir. A senha não é guardada em texto.
+ * Principais: lock() tranca; bioLiga() ativa a digital; errou() conta tentativas erradas.
+ * ══════════════════════════════════════════════════════════════ */
 // Trava: a senha fica guardada embaralhada (S.pin = 'h:' + código); senha antiga em texto é convertida sozinha
 const hpin=async p=>'h:'+[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('iris-pin:'+p)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const pinOk=async p=>S.pin.startsWith('h:')?await hpin(p)===S.pin:p===S.pin;
@@ -1682,6 +1799,10 @@ function lock(){
  d.onclose=()=>{if(d.isConnected&&!d.open)d.showModal()};
 }
 const ESQ='iris-esq';// hora do pedido "esqueci a senha"; some quando ela entra
+/* ══════════════════════════════════════════════════════════════
+ * TRAZER CONTATOS DA AGENDA
+ * Só entram os contatos que ela marcar. Principal: book().
+ * ══════════════════════════════════════════════════════════════ */
 const phone=v=>{let t=String(v||'').replace(/\D/g,'').replace(/^0+/,'');if(t.length===10||t.length===11)t='55'+t;return /^55\d{10,11}$/.test(t)?t:''};
 const qp=v=>{try{return decodeURIComponent(v.replace(/%/g,'%25').replace(/=([0-9A-F]{2})/gi,'%$1'))}catch(e){return v}};
 const vcf=t=>t.replace(/\r/g,'').replace(/=\n/g,'').replace(/\n[ \t]/g,'').split(/END:VCARD/i).map(b=>{const o={tel:[]};b.split('\n').forEach(l=>{const i=l.indexOf(':');if(i<0)return;const h=l.slice(0,i).toUpperCase(),k=h.split(';')[0].replace(/^.*\./,'');let v=l.slice(i+1).trim();if(h.includes('QUOTED-PRINTABLE'))v=qp(v);
@@ -1697,6 +1818,11 @@ function book(){
  if(pick)$('#pk').onclick=async()=>{try{const l=await navigator.contacts.select(['name','tel'],{multiple:true});show(l.map(c=>({name:c.name?.[0],tel:c.tel||[]})),true)}catch(e){$('#pv').innerHTML='<p>Não consegui abrir a agenda. Use o arquivo.</p>'}};
  $('#vf').onchange=async e=>{const f=e.target.files[0];if(f)show(vcf(await f.text()),false)};
 }
+/* ══════════════════════════════════════════════════════════════
+ * BOTÕES: o que cada toque faz
+ * Um único lugar recebe os toques. O botão diz a ação por um atributo data-...
+ * (ex.: data-sale = nova venda) e aqui se chama a função certa.
+ * ══════════════════════════════════════════════════════════════ */
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.v){view=d.v;if(!b.closest('nav'))confAb='bk';render();scrollTo(0,0)}
@@ -1750,6 +1876,11 @@ document.addEventListener('click',e=>{
  else if(d.mais){const k=d.mais,ab=!maisAb.has(k);ab?maisAb.add(k):maisAb.delete(k);render();$(`[data-mais=${k}]`)?.focus({preventScroll:true});if(!ab)$('#s-'+k)?.scrollIntoView({block:'start'})}
  else if(d.go){const s=$('#s-'+d.go);document.querySelectorAll('.stat').forEach(x=>x.classList.toggle('on',x===b));s&&s.scrollIntoView({behavior:'smooth'})}
 });
+/* ══════════════════════════════════════════════════════════════
+ * ABERTURA, FRASES E BOAS-VINDAS
+ * Animação de abertura com a frase do dia, e o que aparece no primeiro uso.
+ * Principais: abertura(), boasVindas(), novidades().
+ * ══════════════════════════════════════════════════════════════ */
 // Abertura: imagem em tela cheia (da época ou a sem tema, com a frase por cima). Se não carregar, abre o app direto. SURPRESA: não citar em lugar nenhum do app.
 // Frase de cada época, antes da semana do dia
 const ABRE={natal:'Feliz Natal, Tarci!',
@@ -1800,14 +1931,32 @@ const FRASES=[
  'Faz o que dá hoje com calma; amanhã tem mais. 💛'
 ];
 const fraseDia=()=>{const d=today(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/DAY);return FRASES[n%FRASES.length]};
-const GC_SVG=`<svg class="gc-logo" viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="gcg" cx="50%" cy="46%" r="50%"><stop offset="0" stop-color="#ffe48a"/><stop offset=".6" stop-color="#F2C443"/><stop offset="1" stop-color="#d99f18"/></radialGradient><radialGradient id="gcb" cx="38%" cy="30%" r="70%"><stop offset="0" stop-color="#3b82f6"/><stop offset=".6" stop-color="#1d5bb8"/><stop offset="1" stop-color="#0f357a"/></radialGradient></defs><g fill="#f4f7ff" opacity=".95"><circle cx="28" cy="86" r="15"/><circle cx="16" cy="92" r="10"/><circle cx="92" cy="86" r="15"/><circle cx="104" cy="92" r="10"/></g><circle cx="60" cy="62" r="44" fill="url(#gcb)" stroke="#0c1a3a" stroke-width="4.5"/><circle cx="60" cy="62" r="40" fill="none" stroke="#F2C443" stroke-width="2.8"/><path d="M30 48a34 34 0 0 1 12-16" fill="none" stroke="#9ad0ff" stroke-width="4.5" stroke-linecap="round" opacity=".65"/><circle cx="60" cy="62" r="25" fill="url(#gcg)" stroke="#0c1a3a" stroke-width="3.8"/><circle cx="60" cy="63" r="15.5" fill="#0a1529"/><circle cx="54" cy="56" r="5" fill="#fff"/><ellipse cx="38" cy="72" rx="6" ry="3.5" fill="#ff8fa8" opacity=".88"/><ellipse cx="82" cy="72" rx="6" ry="3.5" fill="#ff8fa8" opacity=".88"/><g transform="translate(80 20) rotate(24)" stroke="#0c1a3a" stroke-width="3.2" stroke-linejoin="round"><path d="M0 0c-9-9-19-5-16 4s11 7 16-4z" fill="#F2C443"/><path d="M0 0c9-9 19-5 16 4s-11 7-16-4z" fill="#F2C443"/><circle cx="0" cy="1" r="4.2" fill="#ffe07d"/></g></svg>`;
-function gcSom(){
+const BOOT_SVG=`<svg class="base" viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="btg" cx="50%" cy="46%" r="50%"><stop offset="0" stop-color="#ffe48a"/><stop offset=".6" stop-color="#F2C443"/><stop offset="1" stop-color="#d99f18"/></radialGradient><radialGradient id="btb" cx="38%" cy="30%" r="70%"><stop offset="0" stop-color="#3b82f6"/><stop offset=".6" stop-color="#1d5bb8"/><stop offset="1" stop-color="#0f357a"/></radialGradient></defs><g fill="#f4f7ff" opacity=".95"><circle cx="28" cy="86" r="15"/><circle cx="16" cy="92" r="10"/><circle cx="92" cy="86" r="15"/><circle cx="104" cy="92" r="10"/></g><circle cx="60" cy="62" r="44" fill="url(#btb)" stroke="#0c1a3a" stroke-width="4.5"/><circle cx="60" cy="62" r="40" fill="none" stroke="#F2C443" stroke-width="2.8"/><path d="M30 48a34 34 0 0 1 12-16" fill="none" stroke="#9ad0ff" stroke-width="4.5" stroke-linecap="round" opacity=".65"/><circle cx="60" cy="62" r="25" fill="url(#btg)" stroke="#0c1a3a" stroke-width="3.8"/><circle cx="60" cy="63" r="15.5" fill="#0a1529"/><circle cx="54" cy="56" r="5" fill="#fff"/><ellipse cx="38" cy="72" rx="6" ry="3.5" fill="#ff8fa8" opacity=".88"/><ellipse cx="82" cy="72" rx="6" ry="3.5" fill="#ff8fa8" opacity=".88"/></svg>`;
+// Acessório SVG próprio de cada época na abertura rítmica (Black Friday mantém arte própria)
+const BOOT_HATS={
+ normal:'<svg viewBox="0 0 96 66"><g transform="translate(68 42) rotate(24)" stroke="#0c1a3a" stroke-width="3.5" stroke-linejoin="round"><path d="M0 0c-12-12-25-6-21 5s14 9 21-5z" fill="#F2C443"/><path d="M0 0c12-12 25-6 21 5s-14 9-21-5z" fill="#F2C443"/><circle cx="0" cy="1" r="5.5" fill="#ffe07d"/></g></svg>',
+ natal:'<svg viewBox="0 0 96 66"><path d="M18 52Q26 12 60 10Q80 12 80 34Q69 21 60 23Q67 38 72 52Z" fill="#d62839" stroke="#0c1a3a" stroke-width="3.2" stroke-linejoin="round"/><rect x="13" y="45" width="60" height="14" rx="7" fill="#fff" stroke="#0c1a3a" stroke-width="2.8"/><circle cx="80" cy="36" r="7.5" fill="#fff" stroke="#0c1a3a" stroke-width="2.6"/></svg>',
+ anonovo:'<svg viewBox="0 0 96 66"><g stroke="#0c1a3a" stroke-width="3" stroke-linejoin="round"><path d="M24 54L48 10l24 44z" fill="#2a9d8f"/><path d="M32 39h32M39 26h18" stroke="#F2C443" stroke-width="4" stroke-linecap="round"/><rect x="20" y="50" width="56" height="10" rx="5" fill="#fff"/><circle cx="48" cy="9" r="6" fill="#fff"/></g></svg>',
+ carnaval:'<svg viewBox="0 0 96 66"><g stroke="#0c1a3a" stroke-width="2.8" stroke-linejoin="round"><path d="M48 44C34 36 20 26 18 12c12 4 24 16 30 32z" fill="#9b5de5"/><path d="M48 44C43 28 39 12 48 4c9 8 5 24 0 40z" fill="#F2C443"/><path d="M48 44c14-8 28-18 30-32-12 4-24 16-30 32z" fill="#00bbf9"/><path d="M22 46q14-14 26-2 12-12 26 2-14 14-26 6-12 8-26-6z" fill="#F2C443"/></g><circle cx="48" cy="44" r="6" fill="#ffe07d" stroke="#0c1a3a" stroke-width="2.4"/></svg>',
+ mulher:'<svg viewBox="0 0 96 66"><g stroke="#0c1a3a" stroke-width="2.6"><path d="M24 48c-8-8-4-18 4-14M72 48c8-8 4-18-4-14" fill="#63c27c"/><circle cx="28" cy="40" r="10" fill="#ffb3c6"/><circle cx="48" cy="32" r="11" fill="#ffe07d"/><circle cx="68" cy="40" r="10" fill="#c8a4f5"/><circle cx="28" cy="40" r="3.6" fill="#ffe07d" stroke="none"/><circle cx="48" cy="32" r="4" fill="#ff8fa8" stroke="none"/><circle cx="68" cy="40" r="3.6" fill="#ffe07d" stroke="none"/></g></svg>',
+ pascoa:'<svg viewBox="0 0 96 66"><g stroke="#0c1a3a" stroke-width="3" stroke-linejoin="round"><ellipse cx="34" cy="31" rx="10" ry="22" transform="rotate(-12 34 31)" fill="#fff"/><ellipse cx="34" cy="31" rx="4.5" ry="13" transform="rotate(-12 34 31)" fill="#ffb3c6" stroke="none"/><ellipse cx="62" cy="31" rx="10" ry="22" transform="rotate(12 62 31)" fill="#fff"/><ellipse cx="62" cy="31" rx="4.5" ry="13" transform="rotate(12 62 31)" fill="#ffb3c6" stroke="none"/></g><g transform="translate(48 52)" stroke="#0c1a3a" stroke-width="2.8" stroke-linejoin="round"><path d="M0 0c-10-10-20-5-16 4s11 7 16-4z" fill="#F2C443"/><path d="M0 0c10-10 20-5 16 4s-11 7-16-4z" fill="#F2C443"/><circle cx="0" cy="1" r="4.5" fill="#ffe07d"/></g></svg>',
+ maes:'<svg viewBox="0 0 96 66"><g stroke="#0c1a3a" stroke-width="2.6"><path d="M22 48c-8-8-4-18 4-14M74 48c8-8 4-18-4-14" fill="#63c27c"/><circle cx="28" cy="40" r="10.5" fill="#ff8fa8"/><circle cx="48" cy="31" r="11.5" fill="#ffb3c6"/><circle cx="68" cy="40" r="10.5" fill="#ff8fa8"/><circle cx="48" cy="48" r="5.5" fill="#ffe07d"/></g></svg>',
+ namorados:'<svg viewBox="0 0 96 66"><path d="M48 56S22 39 22 24a13 13 0 0 1 26-4 13 13 0 0 1 26 4c0 15-26 32-26 32z" fill="#ff5d8f" stroke="#0c1a3a" stroke-width="3" stroke-linejoin="round"/><circle cx="37" cy="24" r="4" fill="#fff" opacity=".75"/></svg>',
+ sjoao:'<svg viewBox="0 0 96 66"><g stroke="#0c1a3a" stroke-width="3" stroke-linejoin="round"><path d="M24 46L32 16h32l8 30z" fill="#f2c46d"/><ellipse cx="48" cy="49" rx="38" ry="9" fill="#f6d38b"/><rect x="36" y="25" width="12" height="10" rx="2" fill="#e05a47" stroke-width="2"/><path d="M26 42h44" stroke="#d6453a" stroke-width="4.5"/></g></svg>',
+ pais:'<svg viewBox="0 0 96 66"><g stroke="#0c1a3a" stroke-width="3" stroke-linejoin="round" transform="rotate(-6 48 36)"><path d="M14 48C14 22 38 14 66 20c12 2 18 12 18 20-16 4-38 10-70 8z" fill="#5084b8"/><path d="M38 42c18-4 36-4 50 4-8 8-30 8-50-4z" fill="#3b6a9a"/><path d="M30 28l2.6 6.5 6.5 2.6-6.5 2.6-2.6 6.5-2.6-6.5-6.5-2.6 6.5-2.6z" fill="#ffe07d" stroke-width="1.6"/></g></svg>',
+ cliente:'<svg viewBox="0 0 96 66"><g stroke="#0c1a3a" stroke-width="3" stroke-linejoin="round"><path d="M26 54L48 14l22 40z" fill="#3d8be0"/><path d="M35 38h26M31 46h34" stroke="#ffe07d" stroke-width="4" stroke-linecap="round"/><path d="M48 3l3.2 7.5 7.5 3.2-7.5 3.2-3.2 7.5-3.2-7.5-7.5-3.2 7.5-3.2z" fill="#ffe07d" stroke-width="1.8"/></g></svg>',
+ criancas:'<svg viewBox="0 0 96 66"><g stroke="#0c1a3a" stroke-width="3" stroke-linejoin="round"><path d="M18 50a30 30 0 0 1 30-30v30z" fill="#ff6b6b"/><path d="M48 20a30 30 0 0 1 30 30H48z" fill="#ffe07d"/><path d="M34 50c4-18 10-30 14-30s10 12 14 30z" fill="#4cc9f0"/><path d="M48 50h38c-2 8-18 8-38 4z" fill="#57cc99"/><path d="M48 20v-8" stroke-width="3.5"/><ellipse cx="34" cy="11" rx="12" ry="4.5" fill="#4cc9f0"/><ellipse cx="62" cy="11" rx="12" ry="4.5" fill="#ff6b6b"/></g></svg>',
+ halloween:'<svg viewBox="0 0 96 66"><g stroke="#0c0614" stroke-width="3" stroke-linejoin="round"><path d="M26 50Q38 28 42 8q14-5 22 6-7-2-9 4 9 16 15 32z" fill="#6a35a8"/><path d="M29 45q19 6 38 0l-2.5-9q-16.5 5-33 0z" fill="#ff8c1a"/><ellipse cx="48" cy="51" rx="36" ry="9" fill="#532388"/></g><rect x="43" y="38" width="10" height="8" rx="1.5" fill="none" stroke="#ffe07d" stroke-width="2.6"/></svg>',
+ niver:'<svg viewBox="0 0 96 66"><g stroke="#0c1a3a" stroke-width="3" stroke-linejoin="round"><path d="M26 54L48 12l22 42z" fill="#ff85b3"/><path d="M35 38h26M31 46h34" stroke="#ffe07d" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="10" r="6" fill="#fff"/></g></svg>'
+};
+function bootSom(){
  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();if(ctx.state==='suspended')ctx.resume().catch(()=>{});
-  [[587.33,.12,.16,.09,'triangle'],[783.99,.28,.16,.09,'triangle'],[1046.5,.44,.45,.11,'triangle'],[1318.5,.62,.65,.08,'sine']].forEach(([f,t,d,v,tp])=>{
+  [[392,.66,.16,.11,'triangle'],[493.88,.98,.16,.11,'triangle'],[587.33,1.30,.16,.11,'triangle'],[783.99,1.62,.18,.12,'triangle'],
+   [523.25,2.04,1,.08,'sine'],[659.25,2.06,1,.07,'sine'],[1046.5,2.08,1.15,.085,'sine'],[1567.98,2.14,.95,.035,'triangle']].forEach(([f,t,d,v,tp])=>{
    const o=ctx.createOscillator(),g=ctx.createGain();o.type=tp;o.frequency.setValueAtTime(f,ctx.currentTime+t);
-   g.gain.setValueAtTime(.0001,ctx.currentTime+t);g.gain.exponentialRampToValueAtTime(v,ctx.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+t+d);
-   o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+d+.05)});
-  setTimeout(()=>ctx.close().catch(()=>{}),2200)}catch(e){}
+   g.gain.setValueAtTime(.0001,ctx.currentTime+t);g.gain.exponentialRampToValueAtTime(v,ctx.currentTime+t+.014);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+t+d);
+   o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+d+.04)});
+  setTimeout(()=>ctx.close().catch(()=>{}),3500)}catch(e){}
 }
 function abertura(fim,id=tema(),img=splash()){
  const T=TEMAS[id],A=ABRE[id],d=document.createElement('div'),calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1815,8 +1964,10 @@ function abertura(fim,id=tema(),img=splash()){
  let ok=false;const sai=()=>{if(ok)return;ok=true;d.classList.add('sai');setTimeout(()=>d.remove(),450);fim&&fim()};
  const msg=A?(img!==SPL0&&/chegando/.test(A)?'Feliz '+T[0]+', Tarci!':A):fraseDia();
  d.onclick=sai;document.body.append(d);
- // Black Friday mantém a arte radical própria; os outros dias usam o boot estilo GameCube (com som Web Audio)
- if(id!=='black'){d.className='gc';d.innerHTML=`<div class="gc-ring"></div>${GC_SVG}<div class="gc-word"><b>íris</b><span>${esc(msg)}${T?' '+T[2]:''}</span></div>`;if(!calmo)gcSom();setTimeout(sai,calmo?1500:2600);return}
+ // Black Friday mantém a arte própria; as demais épocas usam a abertura rítmica (Í·R·I·S → medalhão + acessório da época)
+ if(id!=='black'){const ep=BOOT_HATS[id]?id:'normal';d.className='boot';d.dataset.ep=ep;
+  d.innerHTML=`<div class="boot-top"><div class="boot-wave"></div><div class="boot-med"><div class="boot-hat">${BOOT_HATS[ep]}</div>${BOOT_SVG}</div></div><div class="boot-word"><div class="boot-dot"></div><div class="boot-letters" aria-label="ÍRIS"><span class="l1">Í</span><span class="l2">R</span><span class="l3">I</span><span class="l4">S</span></div></div><p class="boot-phrase">${esc(msg)}${T?' '+T[2]:''}</p>`;
+  if(!calmo)bootSom();setTimeout(sai,calmo?1500:3400);return}
  d.className='img';const i=new Image();i.alt='';i.src=img;d.append(i);
  Promise.race([i.decode(),new Promise((_,x)=>setTimeout(x,1800))]).then(()=>{if(ok)return;d.classList.add('ok');setTimeout(sai,calmo?1500:2800)}).catch(sai);// a trava vem no fim, como sempre
 }
@@ -1834,6 +1985,11 @@ function boasVindas(){viuNovidade=true;if(!S.carta&&!inst()&&!sessionStorage.get
  sh.querySelector('.x').hidden=true;// quem fecha a carta é o "Começar"
  $('#cok').onclick=e=>{e.stopPropagation();sh.close();novidades()}}
 function novidades(){viuNovidade=true;setTimeout(cobra,500);if(!S.tour){S.novV=NOVO.v;tour(0,TOUR)}else{const n=NOVP.filter(s=>s[3]>S.tour);if((S.novV||0)<NOVO.v)novTela(n);else if(n.length)tour(0,n);else metaNova()}}
+/* ══════════════════════════════════════════════════════════════
+ * PARTIDA: o que roda quando o app abre
+ * Por ser o último, todas as funções acima já existem.
+ * Principal: comeca(). Também cuida de sair e voltar do app (trava, salvar, copiar).
+ * ══════════════════════════════════════════════════════════════ */
 render();
 if(inst()&&!S.instalado){S.instalado=1;save()}
 const QS=new URLSearchParams(location.search),shared=['title','text','url'].map(k=>QS.get(k)).filter(Boolean).join('\n');
