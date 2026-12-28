@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Só roda o código do próprio app (sha256 dele, posto por testes/selo.mjs) e o login do Google; o resto é bloqueado. -->
 <meta name="referrer" content="strict-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5qJ+EuadrcF9OEcYBtI+LqQU9ba35xG1VE7ByMaQV7w=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-thjendcPCR5N7+T4uhfF1ND1NHdnDZJJlCCQOquLDUs=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Íris da Tarciana</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#173F7C">
@@ -297,6 +297,7 @@ input[type=range]{width:100%;accent-color:var(--gold);margin:8px 0}
 :root[data-tema=black] dialog::backdrop{background:#000b}
 :root[data-tema=black] #dedo b{background:#FFD02E;color:#0a0a0a}
 :root[data-tema=black] #abre{background-color:#050505}
+#msg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#msg .chip{width:100%;padding:9px 8px;border-radius:14px;text-align:center;line-height:1.2}#msg .chip[data-ma="*"],#msg .chip[data-ma="+"]{background:var(--tint);border-style:dashed;color:var(--main);font-weight:700}
 /* 320 px: no fim, para valer sobre as regras de cima */
 @media(max-width:350px){#cfg~.kpi>div:nth-child(-n+2) b{font-size:20px}.chips:has([data-et]) [data-et]{font-size:11.5px}#xf>*{grid-column:1/-1}.cal{gap:2px}}
 </style>
@@ -339,7 +340,7 @@ const semAno=v=>v&&(v.slice(4)==='-02-29'?'1904':'1900')+v.slice(4),anoVazio=v=>
 const nvFix=v=>{v=v||'';const y=+v.slice(0,4);return y&&(y>=today().getFullYear()||y===1900)?semAno(v):v};
 if(!S.nv1){S.clients.forEach(c=>{if(c.niver&&+c.niver.slice(0,4)>=2026)c.niver=semAno(c.niver)});S.nv1=1}// v14: limpa os chutados antes da virada para 2027
 S.trava=S.trava??2;// minutos fora do app até trancar (0 = na hora). S.bio = id da digital (vazio = desligada)
-const APP_V=30,CMDV=6,DRIVE=true,TRAVA=true;// TRAVA=false esconde a trava inteira. Ela é opcional: só tranca se S.trv=1 (ligada em Ajustes); S.pin antigo, de antes da v23, não vale sozinho
+const APP_V=31,CMDV=6,DRIVE=true,TRAVA=true;// TRAVA=false esconde a trava inteira. Ela é opcional: só tranca se S.trv=1 (ligada em Ajustes); S.pin antigo, de antes da v23, não vale sozinho
 const trancaOn=()=>TRAVA&&!!S.pin&&!!S.trv;
 // DRIVE=false esconde o backup automático no Google Drive (ligado desde a v22)
 // APP_V sobe a cada envio; CMDV sobe quando o comando do ChatGPT muda
@@ -1097,9 +1098,23 @@ function metaCard(){
  ${r.pc?`<p>💰 Você já ganhou <b>${mv(r.ganho)}</b>${G().fixo?` · com o fixo, ${mv(r.gA.comFixo)}`:''}</p>`:'<p>💰 Toque para configurar sua comissão.</p>'}${!ok&&r.ritmo?`<p>No seu ritmo, você fecha em <span class="pill" style="background:${cor(r.proj/r.m.valor)}">${mv(r.proj)}</span>${r.proj<r.m.valor?' (abaixo da meta)':''}</p>`:''}</button>`;
 }
 let cfgAberta=null;
+// Virada de mês: uma vez por mês (S.metaOk), se ainda não há meta definida para o mês atual.
+function metaNova(){
+ const k=mesK();if(S.metaOk===k||M(k).valor||sh.open||document.getElementById('trava'))return false;
+ S.metaOk=k;save();
+ const nome=x=>parse(x+'-15').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ const antK=Object.keys(S.metas).filter(x=>x<k&&S.metas[x]?.valor>0).sort().pop();
+ const ant=antK?conta(antK):null,antVal=ant?ant.m.valor:0;
+ const ctx=ant?`<p style="text-align:center">Em <b>${nome(antK).split(' de ')[0]}</b> sua meta foi <b>${mv(antVal)}</b>${ant.vendido?` (você vendeu ${mv(ant.vendido)} · ${pcm(ant.pct)}%)`:''}.</p>`:'<p style="text-align:center">Que tal definir quanto você quer vender neste mês?</p>';
+ open(`<div class="tour"><div class="tic">🎯</div><h2>Mês novo, meta nova!</h2><p class="demo" style="text-align:center">${nome(k)}</p>${ctx}${antVal?`<button class="big" id="mns">Usar a mesma (${mv(antVal)})</button><button class="big ghost" id="mna">Ajustar minha meta</button>`:`<button class="big" id="mna">Definir minha meta</button>`}<button class="big ghost" id="mnx">Agora não</button></div>`,'cen');
+ if($('#mns'))$('#mns').onclick=e=>{e.stopPropagation();setM(k,m=>m.valor=antVal);sh.close();render();toast('Meta de '+nome(k).split(' de ')[0]+' definida 🎯')};
+ $('#mna').onclick=e=>{e.stopPropagation();sh.close();metaView();setTimeout(()=>$('#mv')?.focus(),80)};
+ $('#mnx').onclick=e=>{e.stopPropagation();sh.close()};
+ return true;
+}
 function metaView(){
  const y=sh.open?sh.scrollTop:0,k=mesK(),r=conta(k),h=iso(today()),mx=Math.max(1,...Object.values(r.v)),w0=parse(k+'-01').getDay(),g=G();
- const sMax=Math.max(1000,Math.ceil(Math.max(r.m.valor/Math.max(r.rest,1)*1.6,r.ritmo*2)/500)*500),sIni=Math.min(sMax,Math.round((r.porDia||r.ritmo||sMax/4)/100)*100);
+ const sMax=Math.max(15000,Math.ceil(Math.max(r.m.valor/Math.max(r.rest,1)*1.6,r.ritmo*2,mx*1.2)/500)*500),sIni=Math.min(sMax,Math.round((r.porDia||r.ritmo||2000)/100)*100);
  const hist=[...new Set([...Object.keys(S.metas),...S.clients.flatMap(c=>c.compras.filter(p=>p.valor&&p.data).map(p=>p.data.slice(0,7)))])].filter(x=>x<k).sort().reverse().slice(0,12),nomeMes=x=>parse(x+'-15').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
  const aberta=!priv&&(cfgAberta===null?!r.pc:cfgAberta),vv=n=>n?String(n).replace('.',','):'';
  const linha=(t,o)=>`<p>${t}: <b>${mv(o.tot)}</b>${o.p!==S.comissao||g.faixas.length?` <span class="demo">(${pct(o.p)}${o.bon?' + bônus':''})</span>`:''}</p>`;
@@ -1124,14 +1139,16 @@ function metaView(){
  <h2>🗓 Sua escala</h2><p class="demo" style="text-align:left">Toque nos dias de folga. A cor mostra quanto você vendeu no dia.</p>
  <div class="cal">${['D','S','T','Q','Q','S','S'].map(x=>`<span>${x}</span>`).join('')}${'<span></span>'.repeat(w0)}${r.dias.map(d=>{const f=r.m.folgas.includes(d),val=r.v[d]||0;return `<button type="button" data-fd="${d}" aria-label="Dia ${+d.slice(8)}${f?', folga':''}" class="${f?'folga':''}${d===h?' hoje':''}" style="${val&&!f?`background:color-mix(in srgb,var(--gold) ${Math.round(25+75*val/mx)}%,var(--tint))${val/mx>(document.documentElement.dataset.t==='dark'?.5:.3)?';color:#0b1f4b':''}`:''}">${+d.slice(8)}${val?`<small>${priv?'•':kf(val)}</small>`:''}</button>`}).join('')}</div>
  <p class="demo">${pl(r.trab.length,'dia de trabalho','dias de trabalho')} · ${pl(r.dias.length-r.trab.length,'folga','folgas')}</p>
- <h2>🔮 E se eu vender…</h2>${r.pc&&r.m.valor?'':'<p class="demo" style="text-align:left">Defina a meta e a sua comissão acima para ver quanto você ganharia.</p>'}<input type="range" id="sr" min="0" max="${sMax}" step="100" value="${sIni}" aria-label="Quanto vender por dia"><div id="so"></div>
+ <h2>🔮 E se eu vender…</h2>${r.pc&&r.m.valor?'':'<p class="demo" style="text-align:left">Defina a meta e a sua comissão acima para ver quanto você ganharia.</p>'}<label for="svi">Valor por dia (R$)</label><input class="field" id="svi" inputmode="decimal" value="${sIni}" aria-label="Valor por dia para simular" style="margin-bottom:4px"><input type="range" id="sr" min="0" max="${sMax}" step="100" value="${sIni}" aria-label="Quanto vender por dia"><div id="so"></div>
  <h2>➕ Lançar valor na meta</h2><p class="demo" style="text-align:left">Para venda sem cliente cadastrada. O que você cadastra no + ou traz pela foto já entra sozinho.</p>
  <form id="xf" class="kpi"><input class="field" type="date" name="data" value="${h}" required aria-label="Data"><input class="field" name="valor" inputmode="decimal" placeholder="Valor R$" required aria-label="Valor"><select class="field" name="cat" aria-label="Tipo"><option value="">Comissão geral</option>${g.cats.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select><input class="field" name="obs" placeholder="OS ou anotação" aria-label="Anotação"><button class="big" style="grid-column:1/-1;margin:0">Lançar</button></form>
  ${r.m.extra.map((x,i)=>`<div class="row"><div class="who"><b>${mv(x.valor)}</b><span>${br(x.data)}${x.cat?' · '+esc(catNome(x.cat)):''}${x.obs?' · '+esc(x.obs):''}</span></div><button class="wa done" data-xd="${i}">Apagar</button></div>`).join('')}
  ${hist.length?`<h2>📚 Meses anteriores</h2>${hist.map(x=>{const c=conta(x);return `<div class="row"><div class="who"><b>${nomeMes(x)}</b><span>${mv(c.vendido)}${c.m.valor?` de ${mv(c.m.valor)} (${pcm(c.pct)}%)`:''}${c.pc?' · ganhou '+mv(c.gA.tot):''}</span></div></div>`}).join('')}`:''}`);
- const sim=()=>{const d=+$('#sr').value,t=r.vendido+d*r.rest,p=r.m.valor?t/r.m.valor:0,o=ganhoDe(t,r.m.valor,r.taxa);
+ const sim=d=>{if(d===undefined)d=+$('#sr').value;d=Math.max(0,d||0);const t=r.vendido+d*r.rest,p=r.m.valor?t/r.m.valor:0,o=ganhoDe(t,r.m.valor,r.taxa);
   $('#so').innerHTML=`<p>Vendendo <b>${mv(d)}</b> por dia nos ${pl(r.rest,'dia','dias')} que faltam, você fecha o mês com <span class="pill" style="background:${r.m.valor?cor(p):'var(--main2)'}">${mv(t)}</span>${r.m.valor?` (${pcm(p)}% da meta)`:''}.</p>${r.pc?`<div class="kpi"><div>Comissão (${pct(+o.p.toFixed(2))})<b>${mv(o.com)}</b></div><div>Bônus da meta<b>${mv(o.bon)}</b></div><div style="grid-column:1/-1">💰 Você ganharia${g.fixo?' (com o fixo)':''}<b>${mv(g.fixo?o.comFixo:o.tot)}</b></div></div>`:''}`};
- $('#sr').oninput=sim;sim();
+ $('#sr').oninput=()=>{const v=+$('#sr').value;$('#svi').value=v;sim(v)};
+ $('#svi').oninput=()=>{const v=ruim($('#svi').value)?0:num($('#svi').value);if(v>+$('#sr').max)$('#sr').max=Math.ceil(v/500)*500;$('#sr').value=Math.min(v,+$('#sr').max);sim(v)};
+ sim(sIni);
  const re=()=>{save();metaView();render()};
  $('#cfg').ontoggle=e=>cfgAberta=e.target.open;
  $('#mv').onchange=e=>{if(ruim(e.target.value)){metaView();return toast(RUIM)}setM(k,m=>m.valor=num(e.target.value));metaView();render()};
@@ -1338,7 +1355,7 @@ const TOUR=[
 const NOVP=[
 ['📷','Foto do documento','Pode ser <b>OS, nota, recibo, pedido ou receita</b>. Toque no <b>+</b> → <b>Foto do documento</b>, tire a foto e toque em <b>Mandar para o ChatGPT</b>. Na lista de apps, escolha o <b>ChatGPT</b> e envie.<br><br>O comando já vai junto. Se aparecer só a foto, segure o dedo na caixa de texto e toque em <b>Colar</b>.<br><br>Dá para mandar <b>vários de uma vez</b>, e não precisa mais de um chat só para o Íris.',13],
 ['↩️','Trazer a resposta para o Íris','O ChatGPT respondeu? Tem dois jeitos de trazer:<br><br><b>Jeito 1: Compartilhar</b><br>1. Segure o dedo no texto da resposta e selecione tudo.<br>2. Toque em <b>Compartilhar</b> e escolha o <b>Íris</b>.<br><br><b>Jeito 2: Copiar e colar</b><br>1. Toque em <b>Copiar</b>, embaixo da resposta.<br>2. Volte ao Íris, toque no <b>+</b> → <b>Foto do documento</b> → <b>Já tenho a resposta</b>.<br>3. Toque em <b>📋 Colar resposta</b>.<br><br>Aí é só <b>conferir</b>, completar o que a foto não tinha e tocar em <b>Salvar venda</b>. Se a pessoa já está no Íris, o telefone vem sozinho. 💛<br><br>Veio só um link? Use o jeito 2: compartilhar o link deixa a conversa pública.',13],
-['☁️','Seus clientes guardados no Drive','Se o celular quebrar ou sumir, seus clientes e suas fotos continuam salvos no <b>seu Google Drive</b>.<br><br>1. Toque em <b>Configurar agora</b>.<br>2. Crie uma senha e <b>anote fora do celular</b>. Sem ela, ninguém abre o backup, nem o Gustavo.<br>3. Escolha a sua conta do Google e permita.<br><br>Depois o Íris guarda sozinho. Às vezes ele pede um toque em <b>Salvar</b> no Início.<br><br>Sem pressa: fica também em <b>Ajustes → Backup</b>.',14,'<button class="big" data-seg>Configurar agora</button>'],
+['☁️','Seus clientes guardados no Drive','Se o celular quebrar ou sumir, seus clientes e suas fotos continuam salvos no <b>seu Google Drive</b>.<br><br>1. Toque em <b>Configurar agora</b>.<br>2. Crie uma senha e <b>anote fora do celular</b>. Sem ela, ninguém abre o backup, nem o Gustavo.<br>3. Escolha a sua conta do Google e permita.<br><br>Depois o Íris guarda sozinho. Às vezes ele pede um toque em <b>Salvar</b> no Início.<br><br>Fica em <b>Ajustes → Backup</b>.',14,'<button class="big" data-seg>Configurar agora</button>'],
 ['🔒','Trava com digital','Quer que só você abra o Íris? Ligue a trava e ele passa a pedir a <b>sua digital</b>.<br><br>1. Toque em <b>Quero ligar</b>.<br>2. Crie uma senha de números, para quando a digital não ler.<br>3. Encoste o dedo quando o celular pedir.<br><br>Ir rapidinho ao WhatsApp e voltar não tranca: só depois de 2 minutos fora, e dá para mudar.<br><br>É <b>opcional</b>. Fica em <b>Ajustes → Trava com digital</b>.',15,'<button class="big" data-trv>Quero ligar</button>']];
 let TL=TOUR;
 // Último passo: 👆 apontando para o ? do topo (popover: fica por cima da janela aberta)
@@ -1346,11 +1363,11 @@ function dedo(liga){$('#dedo')?.remove();if(!liga)return;scrollTo(0,0);const r=$
  e.id='dedo';e.setAttribute('aria-hidden','true');e.innerHTML=`<b style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px">?</b><i style="left:${r.left+r.width/2-20}px;top:${r.bottom+6}px">👆</i>`;e.popover='manual';document.body.append(e);e.showPopover()}
 sh.addEventListener('close',()=>sh.open||dedo(false));
 // ✨ Telinha "o que mudou": aparece uma vez por versão (S.novV), antes dos passos novos do tutorial. A cada publicação: trocar v e l.
-const NOVO={v:30,l:[
+const NOVO={v:31,l:[
  ['📷','<b>Foto do documento:</b> a foto fica guardada na ficha, e cada pessoa da família ganha a sua.'],
  ['🏠','<b>Início mais curto:</b> quem chamar vem primeiro, e a meta logo depois.'],
  ['💌','<b>Óculos prontos:</b> escreva a sua mensagem na venda e veja quem já foi avisada e em que dia.'],
- ['☁️','<b>Backup no Google Drive:</b> clientes e fotos guardados fora do celular, com a sua senha.'],
+ ['☁️','<b>Backup no Google Drive:</b> clientes e fotos guardados fora do celular, com a sua senha. Agora é preciso ligar.'],
  ['🔒','<b>Trava com digital:</b> se quiser, só você abre o Íris. Fica em <b>Ajustes</b>.']]};
 let novT=[];
 function novTela(n){novT=n;S.novV=NOVO.v;S.tour=TV;save();
@@ -1586,6 +1603,10 @@ function pwConf(id,ja=S.bkpw){const a=$('#'+id).value.trim(),r=$('#'+id+'2');if(
  return r.value.trim()===a?'':'As duas senhas estão diferentes. Toque em Mostrar a senha para conferir.'}
 // Primeiro uso (e faixa "Proteja"): ligar o backup no Drive. "É só uma vezinha." S.seg = já viu. A trava é opcional e mora só em Ajustes.
 let segDepois=null;
+// Com cliente e sem backup, a tela do Drive não tem "Agora não" e volta se for fechada. Só sai se o Google falhar (2x), sem internet ou em outro Drive: nunca prende ela fora do app.
+let drvDepois=false,drvFalhas=0;
+const obriga=()=>DRIVE&&!S.drive?.on&&S.clients.length>0&&navigator.onLine;
+const cobra=()=>{if(viuNovidade&&!drvDepois&&!preso&&!sh.open&&obriga()&&!document.getElementById('trava'))seguranca()};
 function seguranca(fim=S.drive?.on||!DRIVE){
  if(!S.seg){S.seg=1;save()}
  const T=fim?['🎉','Prontinho!','☁️ Backup no Drive ligado.<br><br>Não precisa fazer de novo. Se quiser mudar, fica em <b>Ajustes → Backup</b>.',`<button class="big" id="sgo">${segDepois?'Continuar':'Começar'}</button>`]
@@ -1593,10 +1614,12 @@ function seguranca(fim=S.drive?.on||!DRIVE){
  open(`<div class="tour"><span class="novo">🛟 É só uma vezinha</span><div class="tic">${T[0]}</div><h2>${T[1]}</h2><p>${T[2]}</p>${T[3]}</div>`,'cen');
  const e=t=>$('#sge').textContent=t,ok=$('#sgo'),sai=()=>{sh.close();render();const f=segDepois;segDepois=null;f&&f()};
  if(fim){ok.onclick=ev=>{ev.stopPropagation();sai()};return}
- $('#sgp').onclick=ev=>{ev.stopPropagation();sai()};
- $('#sgr').onclick=ev=>{ev.stopPropagation();const v=$('#sgi').value.trim();if(!v)return e('Digite a senha do seu backup acima e toque de novo.');segDepois=null;sh.close();view='conf';confAb='bk';render();$('#dpw').value=v;$('#drs').click()};
+ const sgp=$('#sgp'),solta=()=>{sgp.hidden=false;sgp.textContent='Tentar depois'};
+ if(obriga()){sgp.hidden=true;sh.querySelector('.x').hidden=true}
+ sgp.onclick=ev=>{ev.stopPropagation();drvDepois=true;sai()};
+ $('#sgr').onclick=ev=>{ev.stopPropagation();const v=$('#sgi').value.trim();if(!v)return e('Digite a senha do seu backup acima e toque de novo.');segDepois=null;drvDepois=true;sh.close();view='conf';confAb='bk';render();$('#dpw').value=v;$('#drs').click()};
  ok.onclick=async ev=>{ev.stopPropagation();const v=$('#sgi').value.trim();if(v.length<8)return e('Use 8 ou mais letras ou números.');const q=pwConf('sgi');if(q)return e(q);S.bkpw=v;save();ok.disabled=true;e('Abrindo o Google…');
-  try{await gEntra();await umaVez(()=>driveSobe(false,true));fotosJa();seguranca(true)}catch(x){ok.disabled=false;e(/ja tem backup/.test(x.message)?'Você já tem backup no Drive! Toque em "Já uso o Íris: trazer meu backup".':/sem internet/.test(x.message)?'Precisa de internet. Tente de novo ou toque em Agora não.':'Não deu certo. Tente de novo ou toque em Agora não.')}};
+  try{await gEntra();await umaVez(()=>driveSobe(false,true));fotosJa();seguranca(true)}catch(x){ok.disabled=false;if(++drvFalhas>1||!navigator.onLine||/ja tem backup|sem internet/.test(x.message))solta();e(/ja tem backup/.test(x.message)?'Você já tem backup no Drive! Toque em "Já uso o Íris: trazer meu backup".':/sem internet/.test(x.message)?'Precisa de internet. Tente de novo.':'Não deu certo. Tente de novo.')}};
 }
 // Trava: a senha fica guardada embaralhada (S.pin = 'h:' + código); senha antiga em texto é convertida sozinha
 const hpin=async p=>'h:'+[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('iris-pin:'+p)))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -1743,7 +1766,7 @@ function boasVindas(){viuNovidade=true;if(!S.carta&&!inst()&&!sessionStorage.get
  open(`<div class="carta"><h2>Oi Amorzinho! 💙</h2>${CARTA.map(t=>`<p>${t}</p>`).join('')}<p class="ass">Com todo o meu amor,<br><b>Gustavo ✨</b></p></div><button class="big" id="cok" style="margin-top:16px">Começar 💙</button>`,'cen');
  sh.querySelector('.x').hidden=true;// quem fecha a carta é o "Começar"
  $('#cok').onclick=e=>{e.stopPropagation();sh.close();novidades()}}
-function novidades(){viuNovidade=true;if(!S.tour){S.novV=NOVO.v;tour(0,TOUR)}else{const n=NOVP.filter(s=>s[3]>S.tour);if((S.novV||0)<NOVO.v)novTela(n);else n.length&&tour(0,n)}}
+function novidades(){viuNovidade=true;setTimeout(cobra,500);if(!S.tour){S.novV=NOVO.v;tour(0,TOUR)}else{const n=NOVP.filter(s=>s[3]>S.tour);if((S.novV||0)<NOVO.v)novTela(n);else if(n.length)tour(0,n);else metaNova()}}
 render();
 if(inst()&&!S.instalado){S.instalado=1;save()}
 const QS=new URLSearchParams(location.search),shared=['title','text','url'].map(k=>QS.get(k)).filter(Boolean).join('\n');
@@ -1763,7 +1786,7 @@ if(window.caches&&new Date().toTimeString().slice(0,5)>=S.notif.hora)caches.open
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>erro(e,'sw'));
 navigator.storage?.persist?.();
 // Janela fechada pelo voltar do Android também redesenha a tela de baixo (Ajustes não: lá há campos e recados em uso)
-sh.addEventListener('close',()=>{if(!sh.open&&view!=='conf')render()});
+sh.addEventListener('close',()=>{if(!sh.open&&view!=='conf')render();setTimeout(cobra,900)});
 // Sai do app: tranca na hora (S.trava=0) ou só se ficar fora mais que S.trava minutos (ex.: mandar um WhatsApp não tranca)
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){salvaJa();copia();if(DRIVE&&gOk())driveAuto();if(trancaOn()&&!document.getElementById('trava')){if(!S.trava)lock();else if(aberto)localStorage.setItem(SAIU,Date.now())}return}
