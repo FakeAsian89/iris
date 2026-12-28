@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Só roda o código do próprio app (sha256 dele, posto por testes/selo.mjs) e o login do Google; o resto é bloqueado. -->
 <meta name="referrer" content="strict-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R9WOEpSHdxI96FOFKhgVl49J2+bJ5fa4pYPiwU9aQzo=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-he+68S0gMXBys2Zcl+ETrAnwoiRNF4j2xCtG66wVqiI=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Íris da Tarciana</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#173F7C">
@@ -760,8 +760,8 @@ function msg(id,k,pid){
  $('#go').onclick=e=>{const t=$('#tx').value,b=$('#go');if(!t.trim()){e.preventDefault();toast('A mensagem está vazia. Escreva antes de mandar.');return}if(t.includes('[')&&b.dataset.col!==t){b.dataset.col=t;e.preventDefault();toast('Falta trocar o que está entre [ ]. Para mandar assim, toque de novo.');return}foi()};if(marc)$('#goc').onclick=()=>foi(true);
 }
 const telV=t=>/^55\d{10,11}$/.test(t)?`(${t.slice(2,4)}) ${t.slice(4,-4)}-${t.slice(-4)}`:'+'+t;// só na tela; o salvo não muda
-// Situação do óculos, em destaque na ficha. Compra antiga sem previsão nem etapa: nada.
-const situa=p=>{const e=p.entrega?dia(p.entrega):'';return p.entregue&&(p.entrega||p.etapa)||p.etapa==='entregue'?'✅ Entregue':pronta(p)?'📦 Pronto para retirar'+(e?' · previsto '+e:''):p.etapa?'📋 '+etNome(p.etapa)+(e?(atrasado(p)?' · previsão venceu em ':' · entrega ')+e:''):e?'🗓️ Entrega '+e:''};
+// Situação do óculos, em destaque na ficha. Compra sem previsão (não entregue e não só receita) avisa de forma leve.
+const situa=p=>{const e=p.entrega?dia(p.entrega):'';return p.entregue&&(p.entrega||p.etapa)||p.etapa==='entregue'?'✅ Entregue':pronta(p)?'📦 Pronto para retirar'+(e?' · previsto '+e:''):p.etapa?'📋 '+etNome(p.etapa)+(e?(atrasado(p)?' · previsão venceu em ':' · entrega ')+e:' · sem previsão'):e?'🗓️ Entrega '+e:semPrev(p)?'🗓️ Sem previsão de entrega':''};
 function card(id){
  const c=get(id);if(fAb.id!==id)fAb={id};ids(c);limpaUrls();
  open(`<h2>${esc(c.nome)}</h2><p>📱 ${esc(telV(c.tel))}<br>🎂 ${c.niver?br(c.niver).slice(0,5):'não informado'}${age(c)!==null?` · ${age(c)} anos`:''}</p>${noTel(c.tel,c).length?`<p>👪 Mesmo WhatsApp: ${noTel(c.tel,c).map(x=>`<button type="button" class="lk" data-open="${x.id}">${esc(x.nome)}</button>`).join(' ')}</p>`:''}
@@ -866,7 +866,10 @@ function sale(id,pid){
  const rk='venda:'+(id||'')+':'+(pid||''),SV=ed?'Salvar correção':'Salvar venda';
  open(`<h2>${ed?'Corrigir venda de '+esc(first(c)):c?'Nova venda para '+esc(first(c)):'Nova venda'}</h2>${ed?'':`<button type="button" class="big ghost" data-osi>📷 Preencher com foto do documento</button>`}<form id="f">
  ${c?'':`<label>Nome<input class="field" name="nome" required autocomplete="off" autocapitalize="words"></label><label>WhatsApp com DDD<input class="field" name="tel" type="tel" inputmode="tel" required placeholder="85 9 9999-9999"></label>`}
- <label>Valor da compra (R$)<input class="field" name="valor" inputmode="decimal"></label><label>Número da OS (se tiver)<input class="field" name="os" inputmode="numeric"></label><label>Data da venda<input class="field" name="data" type="date" value="${iso(today())}" required></label><label>Previsão de entrega (opcional)<input class="field" name="entrega" type="date"></label>
+ <label>Valor da compra (R$)<input class="field" name="valor" inputmode="decimal"></label><label>Número da OS (se tiver)<input class="field" name="os" inputmode="numeric"></label><label>Data da venda<input class="field" name="data" type="date" value="${iso(today())}" required></label>
+ <label id="lbl-ent">Previsão de entrega (opcional)<input class="field" name="entrega" type="date"></label>
+ <!-- Óculos de sol, entrega na hora ou venda antiga: marca aqui para não pedir previsão nem cair em Óculos prontos -->
+ <label><input type="checkbox" name="jaEnt" id="jaEnt"${ed&&(ed.entregue||ed.etapa==='entregue')?' checked':''}> ✅ Já entregue (entrega na hora ou venda antiga)</label>
  <details class="cf" ${ed&&ed.marca&&nk(ed.marca)!=='oculos'?'open':''}><summary>👓 Marca da armação <span class="demo">opcional</span></summary><label>Marca<input class="field" name="marca" id="marca" placeholder="Digite para buscar" autocomplete="off" style="margin-bottom:4px"></label><div class="chips" id="msg"></div></details>
  <details class="cf" ${ed&&(ed.lente||ed.lt||ed.lm||ed.mt||ed.la)?'open':''}><summary>🔎 Lente <span class="demo">opcional</span></summary>${lenteBts(ed||{})}</details>
  <details class="cf" ${ed?.msgPronto?'open':''}><summary>💌 Mensagem para quando ficar pronto <span class="demo">opcional</span></summary><textarea class="field" name="msgPronto" rows="4" aria-label="Mensagem para quando ficar pronto" placeholder="${MSGPH}"></textarea><p class="demo" style="text-align:left">Quando você marcar <b>Pronto</b>, o Íris abre esta mensagem para mandar no WhatsApp.</p></details>
@@ -874,7 +877,11 @@ function sale(id,pid){
  <button class="big">${SV}</button>${ed?'<button type="button" class="big ghost" id="cpd" style="color:var(--del)">🗑️ Apagar esta venda</button>':''}<p id="err" role="alert"></p></form>`);
  if(ed){const f=$('#f');['marca','modelo','os','lente','entrega','grau','data','msgPronto'].forEach(k=>{if(f[k])f[k].value=ed[k]||''});if(nk(ed.marca||'')==='oculos')f.marca.value='';const emR=v=>(+v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});f.valor.value=ed.valor?emR(ed.valor):'';Object.entries(ed.itens||{}).forEach(([k,v])=>{if(f['it_'+k])f['it_'+k].value=emR(v)});
   $('#cpd').onclick=e=>{if(!toque2($('#cpd'),e))return;const ei=c.compras.findIndex(p=>p.id===ed.id);if(ei<0){sumiu();return}uso('apcomp');c.compras.splice(ei,1);delete RASC[rk];if(ed.id)fotoLim(c.id,ed.id);save();sh.close();render();desfaz('Venda apagada',()=>{c.compras.splice(ei,0,ed);save();render();card(c.id)});setTimeout(limpaFotos,6500)}}
- lenteLiga($('#f'));marcaLiga($('#f'));rascunho(rk,$('#f'),()=>sale(id,pid));
+ lenteLiga($('#f'));marcaLiga($('#f'));
+ // Quando marca "Já entregue", esconde a previsão de entrega para não confundir; desmarcando, volta a aparecer.
+ const chkEnt=$('#jaEnt'),lblEnt=$('#lbl-ent'),syncEnt=()=>{lblEnt.hidden=chkEnt.checked;if(chkEnt.checked)$('#f').entrega.value=''};
+ chkEnt.onchange=syncEnt;syncEnt();
+ rascunho(rk,$('#f'),()=>sale(id,pid));syncEnt();
  // mudou o nome ou o número depois do aviso: o botão volta ao texto normal, e o aviso é refeito se precisar
  $('#f').addEventListener('input',e=>{const f=$('#f');if(f&&(f.dataset.dono||$('#err').querySelector('[data-fam]'))&&['nome','tel'].includes(e.target.name)){delete f.dataset.dono;delete f.dataset.fam;f.querySelector('button.big').textContent=SV;$('#err').textContent=''}});
  $('#f').addEventListener('input',e=>{const f=$('#f');if(f?.dataset.ent&&e.target.name==='entrega'){delete f.dataset.ent;f.querySelector('button.big').textContent=SV;$('#err').textContent=''}});
@@ -882,7 +889,11 @@ function sale(id,pid){
   const mau=['valor',...Object.keys(d).filter(x=>x.startsWith('it_'))].find(x=>ruim(d[x]));if(mau){const x=e.target[mau];for(let q=x.closest('details');q;q=q.parentElement.closest('details'))q.open=true;avisa('#err',RUIM,x);return}
   if(!c&&!d.nome.trim()){avisa('#err','Escreva o nome.',e.target.nome);return}
   if(d.data!==ed?.data&&dataRuim(d.data)){avisa('#err',DRUIM,e.target.data);return}
- const p={data:d.data,marca:ed&&d.marca.trim()===ed.marca?ed.marca:maDe(d.marca)||'Óculos',modelo:d.modelo.trim(),os:d.os.trim(),lente:d.lente.trim(),valor:num(d.valor),grau:d.grau.trim(),entrega:d.entrega||''};
+ const jaEnt=!!e.target.jaEnt?.checked;
+ const p={data:d.data,marca:ed&&d.marca.trim()===ed.marca?ed.marca:maDe(d.marca)||'Óculos',modelo:d.modelo.trim(),os:d.os.trim(),lente:d.lente.trim(),valor:num(d.valor),grau:d.grau.trim(),entrega:jaEnt?'':(d.entrega||'')};
+ // Se já foi entregue (ex.: óculos de sol ou venda antiga), salva direto como entregue para não ir a Óculos prontos.
+ if(jaEnt){p.entregue=true;p.etapa='entregue';p.entEm=ed?.entEm||p.data||iso(today())}
+ else if(ed&&(ed.entregue||ed.etapa==='entregue')){p.entregue=false;p.etapa='vendido';delete ed.entEm}
   const it={};Object.keys(d).filter(x=>x.startsWith('it_')).forEach(x=>{const v=num(d[x]);if(v)it[x.slice(3)]=v});const soma=Object.values(it).reduce((a,b)=>a+b,0);if(soma){p.itens=it;if(p.valor<soma)p.valor=soma}
   lenteLe(e.target,p);if(d.msgPronto.trim())p.msgPronto=d.msgPronto.trim();
   const du=osDup(p.os);if(du&&du.p!==ed&&e.target.dataset.dup!==osN(p.os)){e.target.dataset.dup=osN(p.os);e.target.querySelector('button.big').textContent='Salvar mesmo assim';avisa('#err',`⚠️ A OS ${esc(p.os)} já está cadastrada para <b>${esc(du.c.nome)}</b> (${br(du.p.data)}${du.p.valor?' · '+money(du.p.valor):''}). Se for outra venda ou outro óculos da mesma nota, toque em <b>Salvar mesmo assim</b>.`,null,true);return}
@@ -917,9 +928,14 @@ const nota=(l,t)=>l.push({em:new Date().toISOString(),t});
 const histHtml=(l,k)=>l.length?[...l].map((h,i)=>[h,i]).reverse().map(([h,i])=>`<p class="hst"><b>${quando(h.em)}</b> ${esc(h.t)}<button type="button" class="ic hx" data-hd="${k}:${i}" aria-label="Apagar anotação">✕</button></p>`).join(''):'<p class="demo">Nada anotado ainda.</p>';
 // Em andamento no Início: pedido no laboratório/montagem ou garantia aberta. Mostra há quantos dias sem novidade.
 const parado=s=>{const n=Math.max(0,days(s.length>10?iso(new Date(s)):s));return n?'sem novidade há '+pl(n,'dia','dias'):'atualizado hoje'};
+// Compra ainda não entregue, sem previsão e sem estar pronta (não inclui só receita).
+// Usada para deixar uma pendência leve caso ela esqueça de pôr a data de entrega.
+const semPrev=p=>!p.entregue&&p.etapa!=='entregue'&&p.etapa!=='pronto'&&!p.entrega&&nk(p.marca||'')!=='receita';
 const andamento=c=>{const a=c.compras.find(atrasado);if(a)return `⚠️ ${a.entrega===iso(today())?'Previsto para hoje':'Previsão venceu em '+br(a.entrega)}: confira se já chegou · ${etNome(a.etapa)} · ${a.os?'OS '+osC(a.os):a.marca}`;
  for(const p of c.compras){const g=garAb(p)[0];if(g)return `🛡️ Garantia aberta · ${p.marca} · ${parado(g.hist.at(-1)?.em||g.em)}`;
- if(['lab','montagem'].includes(p.etapa))return `${etNome(p.etapa)} · ${p.os?'OS '+osC(p.os):p.marca} · ${parado(p.hist?.at(-1)?.em||p.data)}`}return ''};
+ if(['lab','montagem'].includes(p.etapa))return `${etNome(p.etapa)} · ${p.os?'OS '+osC(p.os):p.marca} · ${parado(p.hist?.at(-1)?.em||p.data)}`;
+ // Compra recente (últimos 30 dias) sem previsão: fica em aberto para ela definir a data ou marcar "Já entregue".
+ if(semPrev(p)&&days(p.data)<=30)return `🗓️ Sem previsão de entrega · ${p.os?'OS '+osC(p.os):p.marca} · coloque a data ou marque entregue`}return ''};
 // 📷 Fotos: IndexedDB "iris-fotos", fora do iris-v1 e do backup em texto; vão cifradas para o Drive (fotosDrive), se ele estiver ligado.
 // {id, cli, ped (id da compra ou 0), gar (id da garantia ou 0), em, leg, blob, v (quando a legenda mudou; falta = 0)}. Organizadas por cliente.
 let fdb,furls=[];
@@ -1038,18 +1054,20 @@ const ODB=()=>odb||(odb=new Promise((ok,no)=>{const r=indexedDB.open('iris-os',1
 const ox=async(m,fn)=>{const d=await ODB();return new Promise((ok,no)=>{const t=d.transaction('o',m),r=fn(t.objectStore('o'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
 const osEspera=l=>ox('readwrite',s=>l.length?s.put({em:Date.now(),fotos:l},'os'):s.delete('os')).catch(e=>erro(e,'foto da OS'));
 const osLe=async()=>{try{const x=await ox('readonly',s=>s.get('os'));if(!x)return [];if(Date.now()-x.em<DAY)return Object.assign(x.fotos,{em:x.em});osEspera([])}catch(e){erro(e,'foto da OS')}return []};
-function osFoto(){osF=[];open(`<h2>Foto do documento</h2><p>Serve <b>OS, nota, recibo, pedido ou receita</b>. Tire a foto e o Íris manda para o ChatGPT ler. Pode mandar vários de uma vez.</p><p class="demo" style="text-align:left;margin-top:8px">Vendeu só a armação ou um óculos com lente cosmética? Não precisa de OS. O que a foto não tiver, você completa depois.</p>
+function osFoto(){osF=[];open(`<h2>Foto do documento</h2><p>Serve <b>OS, nota, recibo, pedido ou receita</b>. Tire a foto e o Íris manda para o <b>ChatGPT ou Gemini</b> ler. Pode mandar vários de uma vez.</p><p class="demo" style="text-align:left;margin-top:8px">💡 Se o limite grátis do ChatGPT acabar, escolha o <b>Gemini</b> na lista de apps do celular — funciona igual!<br>Vendeu só a armação ou um óculos com lente cosmética? Não precisa de OS. O que a foto não tiver, você completa depois.</p>
  <div class="fotos" id="osp"></div>
  <button type="button" class="big" data-osf="cam">📷 Tirar foto</button><button type="button" class="big ghost" data-osf="gal">🖼️ Escolher da galeria</button>
- <button type="button" class="big" data-osf="vai" hidden>✨ Mandar para o ChatGPT</button><p id="ose" role="status" class="demo" style="text-align:left"></p>
- <details><summary>Não deu certo? Outro jeito</summary><p>Abre um <b>chat temporário</b> no ChatGPT, que não fica no histórico, já com o comando. Lá, anexe a foto e envie.</p><button type="button" class="big ghost" data-osf="tmp">Abrir chat temporário</button></details>
+ <button type="button" class="big" data-osf="vai" hidden>✨ Mandar para a IA (ChatGPT/Gemini)</button><p id="ose" role="status" class="demo" style="text-align:left"></p>
+ <details><summary>Não deu certo? Outro jeito</summary><p>Abre o <b>ChatGPT</b> (chat temporário, sem histórico) ou o <b>Gemini</b>. O comando já vai copiado: lá, cole o texto, anexe a foto e envie.</p><button type="button" class="big ghost" data-osf="tmp">Abrir ChatGPT temporário</button><button type="button" class="big ghost" data-osf="gem">Abrir o Gemini</button></details>
  ${impR?'<button type="button" class="big ghost" data-colar>↩️ Continuar a conferência que ficou aberta</button>':''}
  <p style="text-align:center"><button type="button" class="lk" data-colar>Já tenho a resposta: colar</button></p>`)}
 const osCopia=async()=>{try{await navigator.clipboard.writeText(PROMPT);return true}catch(e){return false}};
 function osPinta(){limpaUrls();$('#osp').innerHTML=osF.map((f,i)=>{const u=URL.createObjectURL(f);furls.push(u);return `<button type="button" class="ft" data-osx="${i}" aria-label="Tirar a foto ${i+1} da lista"><img src="${u}" alt="Foto ${i+1}"><span>✕ tirar</span></button>`}).join('');
- const v=sh.querySelector('[data-osf=vai]');v.hidden=!osF.length;v.textContent=`✨ Mandar ${osF.length>1?osF.length+' fotos':'a foto'} para o ChatGPT`;sh.querySelector('[data-osf=cam]').classList.toggle('ghost',!!osF.length)}
+ const v=sh.querySelector('[data-osf=vai]');v.hidden=!osF.length;v.textContent=`✨ Mandar ${osF.length>1?osF.length+' fotos':'a foto'} para a IA`;sh.querySelector('[data-osf=cam]').classList.toggle('ghost',!!osF.length)}
 async function osFaz(k){
  if(k==='tmp'){if(!osF.length)await osEspera([]);await osCopia();window.open('https://chatgpt.com/?temporary-chat=true&q='+encodeURIComponent(PROMPT),'_blank','noopener');return}
+ // Abre o Gemini direto no navegador com o comando já copiado para a área de transferência
+ if(k==='gem'){if(!osF.length)await osEspera([]);await osCopia();window.open('https://gemini.google.com/app','_blank','noopener');toast('Comando copiado! Cole no Gemini e anexe a foto.');return}
  if(k==='vai'){const files=osF,ok=await osCopia();
   const d=[{files,text:PROMPT},{files}].find(x=>navigator.canShare?.(x));
   if(!d){$('#ose').textContent='Este aparelho não manda foto direto. Use o "Outro jeito" aqui embaixo.';sh.querySelector('details').open=true;return}
