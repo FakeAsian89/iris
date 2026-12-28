@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Só roda o código do próprio app (sha256 dele, posto por testes/selo.mjs) e o login do Google; o resto é bloqueado. -->
 <meta name="referrer" content="strict-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-he+68S0gMXBys2Zcl+ETrAnwoiRNF4j2xCtG66wVqiI=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9NVZMbJQmDLQVD2JAkjoOWi8c3t8MFv24hIyk7a46Fc=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Íris da Tarciana</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#173F7C">
@@ -460,7 +460,9 @@ function groups(){
 }
 function row(c,sub,kind){
  const done=falei(c,kind);
- return `<div class="row${kind&&done?' feito':''}"><span class="av">${esc(c.nome.replace('Dona ','')[0])}</span><button class="who" data-open="${c.id}"><b>${esc(c.nome)}</b><span>${esc(sub)}${c.nota?' · '+NOTA[c.nota]:''}</span></button>${kind?`<button class="wa${done?' done':''}" data-msg="${c.id}" data-k="${kind}">${done?'✓ Falei':'WhatsApp'}</button>`:''}</div>`;
+ // Cliente balcão sem WhatsApp: não mostra botão morto, mantém abrir a ficha ao tocar no nome
+ const acao=kind?(c.tel?`<button class="wa${done?' done':''}" data-msg="${c.id}" data-k="${kind}">${done?'✓ Falei':'WhatsApp'}</button>`:'<span class="demo" style="white-space:nowrap">Sem zap</span>'):'';
+ return `<div class="row${kind&&done?' feito':''}"><span class="av">${esc(c.nome.replace('Dona ','')[0])}</span><button class="who" data-open="${c.id}"><b>${esc(c.nome)}</b><span>${esc(sub)}${c.nota?' · '+NOTA[c.nota]:''}</span></button>${acao}</div>`;
 }
 let view='home',q='';
 const SECT=[['entrega','📦 Óculos prontos'],['andamento','🔧 Pedidos em andamento'],['niver','🎂 Aniversário hoje'],['amanha','🎈 Aniversário amanhã'],['ano','👓 Hora de reencontrar'],['pos','💙 Pós-venda'],['sumido','🕊 Faz tempo que não falam'],['completar','📝 Completar cadastro']];
@@ -759,14 +761,14 @@ function msg(id,k,pid){
  // Promoção com [descreva...] ainda por preencher: o 1º toque avisa
  $('#go').onclick=e=>{const t=$('#tx').value,b=$('#go');if(!t.trim()){e.preventDefault();toast('A mensagem está vazia. Escreva antes de mandar.');return}if(t.includes('[')&&b.dataset.col!==t){b.dataset.col=t;e.preventDefault();toast('Falta trocar o que está entre [ ]. Para mandar assim, toque de novo.');return}foi()};if(marc)$('#goc').onclick=()=>foi(true);
 }
-const telV=t=>/^55\d{10,11}$/.test(t)?`(${t.slice(2,4)}) ${t.slice(4,-4)}-${t.slice(-4)}`:'+'+t;// só na tela; o salvo não muda
+const telV=t=>!t?'não informado':/^55\d{10,11}$/.test(t)?`(${t.slice(2,4)}) ${t.slice(4,-4)}-${t.slice(-4)}`:'+'+t;// só na tela; o salvo não muda
 // Situação do óculos, em destaque na ficha. Compra sem previsão (não entregue e não só receita) avisa de forma leve.
 const situa=p=>{const e=p.entrega?dia(p.entrega):'';return p.entregue&&(p.entrega||p.etapa)||p.etapa==='entregue'?'✅ Entregue':pronta(p)?'📦 Pronto para retirar'+(e?' · previsto '+e:''):p.etapa?'📋 '+etNome(p.etapa)+(e?(atrasado(p)?' · previsão venceu em ':' · entrega ')+e:' · sem previsão'):e?'🗓️ Entrega '+e:semPrev(p)?'🗓️ Sem previsão de entrega':''};
 function card(id){
  const c=get(id);if(fAb.id!==id)fAb={id};ids(c);limpaUrls();
  open(`<h2>${esc(c.nome)}</h2><p>📱 ${esc(telV(c.tel))}<br>🎂 ${c.niver?br(c.niver).slice(0,5):'não informado'}${age(c)!==null?` · ${age(c)} anos`:''}</p>${noTel(c.tel,c).length?`<p>👪 Mesmo WhatsApp: ${noTel(c.tel,c).map(x=>`<button type="button" class="lk" data-open="${x.id}">${esc(x.nome)}</button>`).join(' ')}</p>`:''}
  ${(()=>{const v=c.compras.map(p=>p.valor).filter(Boolean),t=v.reduce((a,b)=>a+b,0);return v.length?`<p>💰 <span style="white-space:nowrap">Total <b>${mv(t)}</b></span>${v.length>1?` <span style="white-space:nowrap">· média <b>${mv(t/v.length)}</b></span>`:''}</p>`:''})()}
- <button class="big" data-msg="${c.id}" data-k="${c.compras.some(pronta)?'entrega">Avisar que está pronto':'oi">WhatsApp'}</button><div class="kpi" style="margin:6px 0 8px"><button type="button" class="big ghost" style="margin:0" data-sale="${c.id}">🛍️ Nova venda</button><button type="button" class="big ghost" style="margin:0" data-msg="${c.id}" data-k="promo">📣 Promoção</button></div>
+ ${c.tel?`<button class="big" data-msg="${c.id}" data-k="${c.compras.some(pronta)?'entrega">Avisar que está pronto':'oi">WhatsApp'}</button>`:'<p class="demo" style="text-align:left;margin:6px 0">Sem WhatsApp cadastrado (cliente balcão).</p>'}<div class="kpi" style="margin:6px 0 8px"><button type="button" class="big ghost" style="margin:0${c.tel?'':';grid-column:1/-1'}" data-sale="${c.id}">🛍️ Nova venda</button>${c.tel?`<button type="button" class="big ghost" style="margin:0" data-msg="${c.id}" data-k="promo">📣 Promoção</button>`:''}</div>
  <h2>Compras</h2>${[...c.compras].sort((a,b)=>b.data.localeCompare(a.data)).map(p=>`<div class="row"><span class="av">👓</span><div class="who"><b>${esc(p.marca)}</b>${situa(p)?`<strong style="display:block;color:var(--ink);font-size:14px">${situa(p)}</strong>`:''}${[[br(p.data),p.os&&'OS '+p.os,p.valor&&mv(p.valor)],[p.modelo,p.lente,lenteTxt(p),p.itens&&itxt(p)]].map(l=>l.filter(Boolean).map(esc).join(' · ')).filter(Boolean).map(t=>`<span style="display:block">${t}</span>`).join('')}${garAb(p).length?'<span class="pill" style="display:inline-block;background:#8f6200;color:#fff;margin-top:4px">🛡️ Com garantia aberta</span>':''}${p.grau?`<details><summary>Mostrar grau</summary><span style="white-space:pre-wrap">${esc(p.grau)}</span></details>`:''}</div><div style="display:flex;flex-wrap:wrap;gap:8px;width:100%"><button type="button" class="chip" style="flex:1 1 auto" data-ped="${c.id}:${p.id}">📋 Pedido, garantia e fotos</button><button type="button" class="chip" style="flex:1 1 auto" data-edc="${c.id}:${p.id}">✏️ Corrigir</button>${(p.entrega||p.etapa==='pronto')&&!p.entregue?`<button type="button" class="big" style="flex:1 1 100%;margin:0" data-ent="${c.id}:${p.id}">Marcar como entregue</button>`:''}</div></div>`).join('')}
  <h2>📷 Fotos</h2><div class="fotos" id="cfo"></div><button class="big ghost" data-fadd="${c.id}">📷 Adicionar foto</button>
  <label for="ob">Anotações</label><textarea class="field" id="ob" rows="3">${esc(c.obs)}</textarea>
@@ -776,7 +778,7 @@ function card(id){
  <label>Aniversário${anoVazio(c.niver)?' <span class="demo">(ano não informado)</span>':''}<input class="field" type="date" id="nv" value="${esc(c.niver||'')}"></label></details>
  <details class="cf" id="fmo"><summary>✏️ Corrigir nome ou telefone</summary><label>Nome<input class="field" id="en" autocapitalize="words" value="${esc(c.nome)}"></label><label>WhatsApp com DDD<input class="field" id="et" type="tel" inputmode="tel" value="${esc(c.tel.replace(/^55(?=\d{10,11}$)/,''))}"></label><button class="big" id="esv">Salvar correção</button><p id="eer" role="alert"></p></details><button class="big ghost" id="cdl" style="color:var(--del)">🗑️ Apagar cadastro</button>`);
  $('#fsb').ontoggle=e=>fAb.sb=e.target.open;
- $('#esv').onclick=()=>{const n=$('#en').value.trim(),t=phone($('#et').value);if(!n)return avisa('#eer','Escreva o nome.',$('#en'));if(!t)return avisa('#eer','Confira o telefone: com DDD, só números.',$('#et'));const o=noTel(t,c),b=$('#esv');if(o.length&&t!==c.tel&&b.dataset.fam!==t){b.dataset.fam=t;return avisa('#eer','Esse WhatsApp já é de '+nomes(o)+'. Se for da mesma família, toque de novo em Salvar correção.')}c.nome=n;c.tel=t;save();render();card(c.id);toast('Corrigido 💛')};
+ $('#esv').onclick=()=>{const n=$('#en').value.trim(),telCru=$('#et').value.trim(),t=telCru?phone(telCru):'';if(!n)return avisa('#eer','Escreva o nome.',$('#en'));if(telCru&&!t)return avisa('#eer','Confira o telefone: com DDD, só números (ou deixe vazio).',$('#et'));const o=t?noTel(t,c):[],b=$('#esv');if(o.length&&t!==c.tel&&b.dataset.fam!==t){b.dataset.fam=t;return avisa('#eer','Esse WhatsApp já é de '+nomes(o)+'. Se for da mesma família, toque de novo em Salvar correção.')}c.nome=n;c.tel=t;save();render();card(c.id);toast('Corrigido 💛')};
  $('#cdl').onclick=e=>{if(!toque2($('#cdl'),e))return;const i=S.clients.findIndex(x=>x.id===c.id);if(i<0){sumiu();return}uso('apcli');S.clients.splice(i,1);fotoLim(c.id);save();sh.close();render();desfaz('Cadastro de '+first(c)+' apagado',()=>{S.clients.splice(i,0,c);save();render();card(c.id)});setTimeout(limpaFotos,6500)};
  $('#nv').onchange=e=>{const v=e.target.value;c.niver=nvFix(v);save();card(c.id);if(v)toast(+v.slice(0,4)>=today().getFullYear()?'Guardei só o dia e o mês: o ano parecia errado':'Aniversário guardado 🎂')};
  $('#nt').onchange=e=>{c.nota=e.target.value;save();render();toast('Avaliação guardada 💛')};
@@ -865,7 +867,7 @@ function sale(id,pid){
  const c=id?get(id):null,ed=c&&pid?compraDe(id,pid):null;if(id&&!c||pid&&!ed){sumiu();return}
  const rk='venda:'+(id||'')+':'+(pid||''),SV=ed?'Salvar correção':'Salvar venda';
  open(`<h2>${ed?'Corrigir venda de '+esc(first(c)):c?'Nova venda para '+esc(first(c)):'Nova venda'}</h2>${ed?'':`<button type="button" class="big ghost" data-osi>📷 Preencher com foto do documento</button>`}<form id="f">
- ${c?'':`<label>Nome<input class="field" name="nome" required autocomplete="off" autocapitalize="words"></label><label>WhatsApp com DDD<input class="field" name="tel" type="tel" inputmode="tel" required placeholder="85 9 9999-9999"></label>`}
+ ${c?'':`<label>Nome<input class="field" name="nome" required autocomplete="off" autocapitalize="words"></label><label>WhatsApp com DDD (opcional)<input class="field" name="tel" type="tel" inputmode="tel" placeholder="85 9 9999-9999 · ou deixe vazio"></label>`}
  <label>Valor da compra (R$)<input class="field" name="valor" inputmode="decimal"></label><label>Número da OS (se tiver)<input class="field" name="os" inputmode="numeric"></label><label>Data da venda<input class="field" name="data" type="date" value="${iso(today())}" required></label>
  <label id="lbl-ent">Previsão de entrega (opcional)<input class="field" name="entrega" type="date"></label>
  <!-- Óculos de sol, entrega na hora ou venda antiga: marca aqui para não pedir previsão nem cair em Óculos prontos -->
@@ -900,9 +902,10 @@ function sale(id,pid){
   // previsão que já passou (ano errado) viraria "pronto" na hora: 2º toque
   if(p.entrega&&p.entrega<iso(today())&&p.entrega!==ed?.entrega&&e.target.dataset.ent!==p.entrega){e.target.dataset.ent=p.entrega;e.target.querySelector('button.big').textContent='Salvar mesmo assim';avisa('#err','A previsão de entrega ('+br(p.entrega)+') já passou. Confira o ano. Se estiver certa, toque em Salvar mesmo assim.',e.target.entrega);return}
   if(ed){if(!soma)delete ed.itens;if((ed.entrega||'')!==p.entrega){delete ed.avisoEm;delete ed.chatEm}['lt','lm','mt','la','msgPronto'].forEach(k=>{if(!p[k])delete ed[k]});Object.assign(ed,p);delete RASC[rk];save();uso('corr_s');fechaSalvo();render();card(c.id);toast('Venda corrigida 💛');return}
-  if(c)c.compras.push(p);else{let t=phone(d.tel);
-   if(t.length<12){avisa('#err','Confira o telefone: faltam números.',e.target.tel);return}
-   const l=noTel(t),ds=e.target.dataset,qm=t+nk(d.nome),ex=dono(t,d.nome)||(ds.dono===qm&&+ds.fam?get(+ds.fam):null);
+  if(c)c.compras.push(p);else{const telCru=(d.tel||'').trim(),t=telCru?phone(telCru):'';
+   // Telefone agora é opcional (cliente balcão). Só valida se ela digitou alguma coisa.
+   if(telCru&&t.length<12){avisa('#err','Confira o telefone: faltam números (ou deixe vazio).',e.target.tel);return}
+   const l=t?noTel(t):[],ds=e.target.dataset,qm=t+nk(d.nome),ex=(t?dono(t,d.nome):S.clients.find(x=>!x.tel&&nk(x.nome)===nk(d.nome)))||(ds.dono===qm&&+ds.fam?get(+ds.fam):null);
    if(!ex&&l.length&&ds.dono!==qm){$('#err').innerHTML=`👪 Este WhatsApp já é de <b>${esc(nomes(l))}</b>. Quem é <b>${esc(d.nome.trim())}</b>? Se o número estiver errado, corrija lá em cima.<button type="button" class="big" data-fam="0">É da família: criar ficha própria</button>${l.map(c=>`<button type="button" class="big ghost" data-fam="${c.id}">É a mesma pessoa: ${esc(c.nome)}</button>`).join('')}`;
     $('#err').querySelectorAll('[data-fam]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();ds.dono=qm;ds.fam=b.dataset.fam;e.target.requestSubmit()});$('#err').scrollIntoView({block:'nearest'});return}
    if(ex){ex.compras.push(p);if(!ex.niver&&d.niver)ex.niver=nvFix(d.niver)}else{const n={id:Date.now(),nome:d.nome.trim(),tel:t,niver:nvFix(d.niver),compras:[p],contato:null,obs:'',ok:true};const r=minor(n)&&respDe(l);if(r)n.resp=r;S.clients.push(n)}}
@@ -1124,7 +1127,7 @@ function imp(pre){
   // Só o que faltou na foto vira campo para digitar
   const falta=(o,i)=>{const c=find(o),f=(k,t,x)=>`<label>${t}<input class="field" data-fi="${i}:${k}" value="${esc(o[k]||'')}" ${x}></label>`,q=c?[]:parec(o);const k=conf(o,i);if(k)o.semTel=o.trocaTel=true;const ch=(v,t,on)=>`<button type="button" class="chip${on?' on':''}" aria-pressed="${!!on}" data-fq="${i}:${v}">${t}</button>`;
    return (k?`<p style="margin:0 0 6px">👪 Mesmo WhatsApp de <b>${esc(nomes([...k.cl,...k.m]))}</b>. Quem é <b>${esc(o.nome)}</b>?</p><div class="chips">${ch('f','É da família: ficha própria',!o.cid&&o.par===undefined)}${k.cl.map(c=>ch('c'+c.id,'É a mesma pessoa: '+esc(c.nome),(o.cid||o.par!==undefined)&&alvo(o)?.id===c.id)).join('')}${k.m.map(m=>ch('p'+m.j,'É a mesma pessoa: '+esc(m.nome),o.par!==undefined&&raiz(i)===m.j)).join('')}</div>`:q.length?`<div class="chips">${q.map(c=>`<button type="button" class="chip" data-fc="${i}:${c.id}">É ${esc(c.nome)}, final ${esc(c.tel.slice(-4))}?</button>`).join('')}</div>`:'')
-   +(o.semNome&&!o.cid?f('nome','Nome','list="fcl" autocomplete="off" autocapitalize="words"'):'')+((!c||o.trocaTel)&&o.semTel?f('tel',o.trocaTel?'WhatsApp (corrija se estiver errado)':'WhatsApp com DDD','type="tel" inputmode="tel" placeholder="85 9 9999-9999"'):'')
+   +(o.semNome&&!o.cid?f('nome','Nome','list="fcl" autocomplete="off" autocapitalize="words"'):'')+((!c||o.trocaTel)&&o.semTel?f('tel',o.trocaTel?'WhatsApp (corrija se estiver errado)':'WhatsApp com DDD (opcional)','type="tel" inputmode="tel" placeholder="85 9 9999-9999 · ou deixe vazio"'):'')
    +(o.semData?f('dt',o.data?.trim()?`Data da venda (veio “${esc(o.data)}”, que ${dataV(o.data)>iso(today())?'é no futuro':'não parece certa'}: confira)`:'Data da venda','type="date"'):'')+(o.eTxt?f('ent',`Previsão de entrega (veio “${esc(o.eTxt)}”, opcional)`,'type="date"'):'')+(o.semOs&&!o.grau?f('os','Número da OS (opcional)','inputmode="numeric"'):'')+(o.semValor&&!o.soRec||o.vTot?f('valor',o.vTot?'Valor só deste óculos (R$)':'Valor (R$), para contar na meta','inputmode="decimal"'):'')};
   // Fotos que foram para o ChatGPT: 1 venda = já vem marcada; várias = ela diz de quem é cada uma. fe[i] = venda da foto i ('' = não guardar)
   let ft=[],fe=[],velha=false;
@@ -1141,7 +1144,8 @@ function imp(pre){
   osLe().then(l=>{if(!l.length||!$('#osg'))return;limpaUrls();ft=l.map(b=>{const u=URL.createObjectURL(b);furls.push(u);return {b,u}});velha=Date.now()-l.em>=30*60000;fe=l.map(()=>all.length===1&&!velha?'0':'');fotos()});
   $('#sv').onclick=()=>{const antes=conta().pct,pula=all.map(o=>$('#c3')?.checked&&repe(o)||null),dest=all.map(o=>o.par===undefined?find(o):null);// decide tudo antes de gravar: a ficha nova que entra no meio não pode mudar o destino das outras
    const cx=(i,k)=>sh.querySelector(`[data-fi="${i}:${k}"]`),qual=f=>all.findIndex((o,i)=>!pula[i]&&f(o));
-   let j=qual(o=>!o.dt||!find(o)&&(!o.nome?.trim()||o.t.length<12));if(j>=0){const f=all[j],k=!f.dt?'dt':!f.nome?.trim()?'nome':'tel';avisa('#er',k==='dt'?'Falta a data da venda.':k==='nome'?'Falta o nome de quem comprou.':`Falta o WhatsApp de ${f.nome} (com DDD).`,cx(j,k));return}
+   // Cliente balcão: permite salvar sem WhatsApp; só exige completar se ela digitou algo incompleto.
+   let j=qual(o=>!o.dt||!find(o)&&(!o.nome?.trim()||((o.tel||'').trim()&&o.t.length<12)));if(j>=0){const f=all[j],k=!f.dt?'dt':!f.nome?.trim()?'nome':'tel';avisa('#er',k==='dt'?'Falta a data da venda.':k==='nome'?'Falta o nome de quem comprou.':`Confira o WhatsApp de ${f.nome} (com DDD, ou deixe vazio).`,cx(j,k));return}
    j=qual(o=>dataRuim(o.dt));if(j>=0){avisa('#er',DRUIM,cx(j,'dt'));return}
    j=qual(o=>(o.semValor||o.vTot)&&ruim(o.valor));if(j>=0){avisa('#er',RUIM,cx(j,'valor'));return}
    // o segundo toque só vale para os mesmos avisos: mudou cliente, data ou valor, avisa de novo
