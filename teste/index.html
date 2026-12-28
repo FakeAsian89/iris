@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Só roda o código do próprio app (sha256 dele, posto por testes/selo.mjs) e o login do Google; o resto é bloqueado. -->
 <meta name="referrer" content="strict-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9NVZMbJQmDLQVD2JAkjoOWi8c3t8MFv24hIyk7a46Fc=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aCs3IW+kYpXxRIWTfNTA4cf0vh+CAM3MzuOGqecZ6ig=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Íris da Tarciana</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#173F7C">
@@ -380,7 +380,7 @@ const semAno=v=>v&&(v.slice(4)==='-02-29'?'1904':'1900')+v.slice(4),anoVazio=v=>
 const nvFix=v=>{v=v||'';const y=+v.slice(0,4);return y&&(y>=today().getFullYear()||y===1900)?semAno(v):v};
 if(!S.nv1){S.clients.forEach(c=>{if(c.niver&&+c.niver.slice(0,4)>=2026)c.niver=semAno(c.niver)});S.nv1=1}// v14: limpa os chutados antes da virada para 2027
 S.trava=S.trava??2;// minutos fora do app até trancar (0 = na hora). S.bio = id da digital (vazio = desligada)
-const APP_V=22,CMDV=6,DRIVE=true,TRAVA=true;// TRAVA=false esconde a trava inteira. Ela é opcional: só tranca se S.trv=1 (ligada em Ajustes); S.pin antigo, de antes da v23, não vale sozinho
+const APP_V=23,CMDV=6,DRIVE=true,TRAVA=true;// TRAVA=false esconde a trava inteira. Ela é opcional: só tranca se S.trv=1 (ligada em Ajustes); S.pin antigo, de antes da v23, não vale sozinho
 const trancaOn=()=>TRAVA&&!!S.pin&&!!S.trv;
 // DRIVE=false esconde o backup automático no Google Drive (ligado desde a v22)
 // APP_V só sobe quando vai para ela (raiz); CMDV sobe quando o comando do ChatGPT muda
@@ -1240,7 +1240,7 @@ function metaView(){
  const aberta=!priv&&(cfgAberta===null?!r.pc:cfgAberta),vv=n=>n?String(n).replace('.',','):'';
  const linha=(t,o)=>`<p>${t}: <b>${mv(o.tot)}</b>${o.p!==S.comissao||g.faixas.length?` <span class="demo">(${pct(o.p)}${o.bon?' + bônus':''})</span>`:''}</p>`;
  open(`<h2>Meta de ${nomeMes(k)}</h2>
- <div class="kpi" style="margin:0 0 12px"><button type="button" class="big ghost${!(U.c?.desemp?.n)?' ponto-novo':''}" data-des style="margin:0">📈 Desempenho</button><button type="button" class="big ghost${(U.c?.desemp?.n)&&!(U.c?.escala?.n)?' ponto-novo':''}" id="ir-esc" style="margin:0">🗓 Escala (${pl(r.rest,'dia','dias')})</button></div>
+ <div class="kpi" style="margin:0 0 12px"><button type="button" class="big ghost${!(U.c?.desemp?.n)?' ponto-novo':''}" data-des style="margin:0">📈 Desempenho</button><button type="button" class="big ghost${(U.c?.desemp?.n)&&!(U.c?.escala?.n)?' ponto-novo':''}" id="ir-esc" style="margin:0">🗓 Escala</button></div>
  ${r.m.valor?`<div class="bar${r.pct>=1?' ok':''}"><i style="width:${Math.min(r.pct*100,100)}%"></i></div>`:''}
  <div class="kpi meta-res"><div>Vendido no mês<b>${mv(r.vendido)}</b></div><div>${r.m.valor&&r.pct>=1?'Passou da meta 🎉':'Falta para a meta'}<b>${r.m.valor?mv(r.pct>=1?r.vendido-r.m.valor:r.falta):'defina a meta'}</b></div>
  <div>Por dia, nos ${pl(r.rest,'dia','dias')} que faltam<b>${mv(r.porDia)}</b></div><div>Seu ritmo por dia<b>${mv(r.ritmo)}</b></div>
@@ -1495,12 +1495,12 @@ function dedo(liga){$('#dedo')?.remove();if(!liga)return;scrollTo(0,0);const r=$
  e.id='dedo';e.setAttribute('aria-hidden','true');e.innerHTML=`<b style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px">?</b><i style="left:${r.left+r.width/2-20}px;top:${r.bottom+6}px">👆</i>`;e.popover='manual';document.body.append(e);e.showPopover()}
 sh.addEventListener('close',()=>sh.open||dedo(false));
 // ✨ Telinha "o que mudou": aparece uma vez por versão (S.novV), antes dos passos novos do tutorial. A cada publicação: trocar v e l.
-const NOVO={v:22,l:[
- ['📷','<b>Foto do documento:</b> a foto fica guardada na ficha, e cada pessoa da família ganha a sua.'],
- ['🏠','<b>Início mais curto:</b> quem chamar vem primeiro, e a meta logo depois.'],
- ['💌','<b>Óculos prontos:</b> escreva a sua mensagem na venda e veja quem já foi avisada e em que dia.'],
- ['☁️','<b>Backup no Google Drive:</b> clientes e fotos guardados fora do celular, com a sua senha. Agora é preciso ligar.'],
- ['🔒','<b>Trava com digital:</b> se quiser, só você abre o Íris. Fica em <b>Ajustes</b>.']]};
+const NOVO={v:23,l:[
+ ['✨','<b>Nova abertura:</b> o Íris agora abre com a animação <b>Í·R·I·S</b> temática de cada época e uma frase diferente por dia.'],
+ ['✅','<b>Já entregue e sem previsão:</b> na venda, marque <b>Já entregue</b> (ex.: óculos de sol) ou deixe a data em branco para preencher depois.'],
+ ['🤖','<b>Gemini nas fotos:</b> além do ChatGPT, a tela <b>Foto do documento</b> agora tem o botão <b>Abrir o Gemini</b>.'],
+ ['🛍️','<b>Cliente balcão:</b> agora dá para salvar venda e ficha mesmo sem WhatsApp.'],
+ ['🗓','<b>Meta e Escala mais leves:</b> tela <b>Meta</b> mais limpa, simulador mais flexível e botão <b>Escala</b> sem contagem regressiva.']]};
 let novT=[];
 function novTela(n){novT=n;S.novV=NOVO.v;S.tour=TV;save();
  open(`<div class="tour"><div class="tic">💛</div><h2>Psiu...</h2><p style="text-align:center">Tem novidade e melhoria no Íris pra você!</p><ul class="nvl">${NOVO.l.map(([i,t])=>`<li><i>${i}</i><span>${t}</span></li>`).join('')}</ul>${n.length?'<button class="big" data-nov>Ver como funciona</button>':''}<button class="big ghost" data-tgo="fim">Fechar</button><p class="demo">O guia completo fica no <b>?</b> lá em cima.</p></div>`,'cen')}
