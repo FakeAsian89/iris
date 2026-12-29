@@ -24,6 +24,15 @@ while read -r _ref novo _destino antigo; do
  echo "$mudou" | grep -q '^teste/' && partes="teste"
  echo "$mudou" | grep -qvE '^(teste/|\.githooks/|$)' && partes="$partes raiz"
  [ -z "$partes" ] && { echo "ℹ️ Nenhum arquivo do app mudou: testes nao se aplicam."; continue; }
+ # Versao nova na raiz (a dela) so sobe com a revisao liberada em ../REVISAO.md (linha exata "LIBERADO: vN").
+ case "$partes" in *raiz*)
+  v=$(git show "$novo:index.html" | grep -om1 'APP_V=[0-9][0-9]*' | cut -d= -f2)
+  va=""; [ "$antigo" = "$ZERO" ] || va=$(git show "$antigo:index.html" 2>/dev/null | grep -om1 'APP_V=[0-9][0-9]*' | cut -d= -f2)
+  [ -n "$v" ] || para "nao achei o numero da versao (APP_V), entao nao da para conferir a revisao."
+  if [ "$v" != "$va" ] && ! tr -d '\r' < "$RAIZ/../REVISAO.md" 2>/dev/null | grep -qx "LIBERADO: v$v"; then
+   [ "$IRIS_SEM_REVISAO" = 1 ] && echo "⚠️ v$v subindo SEM revisao (autorizado)." || para "a v$v ainda nao foi liberada pelo revisor (REVISAO.md)."
+  fi ;;
+ esac
  if [ ! -f "$TESTES/conferir.mjs" ]; then echo "⚠️ ATENCAO: testes NAO ENCONTRADOS em $TESTES. O app NAO foi testado."; continue; fi
  command -v node >/dev/null 2>&1 || para "o Node nao foi encontrado, entao os testes nao rodam."
  L="$T/$novo"; mkdir -p "$L/publicar" "$L/testes" && cp "$TESTES"/*.mjs "$L/testes/" || para "nao consegui preparar os testes."
