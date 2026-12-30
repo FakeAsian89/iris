@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Só roda o código do próprio app (sha256 dele, posto por testes/selo.mjs) e o login do Google; o resto é bloqueado. -->
 <meta name="referrer" content="strict-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ciZvoKhXCLNOg5OkWJGpE+cq4zWRdifG9bLJzr5q2Fo=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/Fl6Wor+cECeYQySu8ed+ySSE/5JZR9uTXSR2XIInHE=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Íris da Tarciana</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#173F7C">
@@ -1514,10 +1514,14 @@ function dedo(liga){$('#dedo')?.remove();if(!liga)return;scrollTo(0,0);const r=$
 sh.addEventListener('close',()=>sh.open||dedo(false));
 // ✨ Telinha "o que mudou": aparece uma vez por versão (S.novV), antes dos passos novos do tutorial. A cada publicação: trocar v e l.
 const NOVO={v:24,l:[
-['🗓','<b>Venda já entregue:</b> corrigir não apaga mais a previsão de entrega que estava salva.'],
-['👥','<b>Mesmo nome sem WhatsApp:</b> agora o Íris pergunta se é a mesma pessoa.']]};
+['🛍','<b>Nova venda:</b> digite o nome e toque em quem já é cliente.'],
+['📌','<b>Lembretes:</b> toque no texto para corrigir ou apagar.'],
+['🗓','<b>Folga:</b> sem notificação, aniversário avisado antes e recado se a entrega cair nela.'],
+['👓','<b>Óculos antigo importado</b> entra como já entregue.']]};
+// No endereço de teste o número não sobe a cada ajuste: ali a telinha volta sempre que a lista muda
+const NT='iris-nov-teste',noTeste=()=>location.pathname.includes('/teste/'),novNova=()=>(S.novV||0)<NOVO.v||noTeste()&&localStorage.getItem(NT)!==JSON.stringify(NOVO.l);
 let novT=[];
-function novTela(n){novT=n;S.novV=NOVO.v;S.tour=TV;save();
+function novTela(n){novT=n;S.novV=NOVO.v;S.tour=TV;save();if(noTeste())localStorage.setItem(NT,JSON.stringify(NOVO.l));
  open(`<div class="tour"><div class="tic">💛</div><h2>Psiu...</h2><p style="text-align:center">Tem novidade e melhoria no Íris pra você!</p><ul class="nvl">${NOVO.l.map(([i,t])=>`<li><i>${i}</i><span>${t}</span></li>`).join('')}</ul>${n.length?'<button class="big" data-nov>Ver como funciona</button>':''}<button class="big ghost" data-tgo="fim">Fechar</button><p class="demo">O guia completo fica no <b>?</b> lá em cima.</p></div>`,'cen')}
 function tour(i=0,lista){
  if(lista)TL=lista;S.tour=TV;save();
@@ -2032,7 +2036,7 @@ function boasVindas(){viuNovidade=true;if(!S.carta&&!inst()&&!sessionStorage.get
  open(`<div class="carta"><h2>Oi Amorzinho! 💙</h2>${CARTA.map(t=>`<p>${t}</p>`).join('')}<p class="ass">Com todo o meu amor,<br><b>Gustavo ✨</b></p></div><button class="big" id="cok" style="margin-top:16px">Começar 💙</button>`,'cen');
  sh.querySelector('.x').hidden=true;// quem fecha a carta é o "Começar"
  $('#cok').onclick=e=>{e.stopPropagation();sh.close();novidades()}}
-function novidades(){viuNovidade=true;setTimeout(cobra,500);if(!S.tour){S.novV=NOVO.v;tour(0,TOUR)}else{const n=NOVP.filter(s=>s[3]>S.tour);if((S.novV||0)<NOVO.v)novTela(n);else if(n.length)tour(0,n);else metaNova()}}
+function novidades(){viuNovidade=true;setTimeout(cobra,500);if(!S.tour){S.novV=NOVO.v;tour(0,TOUR)}else{const n=NOVP.filter(s=>s[3]>S.tour);if(novNova())novTela(n);else if(n.length)tour(0,n);else metaNova()}}
 /* ══════════════════════════════════════════════════════════════
  * PARTIDA: o que roda quando o app abre
  * Por ser o último, todas as funções acima já existem.
