@@ -26,7 +26,7 @@ async function aviso(){
 // Versão nova publicada: um aviso só por versão, das 9h às 21h, com os avisos ligados e o app fechado. 'aberta.txt' = última versão que ela abriu.
 async function novidade(){
  const c=await caches.open(N),r=await c.match('notif.json');if(!r||Notification.permission!=='granted')return;
- const hm=new Date().toTimeString().slice(0,5);if(!(await r.json()).cfg.on||hm<'09:00'||hm>'21:00')return;
+ const hm=new Date().toTimeString().slice(0,5);const {cfg,folgas}=await r.json();if(!cfg.on||folgas?.includes(new Date().toLocaleDateString('sv'))||hm<'09:00'||hm>'21:00')return;
  if((await clients.matchAll({type:'window',includeUncontrolled:true})).length)return;
  const le=async k=>{const x=await c.match(k);return x?+await x.text():0};
  const v=+((await(await fetch('./?v='+Date.now(),{cache:'no-store'})).text()).match(/APP_V=(\d+)/)||[])[1]||0;

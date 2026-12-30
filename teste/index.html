@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Só roda o código do próprio app (sha256 dele, posto por testes/selo.mjs) e o login do Google; o resto é bloqueado. -->
 <meta name="referrer" content="strict-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MtOp6PxWD6Gr709jDdx7Sk5256KlE5ICjuxfH4n2YWQ=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ciZvoKhXCLNOg5OkWJGpE+cq4zWRdifG9bLJzr5q2Fo=' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Íris da Tarciana</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#173F7C">
@@ -470,6 +470,8 @@ const SECT=[['entrega','📦 Óculos prontos'],['andamento','🔧 Pedidos em and
 const osC=s=>s.length>14?s.slice(0,13)+'…':s;
 // Etapa antes de Pronto manda mais que a previsão: chegou a data e ainda não ficou pronto = atrasado, sem a mensagem de pronto (v27). Sem etapa, vale a previsão.
 const venceu=p=>!p.entregue&&!!p.entrega&&p.entrega<=iso(today()),antes=p=>['vendido','lab','montagem'].includes(p.etapa),atrasado=p=>venceu(p)&&antes(p);
+// Importado antigo (entrega, ou venda sem previsão, há mais de 30 dias): já foi entregue, não vai para Óculos prontos
+const antiga=(data,entrega)=>(entrega||data)<maisD(iso(today()),-30);
 const pronta=p=>!p.entregue&&(p.etapa==='pronto'||venceu(p)&&!antes(p));
 // Óculos da vez: o primeiro pronto que ainda não foi avisado. p.avisoEm = abriu o WhatsApp com a mensagem; p.chatEm = só abriu a conversa (v25, opcionais)
 const avisoDe=p=>p.avisoEm?'✅ avisada em '+br(p.avisoEm):p.chatEm?'💬 conversa aberta em '+br(p.chatEm):'';
@@ -596,8 +598,8 @@ function render(){deslizar();diaVisto=iso(today());
   const folgaHtml=folgaAm&&S.clients.length?(pendLab.length?`<div class="aviso"><p>🧪 <b>Folga amanhã!</b> Falta mandar <b>${pendLab.length} OS</b> pro laboratório.</p><button class="wa" id="ir-lab">Ver</button></div>`:`<div class="aviso"><p>💛 <b>Tudo no laboratório!</b> Folga merecida amanhã.</p></div>`):'';
   const tile=[['Prontos',g.entrega.length,'entrega'],['Aniversário',g.niver.length,'niver'],['1 ano',g.ano.length,'ano'],['Pós-venda',g.pos.length,'pos']];
   // Ordem (28/12): quem chamar primeiro, meta depois. Sem lembrete para hoje, as Pendências vão para perto da meta.
-  const DEPOIS=['sumido','completar'],temHoje=S.tasks.some(t=>!t.feito&&t.data<=iso(today())),pend=`<section><h2>📌 Pendências do dia</h2>${S.tasks.filter(t=>!t.feito&&t.data<=iso(today())).map(t=>`<div class="row"><div class="who"><b>${esc(t.texto)}</b><span>${t.data<iso(today())?'Atrasada · '+br(t.data):'Hoje'}</span></div><button class="wa done" data-ok="${t.id}">Feito</button></div>`).join('')}
-  ${(()=>{const l=S.tasks.filter(t=>!t.feito&&t.data>iso(today())).sort((a,b)=>a.data.localeCompare(b.data));return l.length?`<details class="cf" id="prox"><summary>🗓️ Próximos lembretes <span class="demo">${l.length}</span></summary>${l.map(t=>`<div class="row"><div class="who"><b>${esc(t.texto)}</b><span>${br(t.data)}</span></div><button class="wa done" data-ok="${t.id}">Feito</button></div>`).join('')}</details>`:''})()}
+  const DEPOIS=['sumido','completar'],temHoje=S.tasks.some(t=>!t.feito&&t.data<=iso(today())),pend=`<section><h2>📌 Pendências do dia</h2>${S.tasks.filter(t=>!t.feito&&t.data<=iso(today())).map(t=>`<div class="row"><button class="who" data-lem="${t.id}"><b>${esc(t.texto)}</b><span>${t.data<iso(today())?'Atrasada · '+br(t.data):'Hoje'} · ✏️ Corrigir</span></button><button class="wa done" data-ok="${t.id}">Feito</button></div>`).join('')}
+  ${(()=>{const l=S.tasks.filter(t=>!t.feito&&t.data>iso(today())).sort((a,b)=>a.data.localeCompare(b.data));return l.length?`<details class="cf" id="prox"><summary>🗓️ Próximos lembretes <span class="demo">${l.length}</span></summary>${l.map(t=>`<div class="row"><button class="who" data-lem="${t.id}"><b>${esc(t.texto)}</b><span>${br(t.data)} · ✏️ Corrigir</span></button><button class="wa done" data-ok="${t.id}">Feito</button></div>`).join('')}</details>`:''})()}
   <button class="big ghost" data-task>Novo lembrete</button></section>`;
   const secoes=f=>SECT.filter(([k])=>f(k)&&g[k].length).map(([k,t])=>{const l=fila(k,g[k]),n=l.length,v=aVista(k,l),ab=maisAb.has(k);return `<section id="s-${k}"><h2>${t}${v<n?` <span class="demo" style="margin:0 0 0 auto">${n}</span>`:''}</h2>${(ab?l:l.slice(0,v)).map(c=>row(c,k==='entrega'?ent(c):k==='andamento'?andamento(c):buy(c),k==='completar'||k==='andamento'?null:k)).join('')}${v<n?`<button class="big ghost" data-mais="${k}" aria-expanded="${ab}">${ab?'Mostrar menos':v?`Ver mais ${n-v}`:`Ver a lista (${n})`}</button>`:''}</section>`}).join('');
   v.innerHTML=`<div class="hero">${tarciImg()}<h1>${hi},<br>Tarciana ${TEMAS[tema()]?.[2]||''}</h1>${tema()?`<p>${tema()==='niver'?'Hoje o dia é todo seu! 💖':'Clima de '+TEMAS[tema()][0]}</p>`:''}<p>${todo?`${todo} pessoa${todo>1?'s':''} esperando um carinho seu.`:S.clients.length?'Tudo em dia por hoje! ✨ Você arrasou 💙':'Vamos começar? Toque no + 💛'}</p></div>
@@ -614,7 +616,7 @@ function render(){deslizar();diaVisto=iso(today());
   v.innerHTML=`<h2>Ajustes</h2><details class="cf" data-cf="gus" ${confAb==='gus'?'open':''}><summary>💬 Falar com o Gustavo</summary><p>Algo deu preguiça, travou ou podia ser mais fácil? Conta pra ele na hora.</p><button class="big" id="gus">💬 Mandar ideia pro Gustavo</button>${S.gus?'<button class="big ghost" id="gust">Trocar o número dele</button>':''}<button class="big ghost" data-uso>📊 Mandar resumo de uso</button><p class="demo" style="text-align:left">Só quais botões você usa, quantas vezes e se o app deu erro. Nada das suas clientes. Você vê tudo no WhatsApp antes de enviar.</p></details>
   <details class="cf" data-cf="av" ${confAb==='av'?'open':''}><summary>🔔 Avisos e mensagens <span class="demo" id="avst">${S.notif.on?'ligado':'desligado'}</span></summary><label class="row"><input type="checkbox" id="non" ${S.notif.on?'checked':''}><span class="who"><b>Um resumo por dia</b><span>Só quando houver alguém para chamar</span></span></label>
   <label for="nh">A partir de que horas</label><input class="field" type="time" id="nh" value="${S.notif.hora}">
-  <label>Em quais dias</label><div class="chips">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((x,i)=>`<button type="button" class="chip${S.notif.dias.includes(i)?' on':''}" data-dia="${i}">${x}</button>`).join('')}</div>
+  <label>Em quais dias (na folga da Escala não tem aviso)</label><div class="chips">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((x,i)=>`<button type="button" class="chip${S.notif.dias.includes(i)?' on':''}" data-dia="${i}">${x}</button>`).join('')}</div>
   <label>O que avisar</label>${Object.entries(NTIPO).map(([k,t])=>`<label class="row"><input type="checkbox" data-nt="${k}" ${S.notif.tipos[k]??(k==='rel')?'checked':''}><span class="who">${t}</span></label>`).join('')}
   <button class="big ghost" id="nte">Testar aviso agora</button><p id="nst" class="demo" role="status">O aviso chega a partir do horário escolhido, quando o celular acordar o app (até as 21h).</p>
   <h2>💌 Minhas mensagens</h2><p class="demo" style="text-align:left">Até 3 versões por motivo. Escreva {nome} onde entra o nome da pessoa. Vazio = mensagem padrão.</p><label for="mm">Motivo</label><select class="field" id="mm">${Object.entries(MOT).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select><div id="mmx"></div>
@@ -860,6 +862,14 @@ function marcaLiga(f){
   if(v==='+'){if(i.value.trim())box.innerHTML='<span class="demo">Marca nova anotada. Depois de salvar, ela vira opção 💛</span>';else{i.placeholder='Escreva o nome da marca';i.focus()}return}
   i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));box.innerHTML=''};
 }
+// Nome digitado na Nova venda: oferece quem já está cadastrada. Tocar preenche e a venda vai para a ficha dela.
+function nomeLiga(f){
+ const box=$('#nsg'),sug=()=>{const t=nk(f.nome.value.trim());box.innerHTML=t.length<2?'':S.clients.filter(c=>nk(c.nome).includes(t)).slice(0,4).map(c=>`<button type="button" class="chip" data-nc="${c.id}">${esc(c.nome)}${c.tel?' · final '+esc(c.tel.slice(-4)):''}</button>`).join('')};
+ f.nome.addEventListener('input',sug);sug();
+ box.onclick=e=>{const b=e.target.closest('button'),c=b&&get(+b.dataset.nc);if(!c)return;
+  f.nome.value=c.nome;f.tel.value=c.tel?c.tel.replace(/^55(?=\d{10,11}$)/,''):'';['nome','tel'].forEach(k=>f[k].dispatchEvent(new Event('input',{bubbles:true})));
+  f.dataset.dono=(c.tel?phone(f.tel.value):'')+nk(c.nome);f.dataset.fam=c.id;box.innerHTML='<span class="demo">✓ Já cadastrada: a venda vai para a ficha dela.</span>'};
+}
 const MSGPH='Ex.: Oi! Seus óculos chegaram e ficaram a sua cara 😍';
 // Compra sempre pelo id: a posição na lista muda se outra janela salvar
 const compraDe=(id,pid)=>get(id)?.compras.find(p=>p.id===+pid)||null,SUMIU='Isso já foi apagado em outra janela',sumiu=()=>{sh.close();render();toast(SUMIU)};
@@ -867,7 +877,7 @@ function sale(id,pid){
  const c=id?get(id):null,ed=c&&pid?compraDe(id,pid):null;if(id&&!c||pid&&!ed){sumiu();return}
  const rk='venda:'+(id||'')+':'+(pid||''),SV=ed?'Salvar correção':'Salvar venda';
  open(`<h2>${ed?'Corrigir venda de '+esc(first(c)):c?'Nova venda para '+esc(first(c)):'Nova venda'}</h2>${ed?'':`<button type="button" class="big ghost" data-osi>📷 Preencher com foto do documento</button>`}<form id="f">
- ${c?'':`<label>Nome<input class="field" name="nome" required autocomplete="off" autocapitalize="words"></label><label>WhatsApp com DDD (opcional)<input class="field" name="tel" type="tel" inputmode="tel" placeholder="85 9 9999-9999 · ou deixe vazio"></label>`}
+ ${c?'':`<label>Nome<input class="field" name="nome" required autocomplete="off" autocapitalize="words"></label><div class="chips" id="nsg"></div><label>WhatsApp com DDD (opcional)<input class="field" name="tel" type="tel" inputmode="tel" placeholder="85 9 9999-9999 · ou deixe vazio"></label>`}
  <label>Valor da compra (R$)<input class="field" name="valor" inputmode="decimal"></label><label>Número da OS (se tiver)<input class="field" name="os" inputmode="numeric"></label><label>Data da venda<input class="field" name="data" type="date" value="${iso(today())}" required></label>
  <label id="lbl-ent">Previsão de entrega (opcional)<input class="field" name="entrega" type="date"></label>
  <!-- Óculos de sol, entrega na hora ou venda antiga: marca aqui para não pedir previsão nem cair em Óculos prontos -->
@@ -879,7 +889,7 @@ function sale(id,pid){
  <button class="big">${SV}</button>${ed?'<button type="button" class="big ghost" id="cpd" style="color:var(--del)">🗑️ Apagar esta venda</button>':''}<p id="err" role="alert"></p></form>`);
  if(ed){const f=$('#f');['marca','modelo','os','lente','entrega','grau','data','msgPronto'].forEach(k=>{if(f[k])f[k].value=ed[k]||''});if(nk(ed.marca||'')==='oculos')f.marca.value='';const emR=v=>(+v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});f.valor.value=ed.valor?emR(ed.valor):'';Object.entries(ed.itens||{}).forEach(([k,v])=>{if(f['it_'+k])f['it_'+k].value=emR(v)});
   $('#cpd').onclick=e=>{if(!toque2($('#cpd'),e))return;const ei=c.compras.findIndex(p=>p.id===ed.id);if(ei<0){sumiu();return}uso('apcomp');c.compras.splice(ei,1);delete RASC[rk];if(ed.id)fotoLim(c.id,ed.id);save();sh.close();render();desfaz('Venda apagada',()=>{c.compras.splice(ei,0,ed);save();render();card(c.id)});setTimeout(limpaFotos,6500)}}
- lenteLiga($('#f'));marcaLiga($('#f'));
+ lenteLiga($('#f'));marcaLiga($('#f'));if(!c)nomeLiga($('#f'));avisaFolga($('#f').entrega,'entrega');
  // Quando marca "Já entregue", esconde a previsão de entrega para não confundir; desmarcando, volta a aparecer.
  const chkEnt=$('#jaEnt'),lblEnt=$('#lbl-ent'),syncEnt=()=>{lblEnt.hidden=chkEnt.checked};
  chkEnt.onchange=syncEnt;syncEnt();
@@ -1125,7 +1135,7 @@ function imp(pre){
   const igual=o=>{const v=total(o),c=!osN(o.os)&&v&&alvo(o);return c&&c.compras.find(p=>p.data===o.dt&&Math.abs((p.valor||0)-v)<.01)||null};
   // o mesmo documento duas vezes na mesma resposta
   const quem=o=>o.par!==undefined?quem(all[o.par]):find(o)?.id||phone(o.tel)+nk(o.nome||''),gemea=(o,i)=>all.slice(0,i).some(x=>quem(x)===quem(o)&&!outroOc(oc(x),o)&&(osN(o.os)?osN(x.os)===osN(o.os):!osN(x.os)&&total(o)&&total(x)===total(o)&&x.dt===o.dt));
-  const alerta=(o,i)=>{const k=conf(o,i),g=totIg(o),nn=naNota(o),rp=repe(o),ja=nn.length&&!rp&&nn[0],ev=o.eTxt?o.ent:dataV(o.entrega),ep=ev&&ev<iso(today());return [rp&&!$('#c3')&&`A nota ${o.os} de ${rp.c.nome} já está cadastrada: vai entrar de novo.`,k&&(o.cid||o.par!==undefined?`A venda de ${o.nome} vai para a ficha de ${(alvo(o)||all[raiz(i)]).nome}.`:`${o.nome} usa o mesmo WhatsApp de ${nomes([...k.cl,...k.m])}: vai ganhar uma ficha própria, da família.`),g&&g[0]===o&&`Os ${g.length} óculos ${o.os?'da nota '+o.os:'desta compra'} vieram com o mesmo valor (${money(total(o))}). Se for o total da nota, corrija para não somar ${g.length} vezes.`,ja&&`A nota ${o.os} já tem um óculos de ${ja.c.nome}${ja.p.valor?' ('+money(ja.p.valor)+')':''}. Este vai entrar como outro óculos.`,ep&&`A previsão de entrega (${br(ev)}) já passou: confira se o óculos já foi entregue.`,o.eTxt&&!o.ent&&`Não entendi a previsão de entrega (veio “${o.eTxt}”). Escolha a data ou salve sem previsão.`,o.vTxt&&!num(o.valor)&&`Não entendi o valor de ${find(o)?.nome||o.nome||'uma venda'}: veio “${o.vTxt}”.`,gemea(o,i)?`${find(o)?.nome||o.nome||'Esta venda'} aparece duas vezes nesta resposta.`:igual(o)?`${find(o).nome} já tem uma compra de ${money(total(o))} em ${br(o.dt)}.`:''].filter(Boolean).join(' ')};
+  const alerta=(o,i)=>{const k=conf(o,i),g=totIg(o),nn=naNota(o),rp=repe(o),ja=nn.length&&!rp&&nn[0],ev=o.eTxt?o.ent:dataV(o.entrega),ep=ev&&ev<iso(today());return [rp&&!$('#c3')&&`A nota ${o.os} de ${rp.c.nome} já está cadastrada: vai entrar de novo.`,k&&(o.cid||o.par!==undefined?`A venda de ${o.nome} vai para a ficha de ${(alvo(o)||all[raiz(i)]).nome}.`:`${o.nome} usa o mesmo WhatsApp de ${nomes([...k.cl,...k.m])}: vai ganhar uma ficha própria, da família.`),g&&g[0]===o&&`Os ${g.length} óculos ${o.os?'da nota '+o.os:'desta compra'} vieram com o mesmo valor (${money(total(o))}). Se for o total da nota, corrija para não somar ${g.length} vezes.`,ja&&`A nota ${o.os} já tem um óculos de ${ja.c.nome}${ja.p.valor?' ('+money(ja.p.valor)+')':''}. Este vai entrar como outro óculos.`,ep&&(antiga(o.dt,ev)&&!o.soRec?`A previsão de entrega (${br(ev)}) já passou há mais de 30 dias: vai entrar como já entregue.`:`A previsão de entrega (${br(ev)}) já passou: confira se o óculos já foi entregue.`),o.eTxt&&!o.ent&&`Não entendi a previsão de entrega (veio “${o.eTxt}”). Escolha a data ou salve sem previsão.`,o.vTxt&&!num(o.valor)&&`Não entendi o valor de ${find(o)?.nome||o.nome||'uma venda'}: veio “${o.vTxt}”.`,gemea(o,i)?`${find(o)?.nome||o.nome||'Esta venda'} aparece duas vezes nesta resposta.`:igual(o)?`${find(o).nome} já tem uma compra de ${money(total(o))} em ${br(o.dt)}.`:''].filter(Boolean).join(' ')};
   // Só o que faltou na foto vira campo para digitar
   const ch2=(i,v,t,on)=>`<button type="button" class="chip${on?' on':''}" aria-pressed="${!!on}" data-fn="${i}:${v}">${t}</button>`;
   const falta=(o,i)=>{const h=homs(o),c=find(o),f=(k,t,x)=>`<label>${t}<input class="field" data-fi="${i}:${k}" value="${esc(o[k]||'')}" ${x}></label>`,q=c||h.length?[]:parec(o);const k=conf(o,i);if(k)o.semTel=o.trocaTel=true;const ch=(v,t,on)=>`<button type="button" class="chip${on?' on':''}" aria-pressed="${!!on}" data-fq="${i}:${v}">${t}</button>`;
@@ -1139,7 +1149,7 @@ function imp(pre){
    x.querySelectorAll('[data-fo]').forEach(s=>s.onchange=()=>fe[+s.dataset.fo]=s.value)};
   // a caixa de pular acompanha as escolhas: dizer "é a mesma pessoa" pode revelar uma nota repetida
   const pular=()=>{const n=all.filter(repe).length,on=$('#c3')?.checked??true;$('#pul').innerHTML=n?`<label><input type="checkbox" id="c3" ${on?'checked':''}> Pular as OS que já estão cadastradas (${n})</label><br>`:''};
-  const lista=()=>{fotos();pular();$('#pvl').innerHTML=all.map((o,i)=>{const du=repe(o),fx=falta(o,i);return `<div class="row" style="margin-bottom:6px"><span class="who"><b>${esc(find(o)?.nome||o.nome||'Sem nome na foto')}</b><span>${find(o)?'✓ já está no Íris':homs(o).length&&!o.nova?'':!o.cid&&o.par===undefined&&o.nome?.trim()?'<em class="pill" style="font-style:normal;background:#173F7C;color:#fff">Cadastro novo</em>':''}${['data','os','marca','modelo','lente','lt','lm','mt','la','valor','itens','entrega','grau'].filter(k=>o[k]).map(k=>`<span class="dd"><i>${{os:'OS',marca:'armação',lt:'tipo de lente',lm:'marca da lente',mt:'índice',la:'adicionais'}[k]||k}:</i> ${esc(o[k])}</span>`).join('')}${du?`<br>⚠️ <b>OS já cadastrada para ${esc(du.c.nome)}</b>`:alerta(o,i)?`<br>⚠️ <b>${esc(alerta(o,i))}</b> Confira.`:''}</span></span></div>${fx?`<div class="gbox"><span class="demo" style="display:block;text-align:left">${conf(o,i)||o.vTot||o.eTxt||o.semData&&o.data?.trim()?'Confira:':'Faltou na foto:'}</span>${fx}</div>`:''}`}).join('');
+  const lista=()=>{fotos();pular();$('#pvl').innerHTML=all.map((o,i)=>{const du=repe(o),fx=falta(o,i);return `<div class="row" style="margin-bottom:6px"><span class="who"><b>${esc(find(o)?.nome||o.nome||'Sem nome na foto')}</b><span>${find(o)?'✓ já está no Íris':homs(o).length&&!o.nova?'':!o.cid&&o.par===undefined&&o.nome?.trim()?'<em class="pill" style="font-style:normal;background:#173F7C;color:#fff">Cadastro novo</em>':''}${['data','os','marca','modelo','lente','lt','lm','mt','la','valor','itens','entrega','grau'].filter(k=>o[k]).map(k=>`<span class="dd"><i>${{os:'OS',marca:'armação',lt:'tipo de lente',lm:'marca da lente',mt:'índice',la:'adicionais'}[k]||k}:</i> ${esc(o[k])}</span>`).join('')}${du?`<br>⚠️ <b>OS já cadastrada para ${esc(du.c.nome)}</b>`:alerta(o,i)?`<br>⚠️ <b>${esc(alerta(o,i))}</b> Confira.`:''}${folga(dataV(o.entrega))?'<br>🗓️ A entrega cai na sua folga':''}${!o.soRec&&o.dt&&!dataV(o.entrega)&&!o.ent&&antiga(o.dt)?'<br>✅ Venda antiga: entra como já entregue':''}</span></span></div>${fx?`<div class="gbox"><span class="demo" style="display:block;text-align:left">${conf(o,i)||o.vTot||o.eTxt||o.semData&&o.data?.trim()?'Confira:':'Faltou na foto:'}</span>${fx}</div>`:''}`}).join('');
    $('#pvl').querySelectorAll('[data-fi]').forEach(x=>{const [i,k]=x.dataset.fi.split(':');x.oninput=()=>{all[i][k]=x.value;if(k==='valor'&&all[i].vTot)all[i].itens='';if(k==='tel'){delete all[i].cid;delete all[i].par}};if(k==='nome'||k==='tel')x.onchange=()=>{all[i][k]=x.value;setTimeout(lista,150)}});
    // a escolha vale para todas as vendas dessa pessoa na resposta
    $('#pvl').querySelectorAll('[data-fq]').forEach(x=>x.onclick=e=>{e.stopPropagation();const [i,v]=x.dataset.fq.split(':'),o=all[i];all.forEach((y,j)=>{if(j!==+i&&!(j>i&&y.nome&&phone(y.tel)===phone(o.tel)&&mesma(y.nome,o.nome)))return;delete y.cid;delete y.par;if(v[0]==='c')y.cid=+v.slice(1);if(v[0]==='p')y.par=+v.slice(1)});lista()});
@@ -1157,6 +1167,7 @@ function imp(pre){
    // o segundo toque só vale para os mesmos avisos: mudou cliente, data ou valor, avisa de novo
    const av=all.map((o,i)=>pula[i]?'':alerta(o,i)).filter(Boolean),sv=$('#sv'),cf=av.join('|');if(cf&&sv.dataset.conf!==cf){sv.dataset.conf=cf;sv.textContent='Salvar mesmo assim';avisa('#er',av.join(' ')+' Se estiver certo, toque em Salvar mesmo assim.');return}
    let n=0;const onde=[],novos=[];all.forEach((o,i)=>{if(pula[i]){onde[i]=pula[i];return}n++;const p={data:o.dt,marca:maDe(o.marca)||(o.soRec&&!o.os&&!o.valor?'Receita':'Óculos'),modelo:o.modelo||'',os:o.os||'',lente:o.lente||'',valor:num(o.valor),grau:o.grau||'',entrega:o.eTxt?o.ent||'':dataV(o.entrega)};
+    if(!o.soRec&&antiga(p.data,p.entrega)){p.entregue=true;p.etapa='entregue';p.entEm=p.entrega||p.data}
     const lt=lerLente(o.lt).lt||(/^\s*(sem|nao|nenhum)|^[\s\-–—.]*$/.test(nk(o.lt||''))?'':ltDe(o.lt)),lm=lmDe(o.lm),mt=mtDe(o.mt),la=[...new Set(String(o.la||'').split(/[|;,]/).flatMap(t=>{const l=lerLente(t).la;return l.length?l:/^\s*(sem|nao|nenhum)/.test(nk(t))?[]:[laDe(t)]}).filter(Boolean))];
     if(lt)p.lt=lt;if(lm)p.lm=lm;if(mt)p.mt=mt;if(la.length)p.la=la;
     const it=lerItens(o.itens),soma=Object.values(it).reduce((a,b)=>a+b,0);if(soma){p.itens=it;if(p.valor<soma)p.valor=soma}
@@ -1181,6 +1192,7 @@ const ESTILO=['Amiga','Formal','Curta'];
 const MOT={niver:'🎂 Aniversário hoje',amanha:'🎈 Aniversário amanhã',entrega:'📦 Óculos prontos',pos:'💙 Pós-venda',ano:'👓 1 ano da compra',sumido:'🕊 Faz tempo que não falam',promo:'📣 Promoção',oi:'👋 Conversa'};
 const mesK=()=>iso(today()).slice(0,7);
 const M=k=>Object.assign({valor:0,folgas:[],extra:[]},S.metas[k]);
+const folga=d=>M(d.slice(0,7)).folgas.includes(d);// folga manda em tudo que é por dia: meta, avisos, fim do mês, relatório
 const setM=(k,f)=>{const m=S.metas[k]=M(k);f(m);save()};
 const cor=p=>p>=1?'#1f7a49':p>=.85?'#8f6200':'#b83c28';
 const kf=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1).replace('.',',')+'k':String(Math.round(n));
@@ -1310,7 +1322,7 @@ const PER={mes:['Mês',1],tri:['Trimestre',3],sem:['Semestre',6],ano:['Ano',12]}
 function relProntos(){const t=today();if(t.getDate()>15)return [];const f=iso(new Date(t.getFullYear(),t.getMonth(),0,12));return Object.keys(PER).map(k=>[k,periodo(k,1)]).filter(([k,P])=>P.ate===f&&S.relV?.[k]!==f&&desemp(P.de,P.ate).n)}
 const relNome=(k,P)=>k==='mes'?parse(P.de).toLocaleDateString('pt-BR',{month:'long'}):k==='ano'?'ano de '+P.nome:P.nome.replace(/ de \d+$/,'');
 // 💛 Fim do mês: no último dia do mês em que os avisos funcionam (domingo fica para o sábado) até o dia 31. S.fechoOk = mês que ela já conferiu
-function fimMes(){const t=today(),d=new Date(t.getFullYear(),t.getMonth()+1,0,12),D=S.notif.dias.length?S.notif.dias:[0,1,2,3,4,5,6];while(!D.includes(d.getDay()))d.setDate(d.getDate()-1);
+function fimMes(){const t=today(),d=new Date(t.getFullYear(),t.getMonth()+1,0,12),D=S.notif.dias.length?S.notif.dias:[0,1,2,3,4,5,6];while((!D.includes(d.getDay())||folga(iso(d)))&&d.getDate()>1)d.setDate(d.getDate()-1);
  return iso(t)>=iso(d)&&S.clients.length&&S.fechoOk!==mesK()?iso(t)===iso(d)?2:1:0}// 2 = dia do aviso no celular
 const FECHO='Já preencheu todas as suas vendas no Íris? Seu relatório mensal está te esperando...';
 function periodo(p,back=0){
@@ -1487,7 +1499,7 @@ const TOUR=[
 ['➕','Vendeu? Toque no +','Em <b>📷 Foto do documento</b> (OS, nota, recibo...), você tira a foto e o ChatGPT ou Gemini lê para você. Prefere digitar? Toque em <b>🛍️ Nova venda</b>.<br><br>Já atende muita gente? Em <b>Clientes → Trazer da agenda</b>, marque quem é cliente.',1],
 ['💬','Todo dia, no Início','O Início mostra quem chamar hoje. Toque em <b>WhatsApp</b> ao lado do nome: a mensagem já vem pronta, você ajusta do seu jeito e envia.',1],
 ['🎯','Sua meta','Toque em <b>Meta</b> e digite quanto quer vender no mês. Cada venda entra na conta sozinha, e o Íris mostra quanto falta e quanto você já ganhou.',1],
-['🔔','Um aviso por dia','O Íris pode te mandar <b>um resumo por dia, a partir das 14h</b>, de segunda a sábado, e só quando houver novidade: óculos prontos, aniversários, lembretes, pós-venda, 1 ano da compra e relatório do mês.<br><br>Em <b>Ajustes → Avisos e mensagens</b> você muda o horário, os dias e o que quer receber, ou desliga.',1,'<button class="big" data-nlig>Ligar os avisos</button><p class="demo" id="tst" role="status"></p>'],
+['🔔','Um aviso por dia','O Íris pode te mandar <b>um resumo por dia, a partir das 14h</b>, de segunda a sábado, nunca na sua folga, e só quando houver novidade: óculos prontos, aniversários, lembretes, pós-venda, 1 ano da compra e relatório do mês.<br><br>Em <b>Ajustes → Avisos e mensagens</b> você muda o horário, os dias e o que quer receber, ou desliga.',1,'<button class="big" data-nlig>Ligar os avisos</button><p class="demo" id="tst" role="status"></p>'],
 [DRIVE?'☁️':'❓',DRIVE?'Guarde uma cópia':'Ficou alguma dúvida?',(DRIVE?'Os clientes ficam só neste celular. Por isso, logo depois deste tutorial, o Íris te ajuda a ligar o <b>backup no Drive</b>. É só uma vezinha, e dá para deixar para depois.':'Pronto, agora é só usar! 💛<br><br>Se um dia quiser guardar uma cópia dos seus clientes, fica em <b>Ajustes → Backup</b>. Sem pressa: só se e quando você quiser.')+'<br><br>👆 O <b>guia completo</b>, com fotos das telas, fica no botão <b>?</b> lá em cima. É só tocar.',1]];
 // Passos das novidades, por versão (só mudança significativa). Quem já usa vê os que são mais novos que S.tour.
 const NOVP=[
@@ -1527,21 +1539,24 @@ function resumo(){
  if(T.entrega&&g.entrega.length)L.push('📦 '+pl(g.entrega.length,'óculos pronto','óculos prontos')+' para entregar');
  const at=S.clients.reduce((n,c)=>n+c.compras.filter(atrasado).length,0);if(T.entrega&&at)L.push('🔧 '+pl(at,'pedido','pedidos')+' para conferir: a previsão chegou');
  if(T.niver&&g.niver.length)L.push('🎂 '+pl(g.niver.length,'aniversário','aniversários'));
+ // Aniversário na folga (ou em dia da semana sem aviso): avisa no último dia com aviso antes
+ if(T.niver){const base=SHIFT;let nf=0,fg=false;for(let k=1;k<=10;k++){SHIFT=base+k;const d=iso(today()),f=folga(d);if(!f&&S.notif.dias.includes(today().getDay()))break;const n=groups().niver.length;if(n){nf+=n;fg=fg||f}}SHIFT=base;
+  if(nf)L.push('🎂 '+pl(nf,'aniversário','aniversários')+(fg?' na sua folga':' em dia sem aviso'))}
  if(T.tarefa&&tk)L.push('📌 '+pl(tk,'lembrete','lembretes'));
  if(T.pos&&g.pos.length)L.push('💙 '+pl(g.pos.length,'pós-venda','pós-vendas'));
  if(T.ano&&g.ano.length)L.push('👓 '+pl(g.ano.length,'pessoa fazendo','pessoas fazendo')+' 1 ano da compra');
  if(T.sumido&&g.sumido.length)L.push('🕊 '+pl(g.sumido.length,'pessoa sumida','pessoas sumidas')+' há mais de 6 meses');
  // Aviso do mês (T.rel, ligado por padrão): fim do mês e, no 1º dia de aviso do mês seguinte, relatório pronto
- if(T.rel??true){const t=today(),rp=relProntos(),p1=S.notif.dias.length&&new Date(t.getFullYear(),t.getMonth(),1,12);while(p1&&!S.notif.dias.includes(p1.getDay()))p1.setDate(p1.getDate()+1);
+ if(T.rel??true){const t=today(),rp=relProntos(),p1=S.notif.dias.length&&new Date(t.getFullYear(),t.getMonth(),1,12);while(p1&&(!S.notif.dias.includes(p1.getDay())||folga(iso(p1)))&&p1.getDate()<28)p1.setDate(p1.getDate()+1);
   if(fimMes()===2)return {t:'Ei, gatinha 💛',b:[FECHO,...L].join('\n')};
   if(rp.length&&p1&&iso(p1)===h)return {t:rp.length>1?'Seus relatórios estão prontos! 💛':'Seu relatório está pronto! 💛',b:['📄 '+rp.map(([k,P])=>relNome(k,P)).join(', '),...L].join('\n')}}
  return L.length?{t:'Íris: quem chamar hoje 💙',b:L.join('\n')}:null;
 }
 function agenda(){
  if(!window.caches)return;caches.open('iris-notif').then(c=>c.put('aberta.txt',new Response(String(APP_V)))).catch(()=>{});// o sw.js compara para avisar de versão nova
- const m={};
- try{for(let k=0;k<14;k++){SHIFT=k;const r=resumo();if(r)m[iso(today())]=r}}finally{SHIFT=0}
- caches.open('iris-notif').then(c=>c.put('notif.json',new Response(JSON.stringify({cfg:S.notif,dias:m})))).catch(()=>{});
+ const m={},f=[];// f = folgas dos próximos 14 dias: sem aviso nenhum
+ try{for(let k=0;k<14;k++){SHIFT=k;const h=iso(today());if(folga(h)){f.push(h);continue}const r=resumo();if(r)m[h]=r}}finally{SHIFT=0}
+ caches.open('iris-notif').then(c=>c.put('notif.json',new Response(JSON.stringify({cfg:S.notif,dias:m,folgas:f})))).catch(()=>{});
 }
 async function sinc(){
  try{const r=await navigator.serviceWorker.ready;if(!('periodicSync' in r))return false;
@@ -1573,10 +1588,10 @@ if(!U||typeof U!=='object')U={};U.c=U.c||{};U.desde=U.desde||iso(today());
 const usoSalva=()=>{try{localStorage.setItem(UKEY,JSON.stringify(U))}catch(e){}};
 const uso=k=>{if(!k)return;const h=iso(today()),x=U.c[k]=U.c[k]||{n:0,d:0,u:''};x.n++;if(x.u!==h){x.d++;x.u=h}usoSalva()};
 const PAR={venda:'Nova venda',osimp:'Foto do documento',imp:'Colar/receber resposta',valor:'Lançar valor',lemb:'Lembrete',agenda:'Trazer da agenda',wa:'WhatsApp',corr:'Corrigir compra'};// abriu (k) → concluiu (k_s)
-const USO={cli:'Clientes',meta:'Meta',conf:'Ajustes',ficha:'Ficha da cliente',busca:'Busca',filtro:'Filtro',resumo:'Atalhos do topo do Início',vmais:'Ver mais no Início',lembok:'Lembrete feito',entr:'Entregue',pedido:'Pedido/garantia/fotos',etapa:'Mudar etapa',anota:'Anotar no pedido',foto:'Adicionar foto',msgp:'Mensagem do pronto escrita no pedido',chat:'Só abrir a conversa',gar:'Abrir garantia',aval:'Avaliar cliente',obs:'Anotações da ficha',dados:'Corrigir nome/telefone',metadef:'Definir meta',desemp:'Meu desempenho',desfil:'Filtro do desempenho',relp:'Relatório pronto: abriu',fecho:'Fim do mês: já preenchi',pdf:'Relatório em PDF',nov:'Novidades: ver o tutorial',osf:'Foto do documento: botões',osft:'Foto do documento guardada na ficha',lbtn:'Botões da lente',mabtn:'Botões da marca da armação',folga:'Folgas',escala:'Atalho da escala',simul:'E se eu vender',olho:'Olhinho',modelos:'Minhas mensagens',avisos:'Avisos (liga/desliga)',backup:'Backup',drive:'Backup no Drive',ver:'Mostrar a senha',trava:'Trava com digital',rasc:'Rascunho: Limpar',tema:'Trocar tema',escuro:'Claro/escuro',tour:'Abrir o guia',ideia:'Ideia pro Gustavo',apcli:'Apagar cadastro',apcomp:'Apagar venda',aplanc:'Apagar lançamento',apnota:'Apagar anotação',fcomp:'Compartilhar foto',fapaga:'Apagar foto',familia:'Família ou mesma pessoa',promo:'Promoção',rest:'Restaurar backup',voltad:'Voltar um dia',testav:'Testar aviso',comis:'Mexer na comissão',garfim:'Resolver/reabrir garantia'};
+const USO={cli:'Clientes',meta:'Meta',conf:'Ajustes',ficha:'Ficha da cliente',busca:'Busca',filtro:'Filtro',resumo:'Atalhos do topo do Início',vmais:'Ver mais no Início',lembok:'Lembrete feito',lemed:'Abrir lembrete para corrigir',aplem:'Apagar lembrete',entr:'Entregue',pedido:'Pedido/garantia/fotos',etapa:'Mudar etapa',anota:'Anotar no pedido',foto:'Adicionar foto',msgp:'Mensagem do pronto escrita no pedido',chat:'Só abrir a conversa',gar:'Abrir garantia',aval:'Avaliar cliente',obs:'Anotações da ficha',dados:'Corrigir nome/telefone',metadef:'Definir meta',desemp:'Meu desempenho',desfil:'Filtro do desempenho',relp:'Relatório pronto: abriu',fecho:'Fim do mês: já preenchi',pdf:'Relatório em PDF',nov:'Novidades: ver o tutorial',osf:'Foto do documento: botões',osft:'Foto do documento guardada na ficha',lbtn:'Botões da lente',mabtn:'Botões da marca da armação',folga:'Folgas',escala:'Atalho da escala',simul:'E se eu vender',olho:'Olhinho',modelos:'Minhas mensagens',avisos:'Avisos (liga/desliga)',backup:'Backup',drive:'Backup no Drive',ver:'Mostrar a senha',trava:'Trava com digital',rasc:'Rascunho: Limpar',tema:'Trocar tema',escuro:'Claro/escuro',tour:'Abrir o guia',ideia:'Ideia pro Gustavo',apcli:'Apagar cadastro',apcomp:'Apagar venda',aplanc:'Apagar lançamento',apnota:'Apagar anotação',fcomp:'Compartilhar foto',fapaga:'Apagar foto',familia:'Família ou mesma pessoa',promo:'Promoção',rest:'Restaurar backup',voltad:'Voltar um dia',testav:'Testar aviso',comis:'Mexer na comissão',garfim:'Resolver/reabrir garantia'};
 const CAMPO={marca:'marca da armação',modelo:'modelo',os:'OS',lente:'nome da lente',lt:'tipo de lente',lm:'marca da lente',mt:'índice',la:'adicionais',valor:'valor',itens:'valor por item',entrega:'entrega',grau:'grau',msgPronto:'mensagem do óculos pronto'};
 const usoBtn=b=>{const d=b.dataset,A={sale:'venda',osi:'osimp',valor:'valor',task:'lemb',book:'agenda'};
- return d.v?{list:'cli',conf:'conf'}[d.v]:d.q||d.tgo?A[d.q||d.tgo]:'meta' in d?'meta':'des' in d?'desemp':d.dp||d.dof?'desfil':d.rel?'relp':'fecho' in d?'fecho':d.pdf?'pdf':'osi' in d?'osimp':'nov' in d?'nov':'colar' in d?'imp':d.osf?'osf':d.lc||d.ls?'lbtn':d.ma?'mabtn':d.sale?'venda':'book' in d?'agenda':'task' in d?'lemb':d.msg?'wa':d.open?'ficha':d.ped?'pedido':d.edc?'corr':d.ent?'entr':d.et?'etapa':d.gph||d.fadd?'foto':d.gok?'anota':d.fd?'folga':d.mq?'metadef':d.ok?'lembok':d.go?'resumo':d.mais?'vmais':'tour' in d?'tour':d.ver?'ver':d.xd?'aplanc':d.hd?'apnota':d.gfim?'garfim':d.fq||d.fam!==undefined?'familia':'cadd' in d||d.cdel||'fxadd' in d||d.fdel?'comis':'trv' in d?'trava':'drv' in d||'seg' in d?'drive'
+ return d.v?{list:'cli',conf:'conf'}[d.v]:d.q||d.tgo?A[d.q||d.tgo]:'meta' in d?'meta':'des' in d?'desemp':d.dp||d.dof?'desfil':d.rel?'relp':'fecho' in d?'fecho':d.pdf?'pdf':'osi' in d?'osimp':'nov' in d?'nov':'colar' in d?'imp':d.osf?'osf':d.lc||d.ls?'lbtn':d.ma?'mabtn':d.sale?'venda':'book' in d?'agenda':'task' in d?'lemb':d.lem?'lemed':d.msg?'wa':d.open?'ficha':d.ped?'pedido':d.edc?'corr':d.ent?'entr':d.et?'etapa':d.gph||d.fadd?'foto':d.gok?'anota':d.fd?'folga':d.mq?'metadef':d.ok?'lembok':d.go?'resumo':d.mais?'vmais':'tour' in d?'tour':d.ver?'ver':d.xd?'aplanc':d.hd?'apnota':d.gfim?'garfim':d.fq||d.fam!==undefined?'familia':'cadd' in d||d.cdel||'fxadd' in d||d.fdel?'comis':'trv' in d?'trava':'drv' in d||'seg' in d?'drive'
  :b.id==='gab'?$('#gmo').value.trim()&&'gar':{pdph:'foto',pdok:'anota',esv:'dados',olho:'olho',theme:'escuro',exp:'backup',drv:'backup',don:'drive',dsv:'drive',drs:'drive',dof:'drive',dfr:'drive',sp:'trava',tdes:'trava',bo:'trava',lk:'trava',gus:'ideia',rlimpa:'rasc',fsh:'fcomp',fdl:'fapaga',rok:'rest',undo:'rest',cos:'voltad',nte:'testav'}[b.id]};
 document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b)try{uso(usoBtn(b))}catch(x){}},true);
 document.addEventListener('change',e=>{const t=e.target;uso(t.dataset.mi?'modelos':t.dataset.cn||t.dataset.cp||t.dataset.fde||t.dataset.fpc?'comis':{mp:'comis',gf:'comis',gb:'comis',q:'busca',fl:'filtro',sr:'simul',nt:'aval',ob:'obs',pdm:'msgp',mv:'metadef',tm:'tema',non:'avisos'}[t.id])},true);
@@ -1664,10 +1679,16 @@ function fogos(sup){
  * quick() abre o menu do +; task() cria um lembrete.
  * ══════════════════════════════════════════════════════════════ */
 function quick(){open('<h2>O que vamos fazer?</h2><button class="big" data-q="sale">🛍️ Nova venda</button><button class="big ghost" data-q="osi">📷 Foto do documento</button><button class="big ghost" data-q="valor">💰 Lançar valor na meta</button><button class="big ghost" data-q="task">📌 Novo lembrete</button>')}
-function task(){
- open(`<h2>Novo lembrete</h2><form id="tf"><label>O que fazer<input class="field" name="texto" required></label><label>Quando<input class="field" type="date" name="data" value="${iso(today())}" required></label><button class="big">Salvar lembrete</button></form>`);
- rascunho('lembrete',$('#tf'),task);
- $('#tf').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.texto=d.texto.trim();if(!d.texto){toast('Escreva o que fazer');e.target.texto.focus();return}S.tasks.push({id:Date.now(),...d,feito:false});delete RASC.lembrete;save();uso('lemb_s');fechaSalvo();render();toast('Lembrete guardado 📌')};
+// Data que cai na folga: avisa embaixo do campo, sem travar nada
+function avisaFolga(x,oque){const p=document.createElement('p');p.className='demo';p.setAttribute('role','status');x.closest('label').after(p);
+ const v=()=>{p.hidden=!folga(x.value);p.textContent=p.hidden?'':`🗓️ Nesse dia você está de folga. Confira a ${oque}.`};x.addEventListener('input',v);x.addEventListener('change',v);v();setTimeout(v)}
+function task(id){
+ const t=id?S.tasks.find(t=>t.id===id):null;if(id&&!t){sumiu();return}const rk='lembrete'+(id?':'+id:'');
+ open(`<h2>${t?'Corrigir lembrete':'Novo lembrete'}</h2><form id="tf"><label>O que fazer<input class="field" name="texto" value="${esc(t?.texto||'')}" required></label><label>Quando<input class="field" type="date" name="data" value="${t?t.data:iso(today())}" required></label><button class="big">${t?'Salvar correção':'Salvar lembrete'}</button>${t?'<button type="button" class="big ghost" id="apl" style="color:var(--del)">🗑️ Apagar lembrete</button>':''}</form>`);
+ rascunho(rk,$('#tf'),()=>task(id));avisaFolga($('#tf').data,'data');
+ if(t)$('#apl').onclick=e=>{if(!toque2($('#apl'),e))return;const i=S.tasks.findIndex(x=>x.id===id);if(i<0){sumiu();return}const [era]=S.tasks.splice(i,1);uso('aplem');delete RASC[rk];save();sh.close();render();desfaz('Lembrete apagado',()=>{S.tasks.splice(i,0,era);save();render()})};
+ $('#tf').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.texto=d.texto.trim();if(!d.texto){toast('Escreva o que fazer');e.target.texto.focus();return}
+  const x=id&&S.tasks.find(x=>x.id===id);if(id&&!x){sumiu();return}if(x)Object.assign(x,d);else S.tasks.push({id:Date.now(),...d,feito:false});delete RASC[rk];save();if(!x)uso('lemb_s');fechaSalvo();render();toast(x?'Lembrete corrigido 📌':'Lembrete guardado 📌')};
 }
 /* ══════════════════════════════════════════════════════════════
  * BACKUP PROTEGIDO E GOOGLE DRIVE
@@ -1859,7 +1880,8 @@ document.addEventListener('click',e=>{
  else if('relx' in d){S.relV={...S.relV};relProntos().forEach(([k,P])=>S.relV[k]=P.ate);save();render()}
  else if('fecho' in d){S.fechoOk=mesK();save();render();toast('Que orgulho de você, gatinha! 💛')}
  else if(d.dp){desP=d.dp;desOff=0;desView()}
- else if(d.fd){setM(mesK(),m=>{const i=m.folgas.indexOf(d.fd);i<0?m.folgas.push(d.fd):m.folgas.splice(i,1)});metaView();render()}
+ else if(d.fd){setM(mesK(),m=>{const i=m.folgas.indexOf(d.fd);i<0?m.folgas.push(d.fd):m.folgas.splice(i,1)});metaView();render();
+  const n=folga(d.fd)?S.clients.reduce((n,c)=>n+c.compras.filter(p=>!p.entregue&&p.entrega===d.fd&&d.fd>=iso(today())).length,0):0;if(n)toast(`🗓️ Atenção: ${pl(n,'entrega marcada','entregas marcadas')} para essa folga`)}
  else if(d.xd){const k=mesK(),i=+d.xd;let x;setM(k,m=>x=m.extra.splice(i,1)[0]);metaView();render();desfaz('Lançamento apagado',()=>{setM(k,m=>m.extra.splice(i,0,x));if(sh.open)metaView();render()})}
  else if(b.id==='lk')lock();
  else if('drv' in d)driveJa(b);
@@ -1895,6 +1917,7 @@ document.addEventListener('click',e=>{
  else if(d.ped){const [c,i]=d.ped.split(':');pedido(c,i)}
  else if(d.fadd)fotoAdd(+d.fadd,0,0,()=>card(d.fadd));
  else if('task' in d)task();
+ else if(d.lem)task(+d.lem);
  else if('book' in d)book();
  else if(d.ok){const f=v=>{const t=S.tasks.find(t=>t.id===+d.ok);if(t)t.feito=v;save();render()};f(true);desfaz('Lembrete feito',()=>f(false))}
  else if(d.sale)sale(d.sale);
@@ -2037,7 +2060,7 @@ navigator.storage?.persist?.();
 sh.addEventListener('close',()=>{if(!sh.open&&view!=='conf')render();setTimeout(cobra,900)});
 // Sai do app: tranca na hora (S.trava=0) ou só se ficar fora mais que S.trava minutos (ex.: mandar um WhatsApp não tranca)
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){salvaJa();copia();if(DRIVE&&gOk())driveAuto();if(trancaOn()&&!document.getElementById('trava')){if(!S.trava)lock();else if(aberto)localStorage.setItem(SAIU,Date.now())}return}
+ if(document.hidden){salvaJa();if(!preso)agenda();copia();if(DRIVE&&gOk())driveAuto();if(trancaOn()&&!document.getElementById('trava')){if(!S.trava)lock();else if(aberto)localStorage.setItem(SAIU,Date.now())}return}
  usoAbriu();novaVersao();if(!preso&&diaVisto!==iso(today())&&view!=='conf'){render();agenda()}// voltou em outro dia: aniversários e lembretes de hoje
 if(localStorage.getItem(SAIU))trancaAbre();
  const t=document.getElementById('trava');if(t?.bio)setTimeout(t.bio,350)});
